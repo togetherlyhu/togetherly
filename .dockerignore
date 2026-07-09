@@ -11,4 +11,3 @@ data
 *.md
 eslint.config.js
 prettier.config.js
-drizzle/meta
