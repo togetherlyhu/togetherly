@@ -1,0 +1,14 @@
+node_modules
+build
+.env
+.env.*
+!.env.example
+data
+.git
+.gitignore
+.svelte-kit
+.vscode
+*.md
+eslint.config.js
+prettier.config.js
+drizzle/meta
