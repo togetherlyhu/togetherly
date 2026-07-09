@@ -1,12 +1,13 @@
-FROM oven/bun:1 AS builder
+FROM node:22-bookworm-slim AS builder
 RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
+RUN corepack enable && corepack prepare bun@latest --activate
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
-RUN bun run build
+RUN npm run build
 
-FROM oven/bun:1-slim AS runner
+FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
@@ -16,4 +17,4 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./
 
 EXPOSE 3000
-CMD ["bun", "build/index.js"]
+CMD ["node", "build/index.js"]
