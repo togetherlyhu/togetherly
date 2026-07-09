@@ -1,0 +1,93 @@
+/**
+ * Base element styles shared by the whole app. Kept intentionally small —
+ * component-level styling happens with Tailwind utilities.
+ */
+@layer base {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		color-scheme: light;
+		scroll-behavior: smooth;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+
+	body {
+		min-height: 100svh;
+		background:
+			radial-gradient(ellipse 80% 60% at 15% -10%, var(--color-blush-100) 0%, transparent 60%),
+			radial-gradient(ellipse 70% 50% at 100% 0%, var(--color-blush-50) 0%, transparent 55%),
+			var(--color-blush-50);
+		background-attachment: fixed;
+		color: var(--color-ink-900);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	::selection {
+		background: var(--color-blush-300);
+		color: var(--color-ink-900);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-rosegold-500);
+		outline-offset: 3px;
+		border-radius: var(--radius-md);
+	}
+
+	/* Custom scrollbar (WebKit) */
+	::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	::-webkit-scrollbar-thumb {
+		background: var(--color-blush-300);
+		border-radius: var(--radius-lg);
+		border: 2px solid transparent;
+		background-clip: content-box;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: var(--color-blush-400);
+		background-clip: content-box;
+	}
+
+	/* Firefox */
+	* {
+		scrollbar-color: var(--color-blush-300) transparent;
+		scrollbar-width: thin;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.001ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.001ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}

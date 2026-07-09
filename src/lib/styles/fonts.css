@@ -1,0 +1,40 @@
+/**
+ * Self-hosted fonts. Files live in /static/fonts (copied from the `geist`
+ * and `@fontsource/instrument-serif` packages at setup time) so the app has
+ * zero runtime dependency on those packages and zero external font requests.
+ *
+ * Latin Extended variants are used so Hungarian characters (á é í ó ö ő ú ü ű)
+ * render correctly.
+ */
+
+@font-face {
+	font-family: 'Geist';
+	src: url('/fonts/geist-sans-variable.woff2') format('woff2-variations');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Geist';
+	src: url('/fonts/geist-sans-italic-variable.woff2') format('woff2-variations');
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Instrument Serif';
+	src: url('/fonts/instrument-serif-latin-ext-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Instrument Serif';
+	src: url('/fonts/instrument-serif-latin-ext-400-italic.woff2') format('woff2');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}

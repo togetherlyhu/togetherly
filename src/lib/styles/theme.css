@@ -1,0 +1,50 @@
+/**
+ * Design tokens for the Kettesben design system.
+ * Everything here is exposed as Tailwind utilities via the `@theme` directive
+ * (e.g. `--color-blush-300` becomes `bg-blush-300`, `text-blush-300`, ...).
+ */
+@theme {
+	/* Typography */
+	--font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+
+	/* Blush pink scale (brand) */
+	--color-blush-50: #fff7fa;
+	--color-blush-100: #ffe4ec;
+	--color-blush-200: #ffc0cb;
+	--color-blush-300: #f8c8dc;
+	--color-blush-400: #f2a6c6;
+	--color-blush-500: #e8749e;
+	--color-blush-600: #d1487c;
+	--color-blush-700: #b22f63;
+
+	/* Rose gold accent */
+	--color-rosegold-300: #e8c4c4;
+	--color-rosegold-500: #b76e79;
+	--color-rosegold-700: #8c4a54;
+
+	/* Neutral mist (light gray) */
+	--color-mist-100: #f7f5f6;
+	--color-mist-200: #edeaea;
+	--color-mist-400: #c9c3c6;
+
+	/* Ink (warm near-black text tones) */
+	--color-ink-900: #2b2230;
+	--color-ink-600: #6e6570;
+	--color-ink-400: #9c939c;
+
+	/* Radii */
+	--radius-md: 0.875rem;
+	--radius-lg: 1.25rem;
+	--radius-xl: 1.5rem;
+	--radius-2xl: 1.75rem;
+
+	/* Shadows */
+	--shadow-soft: 0 2px 8px rgba(43, 34, 48, 0.06), 0 8px 24px rgba(43, 34, 48, 0.08);
+	--shadow-card: 0 1px 2px rgba(43, 34, 48, 0.04), 0 12px 28px -8px rgba(43, 34, 48, 0.12);
+	--shadow-glow: 0 0 0 1px rgba(183, 110, 121, 0.15), 0 12px 32px rgba(232, 116, 158, 0.25);
+
+	/* Easing (CSS custom-property mirror of motion/easings.ts) */
+	--ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `date_plans` ADD `ics_content` text;
