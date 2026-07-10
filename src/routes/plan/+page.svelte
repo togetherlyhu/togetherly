@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { fly } from 'svelte/transition';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { ArrowLeft, RotateCcw, House, TreePine } from 'lucide-svelte';
@@ -63,6 +64,7 @@
 	let submitting = $state(false);
 	let locallyVerified = $state(false);
 	let verified = $derived(data.verified || locallyVerified);
+	let mounted = $state(false);
 	let showConfirmDialog = $state(false);
 	let showResumeDialog = $state(false);
 
@@ -112,6 +114,7 @@
 	}
 
 	onMount(() => {
+		mounted = true;
 		if (hasPersistedAnswers()) {
 			showResumeDialog = true;
 		}
@@ -123,10 +126,15 @@
 </svelte:head>
 
 {#if !verified}
-	<BirthdayGate onverified={() => (locallyVerified = true)} />
+	{#if mounted}
+		<div in:fly={{ y: 20, duration: 400 }}>
+			<BirthdayGate onverified={() => (locallyVerified = true)} />
+		</div>
+	{/if}
 {:else}
 	<div
 		class="relative flex min-h-[100svh] flex-col"
+		in:fly={{ y: 20, duration: 400 }}
 		use:swipe={{
 			onSwipeLeft: () => !planner.isReviewStep && handleNext(),
 			onSwipeRight: handlePrev

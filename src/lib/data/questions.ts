@@ -220,6 +220,6 @@ export function findOptionLabel<T extends string>(
 /** A short, warm description of what a given surprise-level slider value means. */
 export function describeSurpriseLevel(value: number): string {
 	if (value < 34) return 'Szólj előre, mi vár rám — szeretek felkészülni';
-	if (value < 67) return 'Kicsit lepjetek meg — legyen benne egy kis csavar';
+	if (value < 67) return 'Kicsit lepj meg — legyen benne egy kis csavar';
 	return 'Teljesen lephetsz meg — semmit nem akarok tudni, csak bízom benned';
 }
