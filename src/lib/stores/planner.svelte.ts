@@ -6,8 +6,8 @@
 import { QUESTION_STEP_ORDER } from '$lib/data/questions';
 import type { WizardAnswers, WizardStepId } from '$lib/types/wizard';
 
-const STORAGE_KEY = 'kettesben:wizard-answers';
-const STEP_KEY = 'kettesben:wizard-step';
+const STORAGE_KEY = 'togetherly:wizard-answers';
+const STEP_KEY = 'togetherly:wizard-step';
 
 export const WIZARD_STEP_ORDER: WizardStepId[] = [...QUESTION_STEP_ORDER, 'review'];
 

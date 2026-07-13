@@ -1,0 +1,411 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
+	import {
+		ArrowLeft,
+		Calendar,
+		Euro,
+		MapPin,
+		UtensilsCrossed,
+		Shirt,
+		Sparkles,
+		MessageCircle,
+		CheckCircle2,
+		XCircle,
+		Lightbulb,
+		Timer
+	} from 'lucide-svelte';
+	import type { PageData, ActionData } from './$types';
+
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> =
+		{
+			idea: { label: 'Ötlet', color: 'bg-purple-100 text-purple-700', icon: Lightbulb },
+			planned: { label: 'Tervezve', color: 'bg-blue-100 text-blue-700', icon: Calendar },
+			completed: {
+				label: 'Megvalósítva',
+				color: 'bg-green-100 text-green-700',
+				icon: CheckCircle2
+			},
+			cancelled: { label: 'Lemondva', color: 'bg-red-100 text-red-700', icon: XCircle }
+		};
+
+	let updating = $state(false);
+</script>
+
+<svelte:head>
+	<title>{data.date.title ?? 'Randi'} — Togetherly</title>
+</svelte:head>
+
+<div class="page">
+	<FloatingHeart count={4} mode="ambient" />
+
+	<div class="container">
+		<header class="header">
+			<a href="/dashboard" class="back-link">
+				<ArrowLeft class="h-5 w-5" />
+				Vissza
+			</a>
+		</header>
+
+		<div class="title-section">
+			<h1 class="title">{data.date.title ?? 'Randi'}</h1>
+			<p class="creator">Létrehozta: {data.date.creatorName}</p>
+		</div>
+
+		{#if form?.error}
+			<div class="error">{form.error}</div>
+		{/if}
+
+		<div class="status-bar">
+			{#each Object.entries(statusConfig) as [status, config] (status)}
+				<form
+					method="POST"
+					action="?/updateStatus"
+					use:enhance={() => {
+						updating = true;
+						return async ({ update }) => {
+							updating = false;
+							await update();
+						};
+					}}
+				>
+					<input type="hidden" name="status" value={status} />
+					<button
+						type="submit"
+						class="status-button {config.color} {data.date.status === status
+							? 'ring-2 ring-offset-2 ring-blush-400'
+							: ''}"
+						disabled={updating}
+					>
+						<config.icon class="h-4 w-4" />
+						{config.label}
+					</button>
+				</form>
+			{/each}
+		</div>
+
+		<div class="details-grid">
+			<AnimatedCard>
+				<div class="detail-item">
+					<div class="detail-icon bg-blush-100 text-blush-700">
+						<Calendar class="h-5 w-5" />
+					</div>
+					<div>
+						<p class="detail-label">Dátum és idő</p>
+						<p class="detail-value">{data.date.dateLabel}</p>
+						<p class="detail-sub">{data.date.timeLabel}</p>
+					</div>
+				</div>
+			</AnimatedCard>
+
+			<AnimatedCard>
+				<div class="detail-item">
+					<div class="detail-icon bg-amber-100 text-amber-700">
+						<Euro class="h-5 w-5" />
+					</div>
+					<div>
+						<p class="detail-label">Költségvetés</p>
+						<p class="detail-value">{data.date.budgetLabel}</p>
+					</div>
+				</div>
+			</AnimatedCard>
+
+			<AnimatedCard>
+				<div class="detail-item">
+					<div class="detail-icon bg-green-100 text-green-700">
+						<MapPin class="h-5 w-5" />
+					</div>
+					<div>
+						<p class="detail-label">Helyszín</p>
+						<p class="detail-value">{data.date.indoorOutdoorLabel}</p>
+						<p class="detail-sub">{data.date.weatherLabel}</p>
+						<p class="detail-sub">{data.date.travelDistanceLabel}</p>
+					</div>
+				</div>
+			</AnimatedCard>
+
+			<AnimatedCard>
+				<div class="detail-item">
+					<div class="detail-icon bg-orange-100 text-orange-700">
+						<UtensilsCrossed class="h-5 w-5" />
+					</div>
+					<div>
+						<p class="detail-label">Étel</p>
+						<p class="detail-value">{data.date.foodLabel}</p>
+					</div>
+				</div>
+			</AnimatedCard>
+
+			<AnimatedCard>
+				<div class="detail-item">
+					<div class="detail-icon bg-indigo-100 text-indigo-700">
+						<Shirt class="h-5 w-5" />
+					</div>
+					<div>
+						<p class="detail-label">Öltözék</p>
+						<p class="detail-value">{data.date.dressCodeLabel}</p>
+					</div>
+				</div>
+			</AnimatedCard>
+
+			<AnimatedCard>
+				<div class="detail-item">
+					<div class="detail-icon bg-pink-100 text-pink-700">
+						<Sparkles class="h-5 w-5" />
+					</div>
+					<div>
+						<p class="detail-label">Meglepetés</p>
+						<p class="detail-value">{data.date.surpriseLevelLabel}</p>
+					</div>
+				</div>
+			</AnimatedCard>
+		</div>
+
+		{#if data.date.notes}
+			<AnimatedCard>
+				<div class="notes-section">
+					<div class="flex items-center gap-2 mb-2">
+						<MessageCircle class="h-5 w-5 text-blush-500" />
+						<h3 class="font-serif text-lg text-ink-900">Megjegyzés</h3>
+					</div>
+					<p class="notes-text">{data.date.notes}</p>
+				</div>
+			</AnimatedCard>
+		{/if}
+
+		{#if data.date.icsContent}
+			<div class="actions">
+			<AnimatedButton href="/api/calendar/{data.date.id}" variant="secondary" size="sm">
+				<Timer class="h-4 w-4" />
+				Naptárba mentés (.ics)
+			</AnimatedButton>
+			</div>
+		{/if}
+
+		{#if data.memories.length > 0}
+			{#each data.memories as memory (memory.id)}
+				<AnimatedCard>
+					<div class="memory-section">
+						<h3 class="font-serif text-xl text-ink-900 mb-4">Emlék</h3>
+						{#if memory.rating}
+							<div class="rating">
+								{#each Array(5) as _, i (i)}
+									<span class="star {i < (memory.rating ?? 0) ? 'filled' : ''}">★</span>
+								{/each}
+								<span class="rating-text">{memory.rating}/5</span>
+							</div>
+						{/if}
+						{#if memory.favoriteMoment}
+							<p class="memory-detail">
+								<strong>Kedvenc pillanat:</strong>
+								{memory.favoriteMoment}
+							</p>
+						{/if}
+						{#if memory.notes}
+							<p class="memory-detail">{memory.notes}</p>
+						{/if}
+					</div>
+				</AnimatedCard>
+			{/each}
+		{/if}
+
+		{#if data.canAddMemory && data.date.status === 'completed'}
+			<div class="actions">
+				<AnimatedButton href="/dashboard/dates/{data.date.id}/memory" variant="primary" size="sm">
+					Emlék hozzáadása ♥
+				</AnimatedButton>
+			</div>
+		{/if}
+	</div>
+</div>
+
+<style>
+	.page {
+		min-height: 100vh;
+		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+		padding: 2rem 1rem;
+	}
+
+	.container {
+		max-width: 600px;
+		margin: 0 auto;
+	}
+
+	.header {
+		margin-bottom: 1.5rem;
+	}
+
+	.back-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: #666;
+		text-decoration: none;
+		font-size: 0.9rem;
+		transition: color 0.2s;
+	}
+
+	.back-link:hover {
+		color: #333;
+	}
+
+	.title-section {
+		text-align: center;
+		margin-bottom: 1.5rem;
+	}
+
+	.title {
+		font-family: 'Playfair Display', Georgia, serif;
+		font-size: 1.75rem;
+		font-weight: 700;
+		color: #333;
+		margin: 0 0 0.25rem;
+	}
+
+	.creator {
+		font-size: 0.9rem;
+		color: #999;
+		margin: 0;
+	}
+
+	.error {
+		background: #fee;
+		color: #c00;
+		padding: 0.75rem 1rem;
+		border-radius: 0.5rem;
+		margin-bottom: 1rem;
+		font-size: 0.9rem;
+		text-align: center;
+	}
+
+	.status-bar {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 1.5rem;
+		flex-wrap: wrap;
+	}
+
+	.status-button {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.5rem;
+		font-size: 0.8rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: all 0.2s;
+		border: none;
+	}
+
+	.status-button:hover {
+		opacity: 0.8;
+	}
+
+	.status-button:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.details-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	@media (max-width: 640px) {
+		.details-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.detail-item {
+		display: flex;
+		gap: 0.75rem;
+	}
+
+	.detail-icon {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 0.75rem;
+	}
+
+	.detail-label {
+		font-size: 0.75rem;
+		color: #999;
+		margin: 0 0 0.125rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.detail-value {
+		font-size: 0.95rem;
+		color: #333;
+		font-weight: 500;
+		margin: 0;
+	}
+
+	.detail-sub {
+		font-size: 0.85rem;
+		color: #666;
+		margin: 0.125rem 0 0;
+	}
+
+	.notes-section {
+		padding: 0.5rem 0;
+	}
+
+	.notes-text {
+		color: #555;
+		font-style: italic;
+		margin: 0;
+	}
+
+	.actions {
+		display: flex;
+		gap: 1rem;
+		margin: 1.5rem 0;
+		justify-content: center;
+	}
+
+	.memory-section {
+		padding: 0.5rem 0;
+	}
+
+	.rating {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-bottom: 1rem;
+	}
+
+	.star {
+		font-size: 1.5rem;
+		color: #ddd;
+	}
+
+	.star.filled {
+		color: #f59e0b;
+	}
+
+	.rating-text {
+		margin-left: 0.5rem;
+		font-size: 0.9rem;
+		color: #666;
+	}
+
+	.memory-detail {
+		color: #555;
+		margin: 0.5rem 0;
+		line-height: 1.6;
+	}
+</style>

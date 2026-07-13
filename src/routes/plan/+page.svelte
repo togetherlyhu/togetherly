@@ -35,7 +35,6 @@
 	import SummaryCard from '$lib/components/planner/SummaryCard.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
-	import BirthdayGate from '$lib/components/ui/BirthdayGate.svelte';
 	import {
 		DATE_TYPE_OPTIONS,
 		MOOD_OPTIONS,
@@ -51,19 +50,17 @@
 
 	import type { PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let _data: PageData = $props();
 
 	const INDOOR_OUTDOOR_OPTIONS = [
 		{ value: 'indoor', label: 'Fedél alatt', icon: House },
 		{ value: 'outdoor', label: 'Szabad ég alatt', icon: TreePine }
 	];
 
-	const STORAGE_KEY = 'kettesben:wizard-answers';
+	const STORAGE_KEY = 'togetherly:wizard-answers';
 
 	let formEl: HTMLFormElement | undefined = $state();
 	let submitting = $state(false);
-	let locallyVerified = $state(false);
-	let verified = $derived(data.verified || locallyVerified);
 	let mounted = $state(false);
 	let showConfirmDialog = $state(false);
 	let showResumeDialog = $state(false);
@@ -107,7 +104,7 @@
 
 	function handlePrev() {
 		if (planner.isFirstStep) {
-			goto('/');
+			goto('/dashboard');
 			return;
 		}
 		planner.prev();
@@ -122,16 +119,10 @@
 </script>
 
 <svelte:head>
-	<title>Randi tervezése — Randitervező 2000</title>
+	<title>Randi tervezése — Togetherly</title>
 </svelte:head>
 
-{#if !verified}
-	{#if mounted}
-		<div in:fly={{ y: 20, duration: 400 }}>
-			<BirthdayGate onverified={() => (locallyVerified = true)} />
-		</div>
-	{/if}
-{:else}
+{#if mounted}
 	<div
 		class="relative flex min-h-[100svh] flex-col"
 		in:fly={{ y: 20, duration: 400 }}
@@ -144,8 +135,8 @@
 			class="flex items-center gap-4 px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-3 sm:px-8"
 		>
 			<a
-				href="/"
-				aria-label="Vissza a főoldalra"
+				href="/dashboard"
+				aria-label="Vissza a kezelőpultra"
 				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-mist-100 hover:text-ink-900"
 			>
 				<ArrowLeft class="h-5 w-5" aria-hidden="true" />

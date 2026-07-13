@@ -1,0 +1,168 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { db } from '$lib/server/db';
+import { participants, verificationCodes, sessions } from '$lib/server/db/schema';
+import { eq, and, gt, isNull } from 'drizzle-orm';
+import { logger } from './logging/logger';
+
+// ─── Hashing ────────────────────────────────────────────────────────────────
+
+export function hashValue(value: string): string {
+	return createHash('sha256').update(value).digest('hex');
+}
+
+// ─── Verification Codes ─────────────────────────────────────────────────────
+
+const CODE_LENGTH = 6;
+const CODE_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
+
+export function generateVerificationCode(): string {
+	const bytes = randomBytes(3);
+	const num = parseInt(bytes.toString('hex'), 16) % 1000000;
+	return String(num).padStart(CODE_LENGTH, '0');
+}
+
+export async function createVerificationCode(participantId: string): Promise<string> {
+	const code = generateVerificationCode();
+	const codeHash = hashValue(code);
+	const expiresAt = new Date(Date.now() + CODE_EXPIRY_MS);
+
+	await db.insert(verificationCodes).values({
+		participantId,
+		codeHash,
+		expiresAt
+	});
+
+	logger.info(`Verification code created for participant ${participantId}`);
+	return code;
+}
+
+export async function verifyCode(
+	participantId: string,
+	code: string
+): Promise<{ success: boolean; participantId?: string }> {
+	const codeHash = hashValue(code);
+	const now = new Date();
+
+	const [record] = await db
+		.select()
+		.from(verificationCodes)
+		.where(
+			and(
+				eq(verificationCodes.participantId, participantId),
+				eq(verificationCodes.codeHash, codeHash),
+				isNull(verificationCodes.usedAt),
+				gt(verificationCodes.expiresAt, now)
+			)
+		)
+		.limit(1);
+
+	if (!record) {
+		logger.info(`Failed verification attempt for participant ${participantId}`);
+		return { success: false };
+	}
+
+	// Mark code as used
+	await db
+		.update(verificationCodes)
+		.set({ usedAt: now })
+		.where(eq(verificationCodes.id, record.id));
+
+	// Mark participant as verified
+	await db.update(participants).set({ verifiedAt: now }).where(eq(participants.id, participantId));
+
+	logger.info(`Participant ${participantId} verified successfully`);
+	return { success: true, participantId };
+}
+
+// ─── Sessions ───────────────────────────────────────────────────────────────
+
+const SESSION_TOKEN_BYTES = 32;
+const SESSION_EXPIRY_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+export const SESSION_COOKIE_NAME = 'togetherly_session';
+
+export async function createSession(
+	participantId: string,
+	ipAddress?: string,
+	userAgent?: string
+): Promise<string> {
+	const token = randomBytes(SESSION_TOKEN_BYTES).toString('hex');
+	const tokenHash = hashValue(token);
+	const expiresAt = new Date(Date.now() + SESSION_EXPIRY_MS);
+
+	await db.insert(sessions).values({
+		participantId,
+		tokenHash,
+		expiresAt,
+		ipAddress: ipAddress ?? null,
+		userAgent: userAgent ?? null
+	});
+
+	logger.info(`Session created for participant ${participantId}`);
+	return token;
+}
+
+export async function validateSession(token: string) {
+	const tokenHash = hashValue(token);
+	const now = new Date();
+
+	const [session] = await db
+		.select({
+			id: sessions.id,
+			participantId: sessions.participantId,
+			expiresAt: sessions.expiresAt
+		})
+		.from(sessions)
+		.where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
+		.limit(1);
+
+	if (!session) return null;
+
+	const [participant] = await db
+		.select()
+		.from(participants)
+		.where(eq(participants.id, session.participantId))
+		.limit(1);
+
+	if (!participant) return null;
+
+	return {
+		sessionId: session.id,
+		participant
+	};
+}
+
+export async function destroySession(token: string): Promise<void> {
+	const tokenHash = hashValue(token);
+	await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+}
+
+// ─── Participant Lookup ─────────────────────────────────────────────────────
+
+export async function findParticipantByEmail(email: string) {
+	const [participant] = await db
+		.select()
+		.from(participants)
+		.where(eq(participants.email, email.toLowerCase().trim()))
+		.limit(1);
+
+	return participant ?? null;
+}
+
+export async function createParticipant(
+	name: string,
+	email: string,
+	role: string,
+	coupleId?: string
+) {
+	const [participant] = await db
+		.insert(participants)
+		.values({
+			name,
+			email: email.toLowerCase().trim(),
+			role,
+			coupleId: coupleId ?? null
+		})
+		.returning();
+
+	return participant;
+}

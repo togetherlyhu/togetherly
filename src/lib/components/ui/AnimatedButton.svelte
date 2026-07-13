@@ -96,7 +96,7 @@
 	{:else if Icon && iconPosition === 'left'}
 		<Icon size={size === 'sm' ? 16 : 18} aria-hidden="true" />
 	{/if}
-	<span>{@render children()}</span>
+	<span class="inline-flex items-center gap-1.5">{@render children()}</span>
 	{#if Icon && iconPosition === 'right' && !loading}
 		<Icon size={size === 'sm' ? 16 : 18} aria-hidden="true" />
 	{/if}

@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { House, Check, MapPin, UtensilsCrossed, Shirt, MessageCircle } from 'lucide-svelte';
+	import {
+		House,
+		Check,
+		MapPin,
+		UtensilsCrossed,
+		Shirt,
+		MessageCircle,
+		LayoutDashboard
+	} from 'lucide-svelte';
 	import type { PageData } from './$types';
 	import Confetti from '$lib/components/animations/Confetti.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
@@ -19,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<title>Randi eltervezve, babám ♥ — Randitervező 2000</title>
+	<title>Randi eltervezve ♥ — Togetherly</title>
 </svelte:head>
 
 <div class="relative flex min-h-[100svh] flex-col overflow-hidden">
@@ -34,10 +42,10 @@
 				>
 					<Check class="h-8 w-8" strokeWidth={2.5} />
 				</span>
-				<h1 class="font-serif text-3xl text-ink-900 sm:text-4xl">Kész is van, manó! ♥</h1>
+				<h1 class="font-serif text-3xl text-ink-900 sm:text-4xl">Kész is van! ♥</h1>
 				<p class="text-ink-600">
-					A randink elkészült, a naptárban is ott figyel, az emailben is megtalálod. Nincs más
-					dolgod, csak gyönyörűen megjelenni. ♥
+					A randiterv elkészült, a naptárban is ott figyel, az emailben is megtaláljátok. Nincs más
+					dolgotok, csak gyönyörűen megjelenni. ♥
 				</p>
 			</div>
 
@@ -134,9 +142,12 @@
 				{/if}
 			</div>
 
-			<div class="flex justify-center pt-4" in:popIn={{ duration: 600, delay: 450 }}>
-				<AnimatedButton href="/" icon={House} iconPosition="left" size="lg">
-					Vissza a főoldalra, drágám
+			<div class="flex justify-center gap-3 pt-4" in:popIn={{ duration: 600, delay: 450 }}>
+				<AnimatedButton href="/dashboard" icon={LayoutDashboard} iconPosition="left" size="lg">
+					Kezelőpult
+				</AnimatedButton>
+				<AnimatedButton href="/" variant="secondary" icon={House} iconPosition="left" size="lg">
+					Főoldal
 				</AnimatedButton>
 			</div>
 		</div>

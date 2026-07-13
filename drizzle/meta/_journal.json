@@ -1,19 +1,19 @@
 {
   "version": "7",
-  "dialect": "sqlite",
+  "dialect": "postgresql",
   "entries": [
     {
       "idx": 0,
-      "version": "6",
-      "when": 1783630693479,
-      "tag": "0000_useful_jack_flag",
+      "version": "7",
+      "when": 1783938590148,
+      "tag": "0000_broad_wong",
       "breakpoints": true
     },
     {
       "idx": 1,
-      "version": "6",
-      "when": 1783635567438,
-      "tag": "0001_aspiring_gladiator",
+      "version": "7",
+      "when": 1783938590200,
+      "tag": "0001_drop_legacy_date_plans",
       "breakpoints": true
     }
   ]

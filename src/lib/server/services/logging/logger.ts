@@ -1,17 +1,37 @@
 /**
- * Minimal leveled logger. No external dependency (e.g. pino) — this project
- * intentionally stays lightweight and Docker-friendly (plain stdout/stderr
- * lines are all a small self-hosted app needs).
+ * Minimal leveled logger with optional structured JSON output.
+ * No external dependency (e.g. pino) — this project intentionally stays
+ * lightweight and Docker-friendly (plain stdout/stderr lines are all a
+ * small self-hosted app needs).
+ *
+ * Set LOG_FORMAT=json for structured output (useful for log aggregators).
  */
+import { env } from '$env/dynamic/private';
+
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
+const JSON_FORMAT = env.LOG_FORMAT === 'json';
+
 function write(level: LogLevel, message: string, meta?: Record<string, unknown>) {
-	const line = `[${new Date().toISOString()}] [${level.toUpperCase()}] ${message}`;
-	const consoleMethod = level === 'debug' ? 'debug' : level;
-	if (meta) {
-		console[consoleMethod](line, meta);
+	const timestamp = new Date().toISOString();
+
+	if (JSON_FORMAT) {
+		const entry = {
+			timestamp,
+			level,
+			message,
+			...(meta ? { meta } : {})
+		};
+		const consoleMethod = level === 'debug' ? 'debug' : level;
+		console[consoleMethod](JSON.stringify(entry));
 	} else {
-		console[consoleMethod](line);
+		const line = `[${timestamp}] [${level.toUpperCase()}] ${message}`;
+		const consoleMethod = level === 'debug' ? 'debug' : level;
+		if (meta) {
+			console[consoleMethod](line, meta);
+		} else {
+			console[consoleMethod](line);
+		}
 	}
 }
 

@@ -130,66 +130,66 @@ export interface QuestionCopy {
 
 export const QUESTION_COPY: Record<QuestionStepId, QuestionCopy> = {
 	dateType: {
-		title: 'Nyuszim, milyen randira vágysz?',
-		subtitle: 'Gondolj arra, mi az, ami most a legjobban melengetné a szíved — és neked indulok.',
+		title: 'Milyen randira vágytok?',
+		subtitle: 'Gondoljatok arra, mi az, ami most a legjobban esne — és megtervezzük.',
 		icon: Heart
 	},
 	mood: {
-		title: 'Milyen hangulatba hozzalak, manó?',
-		subtitle: 'Te döntöd el, mi legyen az este lelke — a többit majd szépen köré építem.',
+		title: 'Milyen legyen a hangulat?',
+		subtitle: 'Ti döntitek el, mi legyen az este lelke — a többit szépen köré építjük.',
 		icon: Sparkles
 	},
 	budget: {
-		title: 'Mennyit szánjunk erre az estére?',
-		subtitle: 'Csak azért kérem, hogy tudjam, meddig álmodozhatok — nincs rossz válasz, ígérem.',
+		title: 'Mennyit szánjatok erre az estére?',
+		subtitle: 'Csak azért kérdezzük, hogy tudjuk, meddig álmodozhatunk — nincs rossz válasz.',
 		icon: Euro
 	},
 	preferredDate: {
-		title: 'Mikor legyen a mi napunk?',
-		subtitle: 'Nézd meg a naptárban, mikor tudsz velem lenni — és azt a napot kiveszem magamnak.',
+		title: 'Mikor legyen a napotok?',
+		subtitle: 'Nézzétek meg a naptárban, mikor tudtok együtt lenni — és azt a napot kiveszitek.',
 		icon: Calendar
 	},
 	preferredTime: {
-		title: 'Mikor a legjobb neked együtt?',
-		subtitle:
-			'Válassz egy hangulatot, vagy mondd meg a pontos időt, ha már tudod — én alkalmazkodom.',
+		title: 'Mikor a legjobb együtt?',
+		subtitle: 'Válasszatok egy hangulatot, vagy mondjátok meg a pontos időt, ha már tudjátok.',
 		icon: Clock
 	},
 	indoorOutdoor: {
 		title: 'Négy fal között, vagy a szabadban?',
-		subtitle: 'Otthon melegben, vagy inkább a friss levegőn legyünk együtt?',
+		subtitle: 'Otthon melegben, vagy inkább a friss levegőn legyetek együtt?',
 		icon: House
 	},
 	food: {
-		title: 'Mit együnk, husi?',
+		title: 'Mit egyetek?',
 		subtitle:
-			'Mondd, mi az, amire most megkívánnád — azért dolgozom, hogy a fogadra való kerüljön.',
+			'Mondjátok, mi az, amire most megkívánnátok — azért dolgozunk, hogy a fogatokra való kerüljön.',
 		icon: UtensilsCrossed
 	},
 	weather: {
-		title: 'Milyen idő legyen, hogy jól érezzük magunkat?',
-		subtitle: 'Ha van kedvenc időjárásod egy sétához vagy egy meghitt estéhez, most megmondhatod.',
+		title: 'Milyen idő legyen, hogy jól érezzétek magatokat?',
+		subtitle:
+			'Ha van kedvenc időjárásotok egy sétához vagy egy meghitt estéhez, most megmondhatjátok.',
 		icon: WeatherIcon
 	},
 	travelDistance: {
-		title: 'Mennyire menjünk messzire?',
-		subtitle: 'Addig megyek, ahova te akarod — de azért jó tudni, meddig.',
+		title: 'Mennyire menjetek messzire?',
+		subtitle: 'Elmegyünk, ahova akartok — de azért jó tudni, meddig.',
 		icon: MapPin
 	},
 	dressCode: {
-		title: 'Miben legyünk szépek, nyuszim?',
-		subtitle: 'Kényelmes cucc, vagy csillogjunk egy kicsit? Rád bízom, drágám.',
+		title: 'Miben legyetek szépek?',
+		subtitle: 'Kényelmes cucc, vagy csillogjatok egy kicsit? Rátok bízzuk.',
 		icon: Shirt
 	},
 	surpriseLevel: {
-		title: 'Mennyire leplezzem le magam?',
+		title: 'Mennyire legyen meglepetés?',
 		subtitle:
-			'Bal oldalon mindent előre tudsz, jobb oldalon fogalmad sem lesz, mi vár — de bármelyiket választhatod, én örülni fogok.',
+			'Bal oldalon mindent előre tudtok, jobb oldalon fogalmatok sem lesz, mi vár — de bármelyiket választhatjátok.',
 		icon: Gift
 	},
 	notes: {
-		title: 'Szólj, ha van még valami, manó!',
-		subtitle: 'Egy titkos kívánság, egy közös emlék, vagy bármi, ami eszedbe jut — itt a helye.',
+		title: 'Szóljatok, ha van még valami!',
+		subtitle: 'Egy titkos kívánság, egy közös emlék, vagy bármi, ami eszetekbe jut — itt a helye.',
 		icon: MessageCircle
 	}
 };

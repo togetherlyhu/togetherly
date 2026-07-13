@@ -28,19 +28,18 @@ export const config = {
 		secure: bool(env.SMTP_SECURE, false),
 		user: env.SMTP_USER?.trim() || undefined,
 		pass: env.SMTP_PASS?.trim() || undefined,
-		fromName: env.SMTP_FROM_NAME?.trim() || 'Randitervező 2000',
+		fromName: env.SMTP_FROM_NAME?.trim() || 'Togetherly',
 		fromEmail: required('SMTP_FROM_EMAIL', env.SMTP_FROM_EMAIL)
 	},
-	people: {
-		ownerName: required('OWNER_NAME', env.OWNER_NAME),
-		ownerEmail: required('OWNER_EMAIL', env.OWNER_EMAIL),
-		partnerName: required('PARTNER_NAME', env.PARTNER_NAME),
-		partnerEmail: required('PARTNER_EMAIL', env.PARTNER_EMAIL),
-		partnerBirthYear: required('PARTNER_BIRTHDAY', env.PARTNER_BIRTHDAY)
-	},
 	app: {
-		name: 'Randitervező 2000',
+		name: 'Togetherly',
 		baseUrl: required('APP_BASE_URL', env.APP_BASE_URL),
 		timezone: 'Europe/Budapest'
+	},
+	logging: {
+		format: env.LOG_FORMAT?.trim() || 'text'
+	},
+	memories: {
+		maxPerDate: env.MAX_MEMORIES_PER_DATE ? Number(env.MAX_MEMORIES_PER_DATE) : 0
 	}
 } as const;

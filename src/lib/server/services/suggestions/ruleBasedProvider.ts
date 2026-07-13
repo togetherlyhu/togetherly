@@ -10,138 +10,140 @@ import type { DateSuggestion, SuggestionProvider } from './types';
 const BASE_FLOWS: Record<DatePlanInput['dateType'], DateSuggestion[]> = {
 	'romantic-dinner': [
 		{
-			title: 'Foglaljunk asztalt egy hangulatos kis helyre',
-			description: 'Gyertyafény, halk zene — a lényeg, hogy csak mi ketten számítsunk.'
+			title: 'Foglaljatok asztalt egy hangulatos kis helyre',
+			description: 'Gyertyafény, halk zene — a lényeg, hogy csak ketten számítsatok egymásra.'
 		},
 		{
 			title: 'Séta vacsora után, kéz a kézben',
-			description: 'Egy rövid séta a csillagok alatt — ennél szebb lezárást nem is kívánhatnánk.'
+			description: 'Egy rövid séta a csillagok alatt — ennél szebb lezárást nem is kívánhatnátok.'
 		},
 		{
 			title: 'Desszert útközben, kettesben',
-			description: 'Egy közös fagyi vagy egy szelet süti, mielőtt hazaballagnánk.'
+			description: 'Egy közös fagyi vagy egy szelet süti, mielőtt hazaballagnátok.'
 		}
 	],
 	coffee: [
 		{
-			title: 'Válasszunk egy otthonos kávézót',
-			description: 'Ahol órákig elbeszélgethetünk, és közben csak nézhetjük egymást.'
+			title: 'Válasszatok egy otthonos kávézót',
+			description: 'Ahol órákig elbeszélgethettek, és közben csak nézhetitek egymást.'
 		},
 		{
-			title: 'Fedezzünk fel egy közeli utcát',
-			description: 'Kávé után egy kis felfedező séta — ki tudja, milyen kincsekre bukkanunk.'
+			title: 'Fedezzetek fel egy közeli utcát',
+			description: 'Kávé után egy kis felfedező séta — ki tudja, milyen kincsekre bukkantok.'
 		}
 	],
 	picnic: [
 		{
-			title: 'Csomagoljunk kosarat, csak neked, csak nekem',
-			description:
-				'Gyümölcs, sajt, limonádé — és egy puha takaró a fűre, ahol csak mi ketten vagyunk.'
+			title: 'Csomagoljatok kosarat, ketten',
+			description: 'Gyümölcs, sajt, limonádé — és egy puha takaró a fűre, ahol csak ketten vagytok.'
 		},
 		{
-			title: 'Keressünk egy szép kilátót vagy egy csendes parkot',
-			description: 'A lényeg a nyugalom, a friss levegő, és hogy együtt lehessünk.'
+			title: 'Keressetek egy szép kilátót vagy egy csendes parkot',
+			description: 'A lényeg a nyugalom, a friss levegő, és hogy együtt lehessetek.'
 		}
 	],
 	cinema: [
 		{
-			title: 'Nézzünk meg egy filmet, amire régóta készülünk',
-			description: 'A popcorn kötelező — ahogy az is, hogy közben fogjuk egymás kezét.'
+			title: 'Nézzetek meg egy filmet, amire régóta készültök',
+			description: 'A popcorn kötelező — ahogy az is, hogy közben fogjátok egymás kezét.'
 		},
 		{
-			title: 'Beszéljük meg egy kávé mellett',
-			description: 'A film utáni beszélgetések néha jobbak, mint maga a film — főleg veled.'
+			title: 'Beszéljétek meg egy kávé mellett',
+			description: 'A film utáni beszélgetések néha jobbak, mint maga a film — főleg együtt.'
 		}
 	],
 	museum: [
 		{
-			title: 'Fedezzünk fel egy kiállítást együtt',
-			description: 'Válasszunk egy témát, ami mindkettőnket érdekel.'
+			title: 'Fedezzetek fel egy kiállítást együtt',
+			description: 'Válasszatok egy témát, ami mindkettőtöket érdekel.'
 		},
 		{
-			title: 'Zárjuk az estét egy közeli kávézóban',
+			title: 'Zárjátok az estét egy közeli kávézóban',
 			description:
-				'Beszéljük át, mi tetszett a legjobban — kíváncsi vagyok, mi fog meg a legjobban.'
+				'Beszéljétek át, mi tetszett a legjobban — kíváncsiak vagytok, mi fog meg benneteket.'
 		}
 	],
 	hiking: [
 		{
-			title: 'Válasszunk egy könnyű túraútvonalat',
-			description: 'A cél nem a csúcs, hanem hogy együtt lehessünk a természetben.'
+			title: 'Válasszatok egy könnyű túraútvonalat',
+			description: 'A cél nem a csúcs, hanem hogy együtt lehessetek a természetben.'
 		},
 		{
-			title: 'Vigyünk magunkkal egy kis elemózsiát',
-			description: 'Egy kis piknik a túra közepén — feltölt, és közben csak élvezzük a pillanatot.'
+			title: 'Vigyetek magatokkal egy kis elemózsiát',
+			description: 'Egy kis piknik a túra közepén — feltölt, és közben csak élvezitek a pillanatot.'
 		}
 	],
 	bowling: [
 		{
-			title: 'Foglaljunk pályát, fussunk egy meccset',
-			description: 'Egy kis játékos versengés — kíváncsi vagyok, ki nyer ma este.'
+			title: 'Foglaljatok pályát, fussatok egy meccset',
+			description: 'Egy kis játékos versengés — kíváncsiak vagytok, ki nyer ma este.'
 		},
 		{
-			title: 'Zárjuk egy közös vacsorával',
-			description: 'A győztes választja a helyet — de ha akarod, én fizetem.'
+			title: 'Zárjátok egy közös vacsorával',
+			description: 'A győztes választja a helyet — de ha akarjátok, osszátok a költségeket.'
 		}
 	],
 	spa: [
 		{
-			title: 'Foglaljunk egy wellness délutánt, csak kettőnkre',
+			title: 'Foglaljatok egy wellness délutánt, csak ketten',
 			description: 'Szauna, medence, semmi teendő — csak pihenés, egymás mellett.'
 		},
 		{
-			title: 'Zárjuk egy könnyű vacsorával',
-			description: 'Valami könnyed, hogy tovább élvezhessük az estét — együtt.'
+			title: 'Zárjátok egy könnyű vacsorával',
+			description: 'Valami könnyed, hogy tovább élvezzétek az estét — együtt.'
 		}
 	],
 	adventure: [
 		{
-			title: 'Próbáljunk ki valami vadonatújat',
-			description: 'Egy élmény, amit még egyikőnk sem próbált — de együtt igen.'
+			title: 'Próbáljatok ki valami vadonatújat',
+			description: 'Egy élmény, amit még egyikőtök sem próbált — de együtt igen.'
 		},
 		{
-			title: 'Meséljük el egymásnak, milyen volt',
-			description: 'Egy közös kaland, amire még sokáig emlékezünk.'
+			title: 'Meséljétek el egymásnak, milyen volt',
+			description: 'Egy közös kaland, amire még sokáig emlékeztek.'
 		}
 	],
 	surprise: [
 		{
-			title: 'Bízzuk valaki másra a részleteket',
-			description: 'A lényeg, hogy tényleg legyen benne meglepetés — neked.'
+			title: 'Bízzátok valaki másra a részleteket',
+			description: 'A lényeg, hogy tényleg legyen benne meglepetés — nektek.'
 		},
 		{
 			title: 'Legyen egy közös pillanat a vége',
-			description: 'Egy apró gesztus, ami csak a miénk — és ami még sokáig mosolyogtat majd.'
+			description: 'Egy apró gesztus, ami csak a tiétek — és ami még sokáig mosolyogtat majd.'
 		}
 	],
 	custom: [
 		{
-			title: 'Ez a randi teljesen a miénk',
-			description: 'A megjegyzésed alapján úgyis te tudod a legjobban, mi illik hozzánk.'
+			title: 'Ez a randi teljesen a tiétek',
+			description: 'A megjegyzésetek alapján úgyis ti tudjátok a legjobban, mi illik hozzátok.'
 		}
 	]
 };
 
 const FOOD_ADDITIONS: Partial<Record<DatePlanInput['food'], DateSuggestion>> = {
-	italian: { title: 'Olasz ízek', description: 'Egy jó tészta vagy pizza — tudom, hogy imádod.' },
+	italian: {
+		title: 'Olasz ízek',
+		description: 'Egy jó tészta vagy pizza — biztosan találtok kedvest.'
+	},
 	asian: {
 		title: 'Ázsiai ízek',
-		description: 'Sushi, curry vagy ramen — válaszd, amihez kedved van.'
+		description: 'Sushi, curry vagy ramen — válasszatok, amihez kedvetek van.'
 	},
 	kfc: {
 		title: 'KFC',
-		description: 'Csirkemell, bucket, zsemlék — tudom, hogy szereted.'
+		description: 'Csirkemell, bucket, zsemlék — egyszerű, de beválik.'
 	},
 	desserts: {
 		title: 'Csak édesség',
-		description: 'Hiszen tudom, hogy a desszert a kedvenc részed mindenben!'
+		description: 'Mert a desszert a kedvenc rész mindenben!'
 	}
 };
 
 const WEATHER_NOTES: Partial<Record<DatePlanInput['weather'], string>> = {
-	sunny: 'A napsütés pont illik hozzánk — meleg és vidám, akárcsak te. ♥',
+	sunny: 'A napsütés pont illik hozzátok — meleg és vidám.',
 	rain: 'Ha esik, az sem baj — együtt úgyis minden varázslatos.',
-	snow: 'Egy kis hó csak még romantikusabbá teszi — mint egy filmben, veled.'
+	snow: 'Egy kis hó csak még romantikusabbá teszi — mint egy filmben.'
 };
 
 export class RuleBasedSuggestionProvider implements SuggestionProvider {

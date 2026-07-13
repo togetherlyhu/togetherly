@@ -1,9 +1,16 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+import type { ParticipantRecord, CoupleRecord } from '$lib/server/db/schema';
+
 declare global {
 	namespace App {
-		// interface Error {}
-		// interface Locals {}
+		interface Error {
+			message: string;
+		}
+		interface Locals {
+			participant: ParticipantRecord | null;
+			couple: CoupleRecord | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

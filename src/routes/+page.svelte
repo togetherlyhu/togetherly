@@ -9,27 +9,27 @@
 	const steps = [
 		{
 			icon: ListChecks,
-			title: 'Válaszolj pár kérdésre',
-			description: 'Hangulat, konyha, időjárás, meglepetés — pár perc, és kész a terv.'
+			title: 'Hozzatok létre egy privát teret',
+			description: 'Adjátok meg a neveteket és email címeteket — ennyi az egész.'
 		},
 		{
 			icon: Wand,
-			title: 'Én összerakom a részleteket',
-			description: 'A válaszaid alapján összeállítok egy randitervet pár ötlettel.'
+			title: 'Hívjátok meg a partneredet',
+			description: 'Küldünk neki egy meghívót, és máris kezdetét veheti a közös tervezés.'
 		},
 		{
 			icon: Calendar,
-			title: 'Mentsd el, és irány a randi',
-			description: 'Bekerül a naptáratokba, és jön egy szép emlékeztető email is.'
+			title: 'Tervezzetek korlátlan randit',
+			description: 'Ötletek, tervezés, emlékek — minden egy helyen, csak a tiétek.'
 		}
 	];
 </script>
 
 <svelte:head>
-	<title>Randitervező 2000 — randitervező</title>
+	<title>Togetherly — tervezzetek együtt randikat</title>
 	<meta
 		name="description"
-		content="Egy kis segítség a következő randitokhoz — válaszolj pár kérdésre, és összerakom a tökéletes estét."
+		content="Hozzatok létre egy privát teret, ahol közösen tervezhetitek a randikat és megőrizhetitek az emlékeket."
 	/>
 </svelte:head>
 
@@ -37,12 +37,12 @@
 	<AnimatedBackground variant="lively" />
 	<FloatingHeart count={14} mode="ambient" />
 	<Hero
-		eyebrow="Randitervező 2000"
-		title="Tervezzünk egy estét, amit sokáig emlegetünk majd."
-		subtitle="Válaszolj pár kérdésre, és kirakom a tökéletes randit — naptárba mentve, egy kis meglepetéssel."
-		ctaLabel="Tervezzük meg a randit"
-		ctaHref="/plan"
-		ctaHint="Kb. 3 perc az egész."
+		eyebrow="Togetherly"
+		title="Tervezzetek együtt tökéletes randikat."
+		subtitle="Hozzatok létre egy privát teret, ahol közösen tervezhetitek a randikat és megőrizhetitek az emlékeket."
+		ctaLabel="Létrehozom a terünket"
+		ctaHref="/create"
+		ctaHint="Ingyenes, pár perc az egész."
 	/>
 </div>
 

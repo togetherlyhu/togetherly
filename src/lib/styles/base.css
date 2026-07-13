@@ -9,6 +9,11 @@
 		box-sizing: border-box;
 	}
 
+	form {
+		margin: 0;
+		padding: 0;
+	}
+
 	html {
 		color-scheme: light;
 		scroll-behavior: smooth;

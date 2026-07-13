@@ -1,0 +1,84 @@
+import { redirect, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+import { db } from '$lib/server/db';
+import { dates, memories } from '$lib/server/db/schema';
+import { eq, and } from 'drizzle-orm';
+import { logger } from '$lib/server/services/logging/logger';
+import { config } from '$lib/server/config/env';
+
+export const load: PageServerLoad = async ({ params, locals }) => {
+	if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
+
+	const [date] = await db
+		.select({ id: dates.id, title: dates.title })
+		.from(dates)
+		.where(and(eq(dates.id, params.dateId), eq(dates.coupleId, locals.couple.id)))
+		.limit(1);
+
+	if (!date) throw redirect(302, '/dashboard');
+
+	return {
+		dateId: date.id,
+		dateTitle: date.title
+	};
+};
+
+export const actions = {
+	submit: async ({ request, params, locals }) => {
+		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
+
+		const formData = await request.formData();
+		const rating = formData.get('rating')?.toString();
+		const favoriteMoment = formData.get('favoriteMoment')?.toString().trim();
+		const notes = formData.get('notes')?.toString().trim();
+
+		const ratingNum = rating ? parseInt(rating, 10) : null;
+		if (ratingNum !== null && (ratingNum < 1 || ratingNum > 5)) {
+			return fail(400, { error: 'Érvénytelen értékelés.' });
+		}
+
+		try {
+			// Verify the date belongs to this couple
+			const [date] = await db
+				.select({ id: dates.id })
+				.from(dates)
+				.where(and(eq(dates.id, params.dateId), eq(dates.coupleId, locals.couple.id)))
+				.limit(1);
+
+			if (!date) {
+				return fail(404, { error: 'Randi nem található.' });
+			}
+
+			const maxPerDate = config.memories.maxPerDate;
+			if (maxPerDate > 0) {
+				const existing = await db
+					.select({ id: memories.id })
+					.from(memories)
+					.where(eq(memories.dateId, date.id));
+
+				if (existing.length >= maxPerDate) {
+					return fail(400, {
+						error: `Maximum ${maxPerDate} emlék lehet randinként.`
+					});
+				}
+			}
+
+			await db.insert(memories).values({
+				dateId: date.id,
+				rating: ratingNum,
+				favoriteMoment: favoriteMoment || null,
+				notes: notes || null
+			});
+
+			logger.info(`Memory created for date ${date.id}`);
+		} catch (e) {
+			logger.error(
+				'Failed to create memory',
+				e instanceof Error ? { error: e.message } : undefined
+			);
+			return fail(500, { error: 'Valami hiba történt. Kérjük, próbáld újra.' });
+		}
+
+		throw redirect(303, `/dashboard/dates/${params.dateId}`);
+	}
+} satisfies Actions;

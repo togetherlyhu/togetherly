@@ -1,4 +1,16 @@
 services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: togetherly
+      POSTGRES_USER: togetherly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-togetherly_dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+
   app:
     build: .
     restart: unless-stopped
@@ -6,5 +18,8 @@ services:
       - '3000:3000'
     env_file:
       - .env
-    volumes:
-      - ./data:/app/data
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

@@ -2,18 +2,30 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { validateDatePlanInput } from '$lib/utils/validation';
 import { db } from '$lib/server/db';
-import { datePlans } from '$lib/server/db/schema';
+import { dates, participants } from '$lib/server/db/schema';
+import { eq } from 'drizzle-orm';
 import { sendDatePlanEmail } from '$lib/server/services/email';
 import { generateCalendarEvent } from '$lib/server/services/calendar';
+import { findOptionLabel, DATE_TYPE_OPTIONS } from '$lib/data/questions';
 import { logger } from '$lib/server/services/logging/logger';
 
-export const load: PageServerLoad = async ({ cookies }) => {
-	const verified = cookies.get('kb_verified') === '1';
-	return { verified };
+export const load: PageServerLoad = async ({ locals }) => {
+	if (!locals.participant) throw redirect(302, '/auth');
+	if (!locals.couple) throw redirect(302, '/create');
+
+	return {};
 };
 
+function generateTitle(dateType: string, dateTypeCustom: string | null): string {
+	if (dateType === 'custom' && dateTypeCustom) return dateTypeCustom;
+	const label = findOptionLabel(DATE_TYPE_OPTIONS, dateType);
+	return label !== '—' ? label : 'Randi';
+}
+
 export const actions = {
-	submit: async ({ request }) => {
+	submit: async ({ request, locals }) => {
+		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
+
 		const formData = await request.formData();
 		const raw: Record<string, FormDataEntryValue | null> = {};
 		for (const [key, value] of formData.entries()) {
@@ -29,9 +41,18 @@ export const actions = {
 		const planData = result.data;
 		const planId = crypto.randomUUID();
 		const icsContent = generateCalendarEvent(planData, planId);
+		const title = generateTitle(planData.dateType, planData.dateTypeCustom);
+
+		// Look up couple participants for email recipients
+		const coupleParticipants = await db
+			.select({ email: participants.email })
+			.from(participants)
+			.where(eq(participants.coupleId, locals.couple.id));
+
+		const recipients = coupleParticipants.map((p) => p.email);
 
 		try {
-			await sendDatePlanEmail(planData, planId);
+			await sendDatePlanEmail(planData, planId, recipients);
 		} catch (err) {
 			logger.error(
 				'Failed to send date plan email',
@@ -48,8 +69,12 @@ export const actions = {
 		}
 
 		try {
-			await db.insert(datePlans).values({
+			await db.insert(dates).values({
 				id: planId,
+				coupleId: locals.couple.id,
+				createdBy: locals.participant.id,
+				title,
+				status: 'planned',
 				dateType: planData.dateType,
 				dateTypeCustom: planData.dateTypeCustom,
 				mood: planData.mood,
@@ -65,12 +90,11 @@ export const actions = {
 				dressCode: planData.dressCode,
 				surpriseLevel: planData.surpriseLevel,
 				notes: planData.notes,
-				icsContent,
-				emailSentAt: new Date()
+				icsContent
 			});
 		} catch (err) {
 			logger.error(
-				'Failed to insert date plan into database',
+				'Failed to insert date into database',
 				err instanceof Error ? { error: err.message } : undefined
 			);
 			return fail(500, {

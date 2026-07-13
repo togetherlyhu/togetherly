@@ -1,14 +1,14 @@
 import { eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
-import { datePlans } from '$lib/server/db/schema';
+import { dates } from '$lib/server/db/schema';
 
 export async function GET({ params }) {
 	const { planId } = params;
 
 	const row = await db
-		.select({ icsContent: datePlans.icsContent })
-		.from(datePlans)
-		.where(eq(datePlans.id, planId))
+		.select({ icsContent: dates.icsContent })
+		.from(dates)
+		.where(eq(dates.id, planId))
 		.limit(1);
 
 	if (!row.length || !row[0].icsContent) {

@@ -37,7 +37,7 @@ export function generateCalendarEvent(plan: DatePlanInput, planId: string): stri
 	const cal = ical({
 		name: config.app.name,
 		timezone: config.app.timezone,
-		prodId: { company: 'Randitervező 2000', product: 'Date Planner' }
+		prodId: { company: 'Togetherly', product: 'Date Planner' }
 	});
 
 	cal.createEvent({
