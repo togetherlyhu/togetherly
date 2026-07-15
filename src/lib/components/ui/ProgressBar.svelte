@@ -1,19 +1,68 @@
 <script lang="ts">
+	import { fly } from 'svelte/transition';
+
+	interface Phase {
+		label: string;
+	}
+
 	interface Props {
 		value: number;
 		max?: number;
 		label?: string;
-		variant?: 'bar' | 'dots';
+		variant?: 'bar' | 'dots' | 'phases';
 		steps?: number;
 		currentStep?: number;
+		phases?: Phase[];
+		currentPhase?: number;
 	}
 
-	let { value, max = 100, label, variant = 'bar', steps = 0, currentStep = 0 }: Props = $props();
+	let {
+		value,
+		max = 100,
+		label,
+		variant = 'bar',
+		steps = 0,
+		currentStep = 0,
+		phases = [],
+		currentPhase = 0
+	}: Props = $props();
 
 	const percent = $derived(Math.min(100, Math.max(0, (value / max) * 100)));
+	const phaseLabel = $derived(phases[currentPhase]?.label ?? '');
 </script>
 
-{#if variant === 'dots' && steps > 0}
+{#if variant === 'phases' && phases.length > 0}
+	<div class="phases-progress">
+		<div class="phases-label-wrap">
+			{#key phaseLabel}
+				<div
+					class="phases-label"
+					in:fly={{ y: 6, duration: 250 }}
+					out:fly={{ y: -6, duration: 150 }}
+				>
+					{phaseLabel}
+				</div>
+			{/key}
+		</div>
+		<div class="phases-bar">
+			{#each phases as _, index (index)}
+				<div class="phase-dot-wrap">
+					<span
+						class="phase-dot"
+						class:done={index < currentPhase}
+						class:active={index === currentPhase}
+					></span>
+					{#if index < phases.length - 1}
+						<span
+							class="phase-line"
+							class:done={index < currentPhase}
+						></span>
+					{/if}
+				</div>
+			{/each}
+		</div>
+	</div>
+{:else if variant === 'dots' && steps > 0}
 	<div
 		class="flex items-center justify-center gap-2"
 		role="progressbar"
@@ -53,3 +102,77 @@
 		</div>
 	</div>
 {/if}
+
+<style>
+	.phases-progress {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.phases-label-wrap {
+		height: 1rem;
+		overflow: hidden;
+	}
+
+	.phases-label {
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--color-ink-600);
+		text-align: center;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.phases-bar {
+		display: flex;
+		align-items: center;
+	}
+
+	.phase-dot-wrap {
+		display: flex;
+		align-items: center;
+		flex: 1;
+	}
+
+	.phase-dot-wrap:last-child {
+		flex: 0;
+	}
+
+	.phase-dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--color-mist-200);
+		transition: background 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+		flex-shrink: 0;
+	}
+
+	.phase-dot.active {
+		background: linear-gradient(135deg, var(--color-blush-400), var(--color-rosegold-500));
+		transform: scale(1.3);
+		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.25);
+		animation: pulse-ring 1.5s ease-in-out infinite;
+	}
+
+	.phase-dot.done {
+		background: var(--color-blush-500);
+	}
+
+	.phase-line {
+		flex: 1;
+		height: 2px;
+		background: var(--color-mist-200);
+		transition: background 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.phase-line.done {
+		background: var(--color-blush-500);
+	}
+
+	@keyframes pulse-ring {
+		0%, 100% { box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.25); }
+		50% { box-shadow: 0 0 0 5px rgba(232, 135, 158, 0.12); }
+	}
+</style>

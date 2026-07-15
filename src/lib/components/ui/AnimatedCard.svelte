@@ -32,7 +32,7 @@
 
 	const sharedClass = $derived(
 		cn(
-			'block rounded-2xl border border-blush-100/60 text-left shadow-card',
+			'block rounded-2xl border border-blush-200 text-left shadow-card',
 			'transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
 			glass ? 'bg-white/70 backdrop-blur-lg' : 'bg-white',
 			hoverLift && 'hover:-translate-y-1.5 hover:shadow-glow hover:border-blush-200 hover:bg-white',

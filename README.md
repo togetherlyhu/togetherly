@@ -1,542 +1,616 @@
-# Togetherly — Implementation Plan
+# Togetherly
 
-## Overview
+> Közös tér a randik tervezéséhez és az emlékek megőrzéséhez.
 
-**Togetherly** (formerly "Randitervező 2000" / "KETTESBEN") is a private date planner and memory keeper for couples. Any couple can create a private space via passwordless email authentication, plan dates together, and save memories afterward.
+**Togetherly** egy privát randitervező és emlékmegőrző alkalmazás párok számára. Minden pár létrehozhat egy zárt teret email-es bejelentkezéssel, közösen tervezhet randikat, és elmentheti a legszebb pillanatokat.
 
-**Domain**: togetherly.hu
-**Language**: Hungarian UI, neutral romantic tone
-
-## Tech Stack
-
-| Layer     | Technology                                                        |
-| --------- | ----------------------------------------------------------------- |
-| Framework | SvelteKit 2, Svelte 5 (runes)                                     |
-| Styling   | Tailwind CSS v4                                                   |
-| Database  | PostgreSQL 16 (Docker)                                            |
-| ORM       | Drizzle ORM (postgresql dialect)                                  |
-| Driver    | pg (node-postgres)                                                |
-| Auth      | Passwordless email codes (SHA-256 hashed, 6-digit, 10-min expiry) |
-| Email     | Nodemailer (SMTP)                                                 |
-| Runtime   | Bun                                                               |
-| Session   | httpOnly secure cookie (`togetherly_session`), 30-day expiry      |
-| Migration | Drizzle Kit → `drizzle/` directory                                |
-
-## Database Schema (10 Tables)
-
-### `couples`
-
-Central entity. Each couple has a name and a JSON settings blob.
-
-| Column     | Type      | Notes                                    |
-| ---------- | --------- | ---------------------------------------- |
-| id         | uuid PK   | Auto-generated                           |
-| name       | text      | e.g. "Anna + Bence"                      |
-| settings   | jsonb     | Future use (notifications, locale, etc.) |
-| created_at | timestamp |                                          |
-| updated_at | timestamp |                                          |
-
-### `participants`
-
-Each person in a couple. Links to couple via `couple_id`. Role is `"owner"` or `"partner"`.
-
-| Column      | Type              | Notes                            |
-| ----------- | ----------------- | -------------------------------- |
-| id          | uuid PK           |                                  |
-| couple_id   | uuid FK → couples | Nullable until couple is created |
-| name        | text              |                                  |
-| email       | text              | Unique per couple context        |
-| role        | text              | `"owner"` or `"partner"`         |
-| verified_at | timestamp         | Set when email code is verified  |
-| created_at  | timestamp         |                                  |
-
-### `verification_codes`
-
-6-digit codes, SHA-256 hashed, 10-minute expiry.
-
-| Column         | Type                   | Notes                            |
-| -------------- | ---------------------- | -------------------------------- |
-| id             | uuid PK                |                                  |
-| participant_id | uuid FK → participants |                                  |
-| code_hash      | text                   | SHA-256 hash of the 6-digit code |
-| expires_at     | timestamp              | 10 minutes after creation        |
-| used_at        | timestamp              | Set when successfully verified   |
-| created_at     | timestamp              |                                  |
-
-### `sessions`
-
-32-byte random tokens, SHA-256 hashed for DB lookup.
-
-| Column         | Type                   | Notes                         |
-| -------------- | ---------------------- | ----------------------------- |
-| id             | uuid PK                |                               |
-| participant_id | uuid FK → participants |                               |
-| token_hash     | text                   | SHA-256 hash of session token |
-| expires_at     | timestamp              | 30 days                       |
-| ip_address     | text                   | Optional                      |
-| user_agent     | text                   | Optional                      |
-| created_at     | timestamp              |                               |
-
-### `dates`
-
-The core entity for planned dates. Linked to a couple and a creator participant.
-
-| Column               | Type                   | Notes                                               |
-| -------------------- | ---------------------- | --------------------------------------------------- |
-| id                   | text PK                | UUID                                                |
-| couple_id            | uuid FK → couples      |                                                     |
-| created_by           | uuid FK → participants |                                                     |
-| title                | text                   | Auto-generated from date type                       |
-| description          | text                   |                                                     |
-| status               | text                   | `"idea"`, `"planned"`, `"completed"`, `"cancelled"` |
-| date_type            | text                   | Enum value from DateType                            |
-| date_type_custom     | text                   | Custom type label                                   |
-| mood                 | text                   | Enum value from Mood                                |
-| budget               | integer                | In EUR cents or display value                       |
-| preferred_date       | text                   | ISO date string                                     |
-| preferred_time_slot  | text                   | `"morning"`, `"afternoon"`, `"evening"`, `"night"`  |
-| preferred_time_exact | text                   | Optional 24h "HH:mm"                                |
-| indoor_outdoor       | text                   | `"indoor"` or `"outdoor"`                           |
-| food                 | text                   | Enum value from FoodPreference                      |
-| food_custom          | text                   |                                                     |
-| weather              | text                   | Enum value from WeatherPreference                   |
-| travel_distance      | text                   | `"15"`, `"30"`, `"60"`, `"unlimited"`               |
-| dress_code           | text                   | Enum value from DressCode                           |
-| surprise_level       | integer                | 0–100                                               |
-| notes                | text                   | Free-form                                           |
-| ics_content          | text                   | Generated ICS calendar data                         |
-| created_at           | timestamp              |                                                     |
-| updated_at           | timestamp              |                                                     |
-
-### `date_responses`
-
-Each participant can respond to a planned date with their own answers.
-
-| Column         | Type                   | Notes                              |
-| -------------- | ---------------------- | ---------------------------------- |
-| id             | uuid PK                |                                    |
-| date_id        | uuid FK → dates        |                                    |
-| participant_id | uuid FK → participants |                                    |
-| answers        | jsonb                  | Their answers to planner questions |
-| notes          | text                   |                                    |
-| created_at     | timestamp              |                                    |
-
-### `memories`
-
-Post-date reflections. Linked to a date.
-
-| Column          | Type            | Notes                |
-| --------------- | --------------- | -------------------- |
-| id              | uuid PK         |                      |
-| date_id         | uuid FK → dates |                      |
-| rating          | integer         | Optional 1–5 or 1–10 |
-| notes           | text            |                      |
-| favorite_moment | text            |                      |
-| created_at      | timestamp       |                      |
-
-### `photos`
-
-Photos attached to memories.
-
-| Column      | Type               | Notes        |
-| ----------- | ------------------ | ------------ |
-| id          | uuid PK            |              |
-| memory_id   | uuid FK → memories |              |
-| storage_url | text               | URL to photo |
-| alt         | text               | Alt text     |
-| uploaded_at | timestamp          |              |
-
-### `couple_preferences`
-
-Each participant's preferences, saved during couple creation wizard.
-
-| Column               | Type                   | Notes                                        |
-| -------------------- | ---------------------- | -------------------------------------------- |
-| id                   | uuid PK                |                                              |
-| couple_id            | uuid FK → couples      |                                              |
-| participant_id       | uuid FK → participants |                                              |
-| favorite_date_types  | jsonb                  | Array of strings                             |
-| interests            | jsonb                  | Array of strings                             |
-| budget_preference    | text                   | `"spendo"`, `"balanced"`, `"save"`, `"free"` |
-| preferred_activities | jsonb                  | Array of strings                             |
-| dislikes             | jsonb                  | Array of strings                             |
-| created_at           | timestamp              |                                              |
-| updated_at           | timestamp              |                                              |
-
-### `date_plans` (LEGACY — to be removed)
-
-Old table from pre-auth era. No couple context. Kept during Phase 5 transition. Will be dropped in Phase 6.
+**Domain:** [togetherly.hu](https://togetherly.hu)  
+**Nyelv:** Magyar felület, semleges romantikus hangvétel
 
 ---
 
-## Environment Variables
+## Tartalom
 
-| Variable          | Required | Description                            |
-| ----------------- | -------- | -------------------------------------- |
-| `DATABASE_URL`    | Yes      | PostgreSQL connection string           |
-| `SMTP_HOST`       | Yes      | SMTP server hostname                   |
-| `SMTP_PORT`       | No       | SMTP port (default: 587)               |
-| `SMTP_SECURE`     | No       | Use TLS (default: false)               |
-| `SMTP_USER`       | No       | SMTP username                          |
-| `SMTP_PASS`       | No       | SMTP password                          |
-| `SMTP_FROM_NAME`  | No       | Sender name (default: "Togetherly")    |
-| `SMTP_FROM_EMAIL` | Yes      | Sender email address                   |
-| `APP_BASE_URL`    | Yes      | App URL (e.g. `http://localhost:5173`) |
-
----
-
-## Route Map
-
-| Route                    | Auth | Couple | Purpose                                                   |
-| ------------------------ | ---- | ------ | --------------------------------------------------------- |
-| `/`                      | —    | —      | Landing page with CTA to `/create`                        |
-| `/auth`                  | —    | —      | Email entry → sends verification code                     |
-| `/auth/verify`           | —    | —      | 6-digit code entry → creates session → redirects          |
-| `/auth/logout`           | Any  | —      | Destroys session → redirects to `/`                       |
-| `/create`                | Yes  | No     | 3-step wizard: your info, partner info, preferences       |
-| `/dashboard`             | Yes  | Yes    | Home for authenticated couples: list dates, quick actions |
-| `/plan`                  | Yes  | Yes    | 12-step date planner wizard                               |
-| `/plan/success`          | —    | —      | Confirmation page after date creation                     |
-| `/api/calendar/[planId]` | —    | —      | ICS calendar file download                                |
+- [Jellemzők](#jellemzők)
+- [Felhasználóknak — Hogyan működik?](#felhasználóknak--hogyan-működik)
+- [Fejlesztőknek](#fejlesztőknek)
+  - [Technológiai stack](#technológiai-stack)
+  - [Előfeltételek](#előfeltételek)
+  - [Gyors beállítás](#gyors-beállítás)
+  - [Környezeti változók](#környezeti-változók)
+  - [Elérhető parancsok](#elérhető-parancsok)
+  - [Projekt struktúra](#projekt-struktúra)
+  - [Adatbázis séma](#adatbázis-séma)
+  - [Útvonalak](#útvonalak)
+  - [Auth folyamat](#auth-folyamat)
+  - [Adatbázis migráció](#adatbázis-migráció)
+  - [Architektúrai döntések](#architektúrai-döntések)
+  - [Docker](#docker)
+  - [Admin felület](#admin-felület)
+  - [Naplózás](#naplózás)
+- [Licenc](#licenc)
 
 ---
 
-## Implementation Phases
+## Jellemzők
 
-### Phase 0 — Branding & Cleanup ✅
-
-**Goal**: Rename from "Randitervező 2000" / "KETTESBEN" to "Togetherly" across the entire app. Remove all pet names and couple-specific references. Clean up legacy code.
-
-**What was done**:
-
-- Renamed all occurrences of "Randitervező 2000" → "Togetherly" in all files
-- Renamed "KETTESBEN" → "Togetherly" in UI
-- Removed Hungarian pet names ("nyuszim", "drágám", "manó", "kicsim") from:
-  - `questions.ts` — question copy
-  - `email.ts` — email templates
-  - `ruleBasedProvider.ts` — suggestion copy
-  - `success/+page.svelte` — success page
-- Deleted `BirthdayGate.svelte` and `/api/verify` endpoint
-- Removed `config.people` from `env.ts`
-- Updated localStorage prefix from old prefix to `togetherly:`
-- Updated landing page CTAs to point to `/create`
-- Made `sendDatePlanEmail` recipients dynamic (array param instead of hardcoded)
-
-**Files modified**: `questions.ts`, `email.ts`, `ruleBasedProvider.ts`, `success/+page.svelte`, `env.ts`, `+page.svelte`, `BirthdayGate.svelte` (deleted), `/api/verify` (deleted)
+- **Privát közös tér** — Minden pár a saját zárt felületét kapja. Csak a két partner fér hozzá az adatokhoz.
+- **Randitervező** — 12 lépéses varázsló, amivel részletesen megtervezhetitek a randikat (típus, hangulat, keret, időpont, étel, öltözék, stb.).
+- **Emlékek** — A randi után értékeléseket, jegyzeteket és kedves pillanatokat menthettek el.
+- **Jelszó nélküli bejelentkezés** — Nincs jelszókezelés. Emailben kapsz egy 6 jegyű kódot, ennyi.
+- **Naptár integráció** — ICS fájl letöltés (Apple Calendar) és Google Calendar link minden randitervezésnél.
+- **Admin felület** — Couples, participants, dates, memories kezelése adminisztrátorként.
+- **Karbantartási mód** — Aktiválható karbantartási üzemmód az admin panelről.
+- **ICS naptár export** — Automatikus .ics fájl generálás a tervezett randikhoz.
 
 ---
 
-### Phase 1 — PostgreSQL Migration ✅
+## Felhasználóknak — Hogyan működik?
 
-**Goal**: Migrate from SQLite (better-sqlite3) to PostgreSQL with Drizzle ORM.
+### 1. Hozzátok létre a közös tereteket
 
-**What was done**:
+Regisztráljatok az email címetekkel. Adjátok meg a neveteket és a partnered email címét — ezzel létrehoztok egy privát közös teret.
 
-- Added `postgres:16-alpine` service to `docker-compose.yml`
-- Removed `better-sqlite3` and `@types/better-sqlite3` from dependencies
-- Added `pg` and `@types/pg` to dependencies
-- Rewrote `drizzle.config.ts` with `dialect: 'postgresql'`
-- Rewrote `db/index.ts` to use `Pool` from `pg` + `drizzle-orm/node-postgres`
-- Rewrote `db/migrate.ts` to use async `node-postgres/migrator`
-- Removed native build dependencies from Dockerfile
-- Updated `DATABASE_URL` to PostgreSQL connection string format
+### 2. Hívjátok meg egymást
 
-**Files modified**: `docker-compose.yml`, `package.json`, `drizzle.config.ts`, `db/index.ts`, `db/migrate.ts`, `Dockerfile`, `.env`, `.env.example`
+A partnered kap egy meghívó emailt. Kattintson a "Csatlakozom" gombra, adja meg az email címét, és már be is jelentkezhet.
+
+### 3. Tervezzetek és őrizzétek meg az emlékeket
+
+Használjátok a 12 lépéses randitervezőt, hogy közösen megálmodjatok egy tökéletes randit. A randi után mentse el mindenki a kedvenc pillanatait és értékeléseit.
 
 ---
 
-### Phase 2 — Full Schema ✅
+## Fejlesztőknek
 
-**Goal**: Define all 10 PostgreSQL tables with proper foreign keys.
+### Technológiai stack
 
-**What was done**:
+| Réteg | Technológia |
+|-------|------------|
+| Framework | [SvelteKit 2](https://kit.svelte.dev), [Svelte 5](https://svelte.dev) (runes) |
+| Styling | [Tailwind CSS v4](https://tailwindcss.com) |
+| Adatbázis | [PostgreSQL 16](https://www.postgresql.org) |
+| ORM | [Drizzle ORM](https://orm.drizzle.team) (postgresql dialect) |
+| DB Driver | [pg](https://node-postgres.com) (node-postgres) |
+| Auth | Passwordless email verification codes (SHA-256, 6 számjegy, 10 perc) |
+| Email | [Nodemailer](https://nodemailer.com) (SMTP) |
+| Runtime | [Bun](https://bun.sh) |
+| Session | httpOnly secure cookie (`togetherly_session`), 30 nap |
+| Naptár | [ical-generator](https://github.com/nicgirault/ical-generator) |
+| Animáció | [motion](https://motion.dev) (Svelte) |
+| UI ikonok | [lucide-svelte](https://lucide.dev) |
+| Linter | ESLint + Prettier |
+| Container | Docker multi-stage build (oven/bun) |
 
-- Created complete Drizzle schema with all tables:
-  - `couples`, `participants`, `verification_codes`, `sessions`
-  - `dates` (new), `date_plans` (legacy, kept during transition)
-  - `date_responses`, `memories`, `photos`, `couple_preferences`
-- All foreign keys defined with proper `references()`
-- Generated migration: `drizzle/0000_broad_wong.sql`
+### Előfeltételek
 
-**Files modified**: `src/lib/server/db/schema.ts`
+- [Bun](https://bun.sh) 1.x
+- [PostgreSQL](https://www.postgresql.org) 16 (vagy Docker)
+- SMTP szerver (pl. Mailgun, SendGrid, Gmail, vagy helyi)
+- (Opcionális) [Docker](https://docker.com) + Docker Compose
 
----
+### Gyors beállítás
 
-### Phase 3 — Auth System ✅
+```bash
+# 1. Klónozd le a repót
+git clone <repo-url> && cd togetherly
 
-**Goal**: Passwordless email authentication with verification codes and session management.
+# 2. Másold ki a környezeti változókat
+cp .env.example .env
 
-**What was done**:
+# 3. Telepítsd a függőségeket
+bun install
 
-#### Rate Limiter (`src/lib/server/services/rateLimit.ts`)
+# 4. Indítsd el a PostgreSQL-t (ha nincs Docker)
+# Vagy használd a docker-compose-t:
+docker compose up -d db
 
-- In-memory Map-based rate limiter
-- Automatic cleanup of expired entries every 5 minutes
-- `checkRateLimit(key, maxAttempts, windowMs)` → boolean
-- `resetRateLimit(key)` for manual reset
+# 5. A push az adatbázis séma
+bun run db:push
 
-#### Auth Service (`src/lib/server/services/auth.ts`)
-
-- `hashValue(value)` — SHA-256 hashing
-- `generateVerificationCode()` — 6-digit random numeric code
-- `createVerificationCode(participantId)` — hash + store with 10min expiry
-- `verifyCode(participantId, code)` — validate hash, mark used, mark participant verified
-- `createSession(participantId, ip?, ua?)` — 32-byte random token, 30-day expiry
-- `validateSession(token)` — hash lookup, return participant record
-- `destroySession(token)` — delete from DB
-- `findParticipantByEmail(email)` — lookup by email
-- `createParticipant(name, email, role, coupleId?)` — insert new participant
-
-#### App.Locals (`src/app.d.ts`)
-
-```typescript
-interface Locals {
-	participant: ParticipantRecord | null;
-	couple: CoupleRecord | null;
-}
+# 6. Indítsd el a fejlesztői szervert
+bun dev
 ```
+
+A szerver elindul a `http://localhost:5173` címen.
+
+### Környezeti változók
+
+Az összes környezeti változót a `.env.example` fájlban találod. Másold ki `.env` néven.
+
+| Változó | Kötelező | Alapértelmezett | Leírás |
+|---------|----------|-----------------|--------|
+| `DATABASE_URL` | Igen | — | PostgreSQL kapcsolati string. Formátum: `postgresql://user:pass@host:5432/dbname` |
+| `SMTP_HOST` | Igen | — | SMTP szerver címe (pl. `smtp.gmail.com`) |
+| `SMTP_PORT` | Nem | `587` | SMTP port |
+| `SMTP_SECURE` | Nem | `false` | `true` a 465-ös porthoz (implicit TLS), `false` a STARTTLS-hez |
+| `SMTP_USER` | Nem | — | SMTP felhasználónév |
+| `SMTP_PASS` | Nem | — | SMTP jelszó |
+| `SMTP_FROM_NAME` | Nem | `Togetherly` | Küldő neve |
+| `SMTP_FROM_EMAIL` | Igen | — | Küldő email címe (pl. `no-reply@togetherly.hu`) |
+| `APP_BASE_URL` | Igen | — | Alap URL (pl. `http://localhost:5173` vagy `https://togetherly.hu`) |
+| `LOG_FORMAT` | Nem | `text` | `text` (ember által olvasható) vagy `json` (strukturált log aggregátorokhoz) |
+| `MAX_MEMORIES_PER_DATE` | Nem | `0` | Max emlékek randinként. `0` = korlátlan |
+| `ADMIN_EMAIL` | Nem | — | Admin email cím. Ha be van állítva, ez a felhasználó automatikusan admin jogot kap |
+
+### Elérhető parancsok
+
+| Parancs | Leírás |
+|---------|--------|
+| `bun dev` | Fejlesztői szerver indítása (hot reload) |
+| `bun run build` | Production build készítése |
+| `bun run preview` | A production build előnézete |
+| `bun run check` | TypeScript ellenőrzés (`svelte-check`) |
+| `bun run check:watch` | TypeScript ellenőrzés figyelő módban |
+| `bun run lint` | Prettier + ESLint ellenőrzés |
+| `bun run format` | Kód formázása Prettier-rel |
+| `bun run db:push` | Séma push az adatbázisba (fejlesztéshez) |
+| `bun run db:generate` | SQL migráció generálása |
+| `bun run db:migrate` | Migrációk futtatása |
+| `bun run db:studio` | Drizzle Studio megnyitása (adatbázis böngésző) |
+
+### Projekt struktúra
+
+```
+togetherly/
+├── docker-compose.yml          # PostgreSQL + app services
+├── Dockerfile                  # Multi-stage Bun build
+├── drizzle.config.ts           # Drizzle Kit konfiguráció
+├── drizzle/                    # SQL migráció fájlok
+│   ├── meta/                   # Migrációs napló
+│   └── *.sql                   # Egyes migrációk
+├── package.json
+├── bun.lock
+├── .env.example                # Környezeti változó sablon
+├── tsconfig.json
+├── vite.config.ts
+├── eslint.config.js
+├── prettier.config.js
+└── src/
+    ├── app.css                 # Globális stílusok (Tailwind)
+    ├── app.d.ts                # App.Locals típusdefiníciók
+    ├── app.html                # HTML shell
+    ├── hooks.server.ts         # Session validálás every request
+    └── lib/
+        ├── assets/             # Statikus erőforrások (favicon)
+        ├── components/
+        │   ├── animations/     # AnimatedBackground, FloatingHeart, Confetti
+        │   ├── layout/         # Hero, Footer
+        │   ├── navigation/     # BottomNav
+        │   ├── planner/        # QuestionCard, CalendarPicker, TimePicker, ReviewCard, SummaryCard
+        │   └── ui/             # AnimatedCard, AnimatedButton, Chip, Slider, Toast, Dialog, stb.
+        ├── config/
+        │   ├── dateStatus.ts   # Randi állapotok konfigurációja
+        │   └── toasts.ts       # Toast üzenet sablonok
+        ├── data/
+        │   └── questions.ts    # Randitervező kérdések és opciók
+        ├── motion/
+        │   ├── easings.ts      # Animáció gyorsítások
+        │   └── transitions.ts  # Átmenetek
+        ├── server/
+        │   ├── config/
+        │   │   ├── env.ts      # Központosított környezeti konfiguráció
+        │   │   └── settings.ts # App beállítások (DB + cache)
+        │   ├── db/
+        │   │   ├── index.ts    # PostgreSQL connection pool
+        │   │   ├── migrate.ts  # Auto-migrate induláskor
+        │   │   └── schema.ts   # Teljes Drizzle séma (10 tábla)
+        │   └── services/
+        │       ├── admin.ts    # Admin CRUD, cascade delete
+        │       ├── auth.ts     # Auth: kódok, sessionök, hashelés
+        │       ├── calendar.ts # ICS generálás, Google Calendar URL
+        │       ├── email.ts    # Email sablonok (verification, invitation, date plan)
+        │       ├── logging/
+        │       │   └── logger.ts  # Szintezett naplózás (text/json)
+        │       ├── rateLimit.ts   # In-memory rate limiter
+        │       └── suggestions/   # Randi javaslat motor
+        │           ├── index.ts
+        │           ├── ruleBasedProvider.ts
+        │           └── types.ts
+        ├── stores/
+        │   ├── motionPreference.svelte.ts  # Reduced motion preference
+        │   ├── planner.svelte.ts           # Varázsló állapotgép (runes)
+        │   └── toast.svelte.ts             # Toast állapot
+        ├── styles/
+        │   ├── base.css
+        │   ├── fonts.css
+        │   └── theme.css
+        ├── types/
+        │   ├── datePlan.ts     # DatePlanInput típus és enumok
+        │   └── wizard.ts       # Varázsló típusok
+        └── utils/
+            ├── cn.ts           # ClassName segédfüggvény
+            ├── currency.ts     # Pénznem formázás
+            ├── date.ts         # Dátum segédfüggvények
+            ├── swipe.ts        # Swipe gesture
+            ├── toast.ts        # Toast segédfüggvények
+            └── validation.ts   # Validáció
+    └── routes/
+        ├── +layout.svelte         # Root layout (loading indicator, OG tags)
+        ├── +layout.server.ts      # Root layout server
+        ├── +page.svelte           # Landing page
+        ├── +page.server.ts        # Redirect logged-in users
+        ├── +error.svelte          # Context-aware error page
+        ├── admin/                 # Admin felület
+        │   ├── +page.svelte       # Admin dashboard
+        │   ├── couples/           # Párok kezelése
+        │   ├── dates/             # Randik kezelése
+        │   ├── memories/          # Emlékek kezelése
+        │   ├── participants/      # Résztvevők kezelése
+        │   └── settings/          # App beállítások
+        ├── auth/                  # Bejelentkezés
+        │   ├── +page.svelte       # Email megadása
+        │   ├── verify/            # 6 számjegyű kód megadása
+        │   ├── choose/            # Partner kiválasztása
+        │   └── logout/            # Kijelentkezés
+        ├── create/                # Pár létrehozása (3 lépéses varázsló)
+        ├── dashboard/             # Kezelőpult
+        │   ├── calendar/          # Naptár nézet
+        │   └── dates/             # Randi részletek
+        │       └── [dateId]/
+        │           ├── edit/      # Randi szerkesztése
+        │           └── memory/    # Emlék hozzáadása
+        ├── date/[dateId]/         # Nyilvános randi megtekintése
+        ├── plan/                  # Randitervező varázsló (12 lépés)
+        │   └── success/           # Sikeres tervezés utáni oldal
+        ├── api/
+        │   ├── health/            # Health check endpoint
+        │   └── calendar/          # ICS fájl letöltés
+        ├── privacy/               # Adatvédelmi nyilatkozat
+        └── terms/                 # Felhasználási feltételek
+```
+
+### Adatbázis séma
+
+Az adatbázisban 10 tábla található. A teljes séma definíció: `src/lib/server/db/schema.ts`
+
+#### `couples`
+
+A központi entitás. Minden pár egyedi nevet és JSON beállításokat tartalmaz.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | Automatikusan generált |
+| `name` | text | Pár neve (pl. "Anna + Bence") |
+| `display_name` | text | Megjelenítendő név |
+| `settings` | jsonb | Jövőbeli beállítások (értesítések, locale, stb.) |
+| `created_at` | timestamp | Létrehozás időpontja |
+| `updated_at` | timestamp | Utolsó módosítás |
+
+#### `participants`
+
+Minden személy egy párban. A `couple_id` összekapcsolja a párral. A `role` lehet `"owner"`, `"partner"` vagy `"admin"`.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `couple_id` | uuid FK → couples | Nullable, amíg a pár létre nem jön |
+| `name` | text | |
+| `email` | text | Egyedi pár kontextusban |
+| `role` | text | `"owner"`, `"partner"` vagy `"admin"` |
+| `verified_at` | timestamp | Beállítva, ha az email kód érvényesítve |
+| `created_at` | timestamp | |
+
+#### `verification_codes`
+
+6 jegyű kódok, SHA-256 hashelve, 10 perces lejárattal.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `participant_id` | uuid FK → participants | |
+| `code_hash` | text | SHA-256 hash |
+| `expires_at` | timestamp | Létrehozás + 10 perc |
+| `used_at` | timestamp | Beállítva sikeresség után |
+| `created_at` | timestamp | |
+
+#### `sessions`
+
+32 véletlenszerű byte token, SHA-256 hashelve.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `participant_id` | uuid FK → participants | |
+| `token_hash` | text | SHA-256 hash |
+| `expires_at` | timestamp | 30 nap |
+| `ip_address` | text | Opcionális |
+| `user_agent` | text | Opcionális |
+| `created_at` | timestamp | |
+
+#### `dates`
+
+A randitervezés központi entitása. Párhoz és létrehozó participant-hoz kapcsolódik.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `couple_id` | uuid FK → couples | |
+| `created_by` | uuid FK → participants | |
+| `title` | text | Automatikusan generált a randi típusából |
+| `description` | text | |
+| `status` | text | `"idea"`, `"planned"`, `"completed"`, `"cancelled"` |
+| `date_type` | text | Randi típus (enum érték) |
+| `date_type_custom` | text | Egyedi típus címke |
+| `mood` | text | Hangulat (enum érték) |
+| `budget` | integer | Keret (fillérben vagy megjelenítési érték) |
+| `budget_currency` | text | Pénznem alapértelmezés: `EUR` |
+| `preferred_date` | text | ISO dátum string |
+| `preferred_time_slot` | text | `"morning"`, `"afternoon"`, `"evening"`, `"night"` |
+| `preferred_time_exact` | text | Opcionális 24h "HH:mm" |
+| `indoor_outdoor` | text | `"indoor"` vagy `"outdoor"` |
+| `food` | text | Étel preferencia (enum érték) |
+| `food_custom` | text | |
+| `weather` | text | Időjárás preferencia (enum érték) |
+| `travel_distance` | text | `"15"`, `"30"`, `"60"`, `"unlimited"` |
+| `dress_code` | text | Öltözék (enum érték) |
+| `surprise_level` | integer | 0–100 |
+| `notes` | text | Szabad szöveges megjegyzés |
+| `ics_content` | text | Generált ICS naptár adat |
+| `created_at` | timestamp | |
+| `updated_at` | timestamp | |
+
+#### `date_responses`
+
+Minden résztvevő válaszolhat egy megtervezett randira.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `date_id` | uuid FK → dates | |
+| `participant_id` | uuid FK → participants | |
+| `answers` | jsonb | Válaszok a tervező kérdéseire |
+| `notes` | text | |
+| `created_at` | timestamp | |
+
+#### `memories`
+
+Randi utáni visszaemlékezések.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `date_id` | uuid FK → dates | |
+| `rating` | integer | Opcionális 1–5 vagy 1–10 |
+| `notes` | text | |
+| `favorite_moment` | text | Kedvenc pillanat |
+| `created_at` | timestamp | |
+
+#### `photos`
+
+Emlékekhez csatolt fényképek.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `memory_id` | uuid FK → memories | |
+| `storage_url` | text | Kép URL-je |
+| `alt` | text | Alternatív szöveg |
+| `uploaded_at` | timestamp | |
+
+#### `couple_preferences`
+
+Minden résztvevő preferenciái, a pár létrehozása során mentve.
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `id` | uuid PK | |
+| `couple_id` | uuid FK → couples | |
+| `participant_id` | uuid FK → participants | |
+| `favorite_date_types` | jsonb | Stringek tömbje |
+| `interests` | jsonb | Stringek tömbje |
+| `budget_preference` | text | `"spendo"`, `"balanced"`, `"save"`, `"free"` |
+| `preferred_activities` | jsonb | Stringek tömbje |
+| `dislikes` | jsonb | Stringek tömbje |
+| `created_at` | timestamp | |
+| `updated_at` | timestamp | |
+
+#### `app_settings`
+
+Alkalmazás szintű beállítások (key-value).
+
+| Oszlop | Típus | Megjegyzés |
+|--------|-------|------------|
+| `key` | text PK | |
+| `value` | text | |
+| `updated_at` | timestamp | |
+
+### Útvonalak
+
+| Útvonal | Auth | Couple | Admin | Leírás |
+|---------|------|--------|-------|--------|
+| `/` | — | — | — | Bemutatkozó oldal CTA-val a `/create`-re. Bejelentkezett felhasználók átirányítva. |
+| `/auth` | — | — | — | Email megadása → kód küldés |
+| `/auth/verify` | — | — | — | 6 számjegyű kód megadása → session létrehozás → átirányítás |
+| `/auth/choose` | — | — | — | Partner kiválasztása (ha több párban van) |
+| `/auth/logout` | Bárki | — | — | Session megsemmisítés → átirányítás a `/`-re |
+| `/create` | Igen | Nem | — | 3 lépéses varázsló: adataid, partnered adatai, preferenciák |
+| `/dashboard` | Igen | Igen | — | Kezelőpult: randik listája, gyors műveletek |
+| `/dashboard/calendar` | Igen | Igen | — | Naptár nézet |
+| `/dashboard/dates/[dateId]` | Igen | Igen | — | Randi részletek |
+| `/dashboard/dates/[dateId]/edit` | Igen | Igen | — | Randi szerkesztése |
+| `/dashboard/dates/[dateId]/memory` | Igen | Igen | — | Emlék hozzáadása |
+| `/plan` | Igen | Igen | — | 12 lépéses randitervező varázsló |
+| `/plan/success` | — | — | — | Sikeres tervezés utáni megerősítő oldal |
+| `/date/[dateId]` | — | — | — | Nyilvános randi megtekintése |
+| `/terms` | — | — | — | Felhasználási feltételek |
+| `/privacy` | — | — | — | Adatvédelmi nyilatkozat |
+| `/maintenance` | — | — | — | Karbantartási üzemmód oldal |
+| `/admin` | Igen | — | Igen | Admin dashboard |
+| `/admin/couples` | Igen | — | Igen | Párok kezelése |
+| `/admin/dates` | Igen | — | Igen | Randik kezelése |
+| `/admin/memories` | Igen | — | Igen | Emlékek kezelése |
+| `/admin/participants` | Igen | — | Igen | Résztvevők kezelése |
+| `/admin/settings` | Igen | — | Igen | App beállítások |
+
+**API endpointok:**
+
+| Útvonal | Metódus | Leírás |
+|---------|---------|--------|
+| `/api/health` | GET | Health check — adatbázis kapcsolat tesztelés. Válasz: `{ status, timestamp, version }` |
+| `/api/calendar/[planId]` | GET | ICS naptár fájl letöltés egy randihoz |
+
+### Auth folyamat
 
 #### Session Hook (`src/hooks.server.ts`)
 
-- Reads `togetherly_session` cookie on every request
-- Validates token against DB
-- Attaches `participant` and `couple` to `event.locals`
-- Clears invalid/expired sessions automatically
+Minden kérésnél lefut:
+1. Beolvassa a `togetherly_session` sütit
+2. Érvényesíti a token-t az adatbázisban (hash lookup)
+3. Hozzárendeli a `participant` és `ouple` objektumokat az `event.locals`-hoz
+4. Érvénytelen/s lejárt sessionök automatikus törlése
 
-#### Auth Routes
+#### Verification Code Flow
 
-| Route          | Purpose                                                       |
-| -------------- | ------------------------------------------------------------- |
-| `/auth`        | Email entry form → sends code → redirects to verify           |
-| `/auth/verify` | 6-digit code entry → creates session → redirects to dashboard |
-| `/auth/logout` | Destroys session → clears cookie → redirects to `/`           |
+1. Felhasználó megadja az email címét `/auth` oldalon
+2. A rendszer generál egy 6 számjegyű véletlenszerű kódot
+3. A kód SHA-256 hashelve tárolódik az adatbázisban (soha nem tárolódik nyers szövegként)
+4. Email küldés a kóddal (HTML + plain text sablon)
+5. Felhasználó beírja a kódot `/auth/verify` oldalon
+6. A hashelt kód összehasonlításra kerül
+7. Sikeresség esetén: session token létrehozás, cookie beállítás
 
-#### Verification Email
+#### Rate Limiting
 
-- Branded HTML template with gradient header
-- 6-digit code prominently displayed
-- 10-minute expiry notice
-- Plain text fallback
+| Művelet | Korlát | Időablak |
+|---------|--------|----------|
+| Kód kérés | 3 kérés | 15 perc |
+| Kód megadás | 5 próbálkozás | 15 perc |
+| Kód újraküldés | 3 újraküldés | 15 perc |
+| Pár létrehozás | 1 próbálkozás | 1 óra |
 
-#### Security
+#### Cookie beállítások
 
-- Rate limiting: 3 code requests / 15min, 5 code attempts / 15min, 3 resends / 15min
-- All codes SHA-256 hashed (never stored plaintext)
-- Sessions: httpOnly, secure, sameSite=lax, 30-day expiry
+| Param érték | Beállítás |
+|-------------|-----------|
+| `httpOnly` | `true` |
+| `secure` | `true` (production) |
+| `sameSite` | `lax` |
+| `path` | `/` |
+| `maxAge` | 30 nap |
 
-**Files created/modified**: `rateLimit.ts`, `auth.ts`, `app.d.ts`, `hooks.server.ts`, `email.ts`, `/auth/+page.server.ts`, `/auth/+page.svelte`, `/auth/verify/+page.server.ts`, `/auth/verify/+page.svelte`, `/auth/logout/+page.server.ts`
+### Adatbázis migráció
 
----
+#### Auto-migrate induláskor
 
-### Phase 4 — Couple Creation Flow ✅
+A `hooks.server.ts` fájlban az `ensureMigrations()` függvény automatikusan futtatja a migrációkat az alkalmazás indulásakor. Nem kell manuálisan futtatni a migrate parancsot.
 
-**Goal**: Multi-step wizard for creating a couple space with partner invitation.
+#### Manuális migráció
 
-**What was done**:
+```bash
+# SQL migráció generálása a schema változásokból
+bun run db:generate
 
-#### Couple Creation Wizard (`/create`)
+# Migrációk futtatása
+bun run db:push
 
-3-step wizard:
+# Drizzle Studio megnyitása (adatbázis böngésző)
+bun run db:studio
+```
 
-1. **Your info** — Name (pre-filled from session)
-2. **Partner info** — Name + email (sends invitation email)
-3. **Preferences** — Chip-based picker for date types, interests, budget, dislikes
+#### Migrációs fájlok
 
-Server action:
+A `drizzle/` mappában találhatók a migrációs SQL fájlok. A `meta/_journal.json` naplózza, hogy mely migrációk futottak már le.
 
-1. Creates couple record
-2. Updates owner's participant with name + couple_id
-3. Creates partner participant with couple_id
-4. Saves couple preferences
-5. Sends verification email to creator
-6. Sends invitation email to partner
-7. Redirects to verify page with `coupleCreated=1` param
+### Architektúrai döntések
 
-Rate limited: 1 attempt/hour per participant.
+#### Nincs hagyományos felhasználói fiók
 
-#### Invitation Email (`email.ts`)
+Passwordless auth email verification code-okkal. Nincs jelszó, nincs "elfelejtett jelszó" folyamat. Minden résztvevő email + verification code-al azonosítja magát.
 
-- Branded HTML template with "Csatlakozom" (I'll join) CTA
-- Links to `/auth` for partner to enter their email
-- Plain text fallback
+#### Pár, mint határ
 
-#### Dashboard (`/dashboard`)
+Minden adat (randik, emlékek, preferenciák) pár kontextusában tárolódik. Nincs globális felhasználói feed. Minden pár a saját privát terében működik.
 
-Post-login landing page showing:
+#### In-memory Rate Limiting
 
-- Couple name and participants
-- List of planned dates
-- Empty state with CTA to create first date
-- Logout button
+A rate limiting egy in-memory Map-et használ automatikus takarítással. Egyetlen instance deployment-hez ideális. Több instance esetén Redis vagy hasonló megoldás kellene.
 
-#### Auth Flow Updates
+#### Svelte 5 Runes
 
-- `/auth/verify` now accepts `coupleCreated=1` query param to show success message
-- Partner joining works automatically via existing auth flow (email → code → session → dashboard)
+Az összes store Svelte 5 runes-ot használ (`$state`, `$derived`, `$effect`) a Svelte 4 store-ok helyett. Ez a modern Svelte 5 minta.
 
-**Files created/modified**: `/create/+page.server.ts`, `/create/+page.svelte`, `email.ts`, `/dashboard/+page.server.ts`, `/dashboard/+page.svelte`, `/auth/verify/+page.server.ts`, `/auth/verify/+page.svelte`
+#### Auto-Migration on Boot
 
----
+A migrációk automatikusan futnak az alkalmazás indulásakor. Nem kell külön `bun run db:migrate` parancsot futtatni deploymentkor.
 
-### Phase 5 — Integrate Planner with Couples ✅
+### Docker
 
-**Goal**: Wire the existing date planner to save dates to the new `dates` table with couple context.
+#### Gyors indítás
 
-**What was done**:
+```bash
+docker compose up -d
+```
 
-#### `/plan` Server Action
+Ez elindítja a PostgreSQL-t és az alkalmazást egyben.
 
-- Requires authentication (`locals.participant`) and couple (`locals.couple`)
-- Redirects to `/auth` or `/create` if missing
-- Saves to `dates` table (not legacy `datePlans`) with:
-  - `coupleId` from session
-  - `createdBy` from participant
-  - Auto-generated `title` from date type label
-  - `status: 'planned'`
-- Looks up couple participants from DB for email recipients
-- Sends date plan email to all couple members
+#### Docker Compose szolgáltatások
 
-#### `/plan/success` Server
+| Szolgáltatás | Kép | Port | Leírás |
+|-------------|-----|------|--------|
+| `db` | `postgres:16-alpine` | `5432` | PostgreSQL adatbázis |
+| `app` | (helyi build) | `3000` | SvelteKit alkalmazás |
 
-- Queries `dates` table instead of legacy `datePlans`
-- Passes `title` through to success page
+#### Dockerfile
 
-#### `/plan/success` UI
+Multi-stage build:
+1. **Builder** — `oven/bun:1` alapú, függőségek telepítése és build
+2. **Runner** — `oven/bun:1-slim` alapú, csak a szükséges fájlok
 
-- Added "Kezelőpult" (Dashboard) button as primary action
-- Kept "Főoldal" (Home) as secondary option
+Health check: `GET /api/health` minden 30 másodpercben.
 
-#### Auth Gate
+### Admin felület
 
-- `/plan` now requires login + couple
-- Unauthenticated → `/auth`
-- No couple → `/create`
+Az admin felület a `/admin` útvonalon érhető el.
 
-**Files modified**: `/plan/+page.server.ts`, `/plan/success/+page.server.ts`, `/plan/success/+page.svelte`
+#### Admin jogosultság
 
----
+- Állítsd be az `ADMIN_EMAIL` környezeti változót
+- Ha egy felhasználó ezzel az emaillel regisztrál, automatikusan admin jogot kap
+- Az admin felhasználók hozzáférnek az összes pár, randi, emlék és résztvevő kezeléséhez
 
-### Phase 6 — Cleanup & Memories (NEXT)
+#### Admin funkciók
 
-**Goal**: Remove legacy `date_plans` table, add memory/reflection features, polish dashboard.
+- Párok kezelése (listázás, szerkesztés, törlés)
+- Randik kezelése (listázás, szerkesztés, állapot módosítás)
+- Emlékek kezelése
+- Résztvevők kezelése
+- App beállítások (max emlékek/randi, karbantartási mód, app név, base URL)
+- Cascade delete (adatok törlése pár törlésénél)
 
-**Planned work**:
+### Naplózás
 
-1. Drop legacy `datePlans` table from schema and migration
-2. Create `/dashboard/dates/[dateId]` route for date detail view
-3. Add memory creation flow (post-date reflection: rating, notes, favorite moment)
-4. Add photo upload stub (storage URL for now)
-5. Update dashboard to show date statuses and link to detail views
-6. Add date status management (mark as completed/cancelled)
+A `src/lib/server/services/logging/logger.ts` fájlban található szintezett naplózási rendszer.
 
-**Files to create/modify**:
+#### Szintek
 
-- `src/lib/server/db/schema.ts` — remove `datePlans` table
-- `drizzle/` — new migration to drop table
-- `src/routes/dashboard/dates/[dateId]/+page.server.ts` — date detail loader
-- `src/routes/dashboard/dates/[dateId]/+page.svelte` — date detail UI
-- `src/routes/dashboard/dates/[dateId]/memory/+page.server.ts` — memory form action
-- `src/routes/dashboard/dates/[dateId]/memory/+page.svelte` — memory form UI
-- `src/routes/dashboard/+page.svelte` — update with date statuses
+| Szint | Használat |
+|-------|-----------|
+| `debug` | Részletes hibakeresési információk |
+| `info` | Általános műveleti naplózás |
+| `warn` | Figyelmeztetések |
+| `error` | Hibák |
 
----
+#### JSON formátum
 
-### Phase 7 — Polish & Production ✅
+Állítsd be a `LOG_FORMAT=json` környezeti változót strukturált kimenethez:
 
-**Goal**: Final polish, error handling, deployment readiness.
+```json
+{
+  "timestamp": "2026-07-15T10:30:00.000Z",
+  "level": "info",
+  "message": "Session created for participant abc-123"
+}
+```
 
-**What was done**:
+Alapértelmezett formátum (ember által olvasható):
 
-#### Navigation Loading Indicator (`+layout.svelte`)
-- Subtle top-bar animation during page transitions
-- Uses Svelte 5 `navigating` state for real-time feedback
-- Skip-to-content link for keyboard accessibility
-- Enhanced `<html lang="hu">` and comprehensive meta tags
-
-#### Error Page (`+error.svelte`)
-- Context-aware error messages for 401, 403, 404, 500
-- Role="alert" and aria-live for screen readers
-- Smart button layout: auth errors → login button, others → retry/home
-- `aria-hidden` on decorative icons
-
-#### Health Check Endpoint (`/api/health`)
-- GET `/api/health` → `{ status, timestamp, version }`
-- Tests actual DB connectivity with `SELECT 1`
-- Returns 503 with error details on failure
-- Used by Docker HEALTHCHECK
-
-#### Structured Logging (`logger.ts`)
-- Optional JSON output via `LOG_FORMAT=json` env var
-- Structured fields: timestamp, level, message, meta
-- Compatible with log aggregators (Grafana, Datadog, etc.)
-- Default remains human-readable text
-
-#### Database Pool (`db/index.ts`)
-- Connection pool: max 20, idle timeout 30s, connect timeout 5s
-- Error handler logs unexpected pool errors
-- `closePool()` export for graceful shutdown
-
-#### Docker Hardening (`Dockerfile`)
-- Switched to `oven/bun:1` base images (consistent with dev)
-- Added HEALTHCHECK directive
-- Health check polls `/api/health` every 30s
-
-#### Environment Config
-- Added `LOG_FORMAT` variable to `env.ts` and `.env.example`
-
-**Files created/modified**: `+layout.svelte`, `+error.svelte`, `app.html`, `db/index.ts`, `logger.ts`, `env.ts`, `Dockerfile`, `.env.example`, `/api/health/+server.ts`
+```
+[2026-07-15T10:30:00.000Z] [INFO] Session created for participant abc-123
+```
 
 ---
 
-## Architecture Decisions
+## Licenc
 
-### No Traditional User Accounts
-
-Passwordless auth via email verification codes. No passwords, no "forgot password" flow. Each participant is identified by email + verification code.
-
-### Couple as Boundary
-
-All data (dates, memories, preferences) is scoped to a couple. There is no global user feed. Each couple has their own private space.
-
-### Legacy Table kept During Transition
-
-The `date_plans` table is kept during Phases 3–5 to avoid breaking the planner while auth is being built. It will be dropped in Phase 6.
-
-### In-Memory Rate Limiting
-
-Rate limiting uses an in-memory Map with automatic cleanup. Suitable for single-instance deployment. For multi-instance, would need Redis or similar.
-
-### Svelte 5 Runes
-
-All stores use Svelte 5 runes (`$state`, `$derived`, `$effect`) instead of Svelte 4 stores. This is the modern Svelte 5 pattern.
-
----
-
-## Key File Reference
-
-| File | Purpose |
-|------|---------|
-| `src/hooks.server.ts` | Session validation on every request |
-| `src/app.d.ts` | App.Locals type definitions |
-| `src/app.html` | HTML shell with meta tags |
-| `src/routes/+layout.svelte` | Root layout with navigation loading, skip-link, OG tags |
-| `src/routes/+error.svelte` | Context-aware error page |
-| `src/routes/api/health/+server.ts` | Health check endpoint |
-| `src/lib/server/db/schema.ts` | Full PostgreSQL schema (9 tables, legacy removed) |
-| `src/lib/server/db/index.ts` | PostgreSQL connection pool with config |
-| `src/lib/server/db/migrate.ts` | Async migration runner |
-| `src/lib/server/services/auth.ts` | Core auth: codes, sessions, hashing |
-| `src/lib/server/services/rateLimit.ts` | In-memory rate limiter |
-| `src/lib/server/services/email.ts` | All email templates (verification, invitation, date plan) |
-| `src/lib/server/services/calendar.ts` | ICS calendar generation |
-| `src/lib/server/services/logging/logger.ts` | Leveled logger with optional JSON output |
-| `src/lib/server/services/suggestions/ruleBasedProvider.ts` | Date suggestion engine |
-| `src/lib/server/config/env.ts` | Centralized environment config |
-| `Dockerfile` | Multi-stage Bun build with health check |
-| `docker-compose.yml` | PostgreSQL + app services |
-| `IMPLEMENTATION_PLAN.md` | This document |
-| `src/lib/data/questions.ts`                                | Planner question copy and options                         |
-| `src/lib/types/datePlan.ts`                                | DatePlanInput type and enums                              |
-| `src/lib/stores/planner.svelte.ts`                         | Wizard state machine (runes)                              |
-| `docker-compose.yml`                                       | PostgreSQL + app services                                 |
-| `drizzle.config.ts`                                        | Drizzle Kit configuration                                 |
+Ez egy privát projekt. A jogosulatlan felhasználás tilos.

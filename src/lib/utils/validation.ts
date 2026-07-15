@@ -64,9 +64,11 @@ export function validateDatePlanInput(raw: RawInput): ValidationResult {
 	if (!budgetRaw || !Number.isFinite(budget) || budget < BUDGET_MIN || budget > BUDGET_MAX) {
 		errors.push({
 			field: 'budget',
-			message: `A keretnek ${BUDGET_MIN} és ${BUDGET_MAX} € között kell lennie.`
+			message: `A keretnek ${BUDGET_MIN} és ${BUDGET_MAX} között kell lennie.`
 		});
 	}
+
+	const budgetCurrency = asString(raw.budgetCurrency) || 'EUR';
 
 	const preferredDate = asString(raw.preferredDate);
 	if (!ISO_DATE_PATTERN.test(preferredDate)) {
@@ -141,6 +143,9 @@ export function validateDatePlanInput(raw: RawInput): ValidationResult {
 	}
 	const notes = notesRaw.length > 0 ? notesRaw : null;
 
+	const titleRaw = asString(raw.title);
+	const title = titleRaw.length > 0 ? titleRaw : undefined;
+
 	if (errors.length > 0) {
 		return { success: false, errors };
 	}
@@ -148,10 +153,12 @@ export function validateDatePlanInput(raw: RawInput): ValidationResult {
 	return {
 		success: true,
 		data: {
+			title,
 			dateType: dateType as DatePlanInput['dateType'],
 			dateTypeCustom: dateType === 'custom' ? dateTypeCustom : null,
 			mood: mood as DatePlanInput['mood'],
 			budget,
+			budgetCurrency,
 			preferredDate,
 			preferredTimeSlot: preferredTimeSlot as DatePlanInput['preferredTimeSlot'],
 			preferredTimeExact,

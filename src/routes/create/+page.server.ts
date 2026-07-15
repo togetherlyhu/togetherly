@@ -7,6 +7,7 @@ import { createVerificationCode } from '$lib/server/services/auth';
 import { sendInvitationEmail } from '$lib/server/services/email';
 import { checkRateLimit } from '$lib/server/services/rateLimit';
 import { logger } from '$lib/server/services/logging/logger';
+import { setToastCookie } from '$lib/server/services/toast';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.participant) throw redirect(302, '/auth');
@@ -19,7 +20,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions = {
-	submit: async ({ request, locals }) => {
+	submit: async ({ request, locals, cookies }) => {
 		if (!locals.participant) throw redirect(302, '/auth');
 
 		const formData = await request.formData();
@@ -40,6 +41,7 @@ export const actions = {
 		const budgetPreference = formData.get('budgetPreference')?.toString() || '';
 		const preferredActivities = formData.get('preferredActivities')?.toString() || '';
 		const dislikes = formData.get('dislikes')?.toString() || '';
+		const spaceName = formData.get('spaceName')?.toString().trim() || '';
 
 		if (!ownerName) {
 			return fail(400, { error: 'Kérjük, add meg a neved.' });
@@ -63,7 +65,8 @@ export const actions = {
 			const [couple] = await db
 				.insert(couples)
 				.values({
-					name: `${ownerName} + ${partnerName}`
+					name: `${ownerName} + ${partnerName}`,
+					displayName: spaceName || null
 				})
 				.returning();
 
@@ -112,6 +115,7 @@ export const actions = {
 
 			logger.info(`Couple created: ${couple.id} (${ownerName} + ${partnerName})`);
 
+			setToastCookie(cookies, 'couple_created');
 			throw redirect(302, '/dashboard');
 		} catch (e) {
 			if (e && typeof e === 'object' && 'status' in e) throw e;

@@ -1,5 +1,6 @@
 import ical from 'ical-generator';
 import type { DatePlanInput } from '$lib/types/datePlan';
+import { formatBudget } from '$lib/utils/currency';
 import { config } from '../config/env';
 
 const SLOT_DEFAULTS: Record<string, string> = {
@@ -81,7 +82,7 @@ function buildDescription(plan: DatePlanInput, planId: string): string {
 	const lines: string[] = [];
 
 	lines.push(`Hangulat: ${plan.mood}`);
-	lines.push(`Keret: ${plan.budget} €`);
+	lines.push(`Keret: ${formatBudget(plan.budget, plan.budgetCurrency ?? 'EUR')}`);
 
 	if (plan.food === 'custom' && plan.foodCustom) {
 		lines.push(`Étel: ${plan.foodCustom}`);

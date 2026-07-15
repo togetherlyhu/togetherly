@@ -39,14 +39,17 @@
 	/>
 	<meta property="og:type" content="website" />
 	<meta property="og:locale" content="hu_HU" />
-	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <a href="#main-content" class="skip-link">Ugrás a tartalomhoz</a>
 
 {#if navigating.to}
-	<div class="nav-loading" aria-live="polite" aria-label="Oldal betöltése">
-		<Heart class="h-5 w-5 text-blush-400 animate-pulse" />
+	<div class="loading-overlay" aria-live="polite" aria-label="Oldal betöltése">
+		<div class="loading-content">
+			<div class="pump">
+				<Heart class="h-10 w-10 text-blush-500" fill="currentColor" />
+			</div>
+		</div>
 	</div>
 {/if}
 
@@ -75,26 +78,35 @@
 		top: 0;
 	}
 
-	.nav-loading {
+	.loading-overlay {
 		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 3px;
+		inset: 0;
 		z-index: 9999;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: linear-gradient(90deg, transparent, rgba(232, 135, 158, 0.3), transparent);
-		animation: slideAcross 1s ease-in-out infinite;
+		background: rgba(255, 245, 247, 0.85);
+		backdrop-filter: blur(4px);
 	}
 
-	@keyframes slideAcross {
-		0% {
-			transform: translateX(-100%);
+	.loading-content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.pump {
+		animation: pump 1s ease-in-out infinite;
+		transform-origin: center;
+	}
+
+	@keyframes pump {
+		0%, 100% {
+			transform: scale(1);
 		}
-		100% {
-			transform: translateX(100%);
+		50% {
+			transform: scale(1.35);
 		}
 	}
 </style>

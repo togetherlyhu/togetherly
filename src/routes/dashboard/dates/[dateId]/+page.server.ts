@@ -1,9 +1,9 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { dates, memories, participants } from '$lib/server/db/schema';
+import { dates, memories, photos, participants } from '$lib/server/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
-import { formatEuro } from '$lib/utils/currency';
+import { formatBudget } from '$lib/utils/currency';
 import { formatHungarianDateLong } from '$lib/utils/date';
 import {
 	DATE_TYPE_OPTIONS,
@@ -18,6 +18,8 @@ import {
 } from '$lib/data/questions';
 import { logger } from '$lib/server/services/logging/logger';
 import { config } from '$lib/server/config/env';
+import { setToastCookie } from '$lib/server/services/toast';
+import { sendDateChangeNotification } from '$lib/server/services/email';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
@@ -55,7 +57,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			dateLabel: formatHungarianDateLong(date.preferredDate),
 			timeLabel:
 				date.preferredTimeExact ?? findOptionLabel(TIME_SLOT_OPTIONS, date.preferredTimeSlot),
-			budgetLabel: formatEuro(date.budget),
+			budgetLabel: formatBudget(date.budget, date.budgetCurrency ?? 'EUR'),
 			indoorOutdoorLabel: date.indoorOutdoor === 'indoor' ? 'Fedél alatt' : 'Szabad ég alatt',
 			foodLabel:
 				date.food === 'custom'
@@ -76,7 +78,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions = {
-	updateStatus: async ({ request, params, locals }) => {
+	updateStatus: async ({ request, params, locals, cookies }) => {
 		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
 
 		const formData = await request.formData();
@@ -86,11 +88,32 @@ export const actions = {
 			return fail(400, { error: 'Érvénytelen státusz.' });
 		}
 
+		const [date] = await db
+			.select()
+			.from(dates)
+			.where(and(eq(dates.id, params.dateId), eq(dates.coupleId, locals.couple.id)))
+			.limit(1);
+
+		if (!date) return fail(404, { error: 'Randi nem található.' });
+
 		try {
 			await db
 				.update(dates)
 				.set({ status, updatedAt: new Date() })
 				.where(and(eq(dates.id, params.dateId), eq(dates.coupleId, locals.couple.id)));
+
+			const coupleParticipants = await db
+				.select({ name: participants.name, email: participants.email })
+				.from(participants)
+				.where(eq(participants.coupleId, locals.couple.id));
+
+			const actorName = locals.participant.name || 'Valaki';
+			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
+			const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
+
+			sendDateChangeNotification(date.title || 'Randi', 'updated', actorName, recipients, date.id, coupleName).catch(
+				(e) => logger.error('Failed to send status change notification', e instanceof Error ? { error: e.message } : undefined)
+			);
 		} catch (e) {
 			logger.error(
 				'Failed to update date status',
@@ -99,6 +122,77 @@ export const actions = {
 			return fail(500, { error: 'Nem sikerült frissíteni a státuszt.' });
 		}
 
+		setToastCookie(cookies, 'status_updated');
 		return { success: true };
+	},
+	deleteMemory: async ({ request, params, locals }) => {
+		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
+
+		const formData = await request.formData();
+		const memoryId = formData.get('memoryId')?.toString();
+
+		if (!memoryId) return fail(400, { error: 'Hiányzó emlék azonosító.' });
+
+		try {
+			const [memory] = await db
+				.select({ id: memories.id })
+				.from(memories)
+				.where(and(eq(memories.id, memoryId), eq(memories.dateId, params.dateId)))
+				.limit(1);
+
+			if (!memory) return fail(404, { error: 'Emlék nem található.' });
+
+			await db.delete(photos).where(eq(photos.memoryId, memory.id));
+			await db.delete(memories).where(eq(memories.id, memory.id));
+
+			logger.info(`Memory ${memory.id} deleted from date ${params.dateId}`);
+		} catch (e) {
+			logger.error(
+				'Failed to delete memory',
+				e instanceof Error ? { error: e.message } : undefined
+			);
+			return fail(500, { error: 'Nem sikerült törölni az emléket.' });
+		}
+
+		return { success: true };
+	},
+	deleteDate: async ({ params, locals, cookies }) => {
+		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
+
+		const [date] = await db
+			.select()
+			.from(dates)
+			.where(and(eq(dates.id, params.dateId), eq(dates.coupleId, locals.couple.id)))
+			.limit(1);
+
+		if (!date) return fail(404, { error: 'Randi nem található.' });
+
+		const dateTitle = date.title || 'Randi';
+		const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
+
+		try {
+			await db.delete(memories).where(eq(memories.dateId, date.id));
+			await db.delete(dates).where(eq(dates.id, date.id));
+
+			const coupleParticipants = await db
+				.select({ name: participants.name, email: participants.email })
+				.from(participants)
+				.where(eq(participants.coupleId, locals.couple.id));
+
+			const actorName = locals.participant.name || 'Valaki';
+			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
+
+			sendDateChangeNotification(dateTitle, 'deleted', actorName, recipients, date.id, coupleName).catch(
+				(e) => logger.error('Failed to send date delete notification', e instanceof Error ? { error: e.message } : undefined)
+			);
+
+			logger.info(`Date ${date.id} deleted by ${locals.participant.id}`);
+		} catch (e) {
+			logger.error('Failed to delete date', e instanceof Error ? { error: e.message } : undefined);
+			return fail(500, { error: 'Nem sikerült törölni a randit.' });
+		}
+
+		setToastCookie(cookies, 'date_deleted');
+		throw redirect(302, '/dashboard');
 	}
 } satisfies Actions;

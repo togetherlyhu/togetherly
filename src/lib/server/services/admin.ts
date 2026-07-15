@@ -1,0 +1,149 @@
+import { redirect } from '@sveltejs/kit';
+import { db, pool } from '$lib/server/db';
+import {
+	appSettings,
+	couples,
+	participants,
+	dates,
+	memories,
+	photos,
+	dateResponses,
+	couplePreferences,
+	sessions,
+	verificationCodes
+} from '$lib/server/db/schema';
+import { eq, inArray } from 'drizzle-orm';
+import { config } from '../config/env';
+import { logger } from './logging/logger';
+
+// ─── Admin Guard ────────────────────────────────────────────────────────────
+
+export function requireAdmin(isAdmin: boolean): void {
+	if (!isAdmin) throw redirect(302, '/');
+}
+
+// ─── Auto-promote on signup ─────────────────────────────────────────────────
+
+export function isAdminEmail(email: string): boolean {
+	if (!config.admin.email) return false;
+	return email.toLowerCase().trim() === config.admin.email;
+}
+
+// ─── App Settings CRUD ──────────────────────────────────────────────────────
+
+export type AppSettings = {
+	maxMemoriesPerDate: number;
+	maintenanceMode: boolean;
+	appName: string;
+	baseUrl: string;
+};
+
+const DEFAULTS: AppSettings = {
+	maxMemoriesPerDate: 0,
+	maintenanceMode: false,
+	appName: 'Togetherly',
+	baseUrl: ''
+};
+
+export async function getAppSettings(): Promise<AppSettings> {
+	const { rows } = await pool.query('SELECT key, value FROM app_settings');
+	const map = new Map(rows.map((r: any) => [r.key, r.value]));
+	return {
+		maxMemoriesPerDate: Number(map.get('maxMemoriesPerDate') ?? DEFAULTS.maxMemoriesPerDate),
+		maintenanceMode: map.get('maintenanceMode') === 'true',
+		appName: String(map.get('appName') ?? DEFAULTS.appName),
+		baseUrl: String(map.get('baseUrl') ?? DEFAULTS.baseUrl)
+	};
+}
+
+export async function updateAppSetting(key: string, value: unknown): Promise<void> {
+	const textValue = String(value);
+	const now = new Date();
+
+	try {
+		await pool.query(
+			'UPDATE app_settings SET value = $1, updated_at = $2 WHERE key = $3',
+			[textValue, now, key]
+		);
+	} catch (err: any) {
+		logger.error(`updateAppSetting failed for ${key}`, { error: String(err), cause: String(err?.cause) });
+		throw err;
+	}
+
+	logger.info(`App setting updated: ${key}`);
+}
+
+// ─── Per-Couple Settings ────────────────────────────────────────────────────
+
+export async function getEffectiveSettingForCouple<T>(key: keyof AppSettings, coupleId: string | null, fallback: T): Promise<T> {
+	if (!coupleId) return fallback;
+
+	const rows = await db.select().from(appSettings).where(eq(appSettings.key, key)).limit(1);
+	const appValue = rows[0]?.value;
+
+	// For now, per-couple overrides use the couple.settings jsonb column
+	// This function checks app_settings as the global default
+	if (appValue !== undefined && appValue !== null) {
+		const parsed = JSON.parse(String(appValue));
+		return (parsed as T) ?? fallback;
+	}
+
+	return fallback;
+}
+
+// ─── Cascade Delete ─────────────────────────────────────────────────────────
+
+export async function deleteCoupleCascade(coupleId: string): Promise<void> {
+	const coupleDateIds = (
+		await db.select({ id: dates.id }).from(dates).where(eq(dates.coupleId, coupleId))
+	).map((d) => d.id);
+
+	if (coupleDateIds.length > 0) {
+		const memoryIds = (
+			await db.select({ id: memories.id }).from(memories).where(inArray(memories.dateId, coupleDateIds))
+		).map((m) => m.id);
+
+		if (memoryIds.length > 0) {
+			await db.delete(photos).where(inArray(photos.memoryId, memoryIds));
+			await db.delete(memories).where(inArray(memories.id, memoryIds));
+		}
+
+		await db.delete(dateResponses).where(inArray(dateResponses.dateId, coupleDateIds));
+		await db.delete(dates).where(eq(dates.coupleId, coupleId));
+	}
+
+	await db.delete(couplePreferences).where(eq(couplePreferences.coupleId, coupleId));
+
+	const coupleParticipantIds = (
+		await db.select({ id: participants.id }).from(participants).where(eq(participants.coupleId, coupleId))
+	).map((p) => p.id);
+
+	if (coupleParticipantIds.length > 0) {
+		await db.delete(sessions).where(inArray(sessions.participantId, coupleParticipantIds));
+		await db.delete(verificationCodes).where(inArray(verificationCodes.participantId, coupleParticipantIds));
+		await db.delete(participants).where(eq(participants.coupleId, coupleId));
+	}
+
+	await db.delete(couples).where(eq(couples.id, coupleId));
+
+	logger.info(`Couple cascade-deleted: ${coupleId}`);
+}
+
+export async function deleteParticipantCascade(participantId: string): Promise<void> {
+	const [participant] = await db
+		.select({ coupleId: participants.coupleId })
+		.from(participants)
+		.where(eq(participants.id, participantId))
+		.limit(1);
+
+	await db.delete(sessions).where(eq(sessions.participantId, participantId));
+	await db.delete(verificationCodes).where(eq(verificationCodes.participantId, participantId));
+	await db.delete(couplePreferences).where(eq(couplePreferences.participantId, participantId));
+	await db.delete(participants).where(eq(participants.id, participantId));
+
+	if (participant?.coupleId) {
+		await deleteCoupleCascade(participant.coupleId);
+	}
+
+	logger.info(`Participant cascade-deleted: ${participantId}`);
+}

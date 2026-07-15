@@ -8,12 +8,9 @@
 	import { toastStore } from '$lib/stores/toast.svelte';
 	import { swipe } from '$lib/utils/swipe';
 	import { slideFade } from '$lib/motion/transitions';
-	import { formatEuro } from '$lib/utils/currency';
+	import { formatBudget, CURRENCY_OPTIONS } from '$lib/utils/currency';
 	import { formatHungarianDateLong } from '$lib/utils/date';
 	import {
-		BUDGET_MIN,
-		BUDGET_MAX,
-		BUDGET_STEP,
 		NOTES_MAX_LENGTH,
 		type DateType,
 		type Mood,
@@ -56,6 +53,18 @@
 		{ value: 'indoor', label: 'Fedél alatt', icon: House },
 		{ value: 'outdoor', label: 'Szabad ég alatt', icon: TreePine }
 	];
+
+	const PHASES = [
+		{ label: 'Típus', steps: ['dateType', 'mood'] },
+		{ label: 'Részletek', steps: ['budget', 'preferredDate', 'preferredTime'] },
+		{ label: 'Helyszín', steps: ['indoorOutdoor', 'food', 'weather', 'travelDistance'] },
+		{ label: 'Stílus', steps: ['dressCode', 'surpriseLevel', 'notes'] },
+		{ label: 'Összegzés', steps: ['review'] }
+	];
+
+	const currentPhase = $derived(
+		PHASES.findIndex((p) => p.steps.includes(planner.currentStepId))
+	);
 
 	const STORAGE_KEY = 'togetherly:wizard-answers';
 
@@ -112,6 +121,15 @@
 
 	onMount(() => {
 		mounted = true;
+
+		const urlDate = new URLSearchParams(window.location.search).get('date');
+		if (urlDate && /^\d{4}-\d{2}-\d{2}$/.test(urlDate)) {
+			planner.reset();
+			planner.setField('preferredDate', urlDate);
+			history.replaceState(null, '', '/plan');
+			return;
+		}
+
 		if (hasPersistedAnswers()) {
 			showResumeDialog = true;
 		}
@@ -142,7 +160,13 @@
 				<ArrowLeft class="h-5 w-5" aria-hidden="true" />
 			</a>
 			<div class="flex-1">
-				<ProgressBar value={planner.stepIndex + 1} max={planner.totalSteps} />
+				<ProgressBar
+					value={planner.stepIndex + 1}
+					max={planner.totalSteps}
+					variant="phases"
+					phases={PHASES}
+					currentPhase={currentPhase >= 0 ? currentPhase : 0}
+				/>
 			</div>
 		</header>
 
@@ -154,11 +178,14 @@
 				class="w-full max-w-2xl"
 				use:enhance={() => {
 					submitting = true;
-					return async ({ result, update }) => {
-						submitting = false;
-						if (result.type === 'redirect') {
-							planner.reset();
-						}
+				return async ({ result, update }) => {
+					submitting = false;
+					if (result.type === 'redirect') {
+						localStorage.removeItem('togetherly:wizard-answers');
+						localStorage.removeItem('togetherly:wizard-step');
+						await goto(result.location);
+						return;
+					}
 						if (result.type === 'failure') {
 							const data = result.data as { errors?: { message: string }[] } | undefined;
 							toastStore.error(data?.errors?.[0]?.message ?? 'Valami hiba történt, próbáld újra.');
@@ -171,6 +198,7 @@
 				<input type="hidden" name="dateTypeCustom" value={planner.answers.dateTypeCustom ?? ''} />
 				<input type="hidden" name="mood" value={planner.answers.mood ?? ''} />
 				<input type="hidden" name="budget" value={planner.answers.budget ?? ''} />
+				<input type="hidden" name="budgetCurrency" value={planner.answers.budgetCurrency ?? 'EUR'} />
 				<input type="hidden" name="preferredDate" value={planner.answers.preferredDate ?? ''} />
 				<input
 					type="hidden"
@@ -190,6 +218,7 @@
 				<input type="hidden" name="dressCode" value={planner.answers.dressCode ?? ''} />
 				<input type="hidden" name="surpriseLevel" value={planner.answers.surpriseLevel ?? ''} />
 				<input type="hidden" name="notes" value={planner.answers.notes ?? ''} />
+				<input type="hidden" name="title" value={planner.answers.title ?? ''} />
 
 				<div class="relative min-h-[480px]">
 					{#key planner.stepIndex}
@@ -237,16 +266,32 @@
 									subtitle={QUESTION_COPY.budget.subtitle}
 									icon={QUESTION_COPY.budget.icon}
 								>
-									<Slider
-										bind:value={
-											() => planner.answers.budget ?? 100, (v) => planner.setField('budget', v)
-										}
-										min={BUDGET_MIN}
-										max={BUDGET_MAX}
-										step={BUDGET_STEP}
-										label="Randi keret"
-										formatValue={(v) => formatEuro(v)}
-									/>
+									<div class="flex gap-3">
+										<input
+											type="number"
+											min="0"
+											max="99999999"
+											placeholder="0"
+											value={planner.answers.budget ?? ''}
+											oninput={(e) => {
+												const v = parseInt((e.target as HTMLInputElement).value, 10);
+												planner.setField('budget', isNaN(v) ? 0 : v);
+											}}
+											class="flex-1 rounded-2xl border border-blush-200 bg-white px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+										/>
+										<select
+											value={planner.answers.budgetCurrency ?? 'EUR'}
+											onchange={(e) => planner.setField('budgetCurrency', (e.target as HTMLSelectElement).value)}
+											class="w-36 rounded-2xl border border-blush-200 bg-white px-3 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+										>
+											{#each CURRENCY_OPTIONS as opt}
+												<option value={opt.value}>{opt.label}</option>
+											{/each}
+										</select>
+									</div>
+									<p class="mt-2 text-center text-sm text-ink-400">
+										{formatBudget(planner.answers.budget ?? 0, planner.answers.budgetCurrency ?? 'EUR')}
+									</p>
 								</QuestionCard>
 							{:else if planner.currentStepId === 'preferredDate'}
 								<QuestionCard
@@ -391,6 +436,25 @@
 										Ha valami nem stimmel, bátran módosíthatod még bármit.
 									</p>
 
+									<div class="field">
+										<label for="title" class="label text-sm font-medium text-ink-700">
+											Randi neve (opcionális)
+										</label>
+										<input
+											type="text"
+											id="title"
+											name="title"
+											value={planner.answers.title ?? ''}
+											oninput={(e) => planner.setField('title', (e.target as HTMLInputElement).value || undefined)}
+											placeholder={findOptionLabel(DATE_TYPE_OPTIONS, planner.answers.dateType)}
+											maxlength={100}
+											class="w-full rounded-2xl border-2 border-blush-200 bg-white px-4 py-3 text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+										/>
+										<p class="mt-1 text-xs text-ink-400">
+											Ha üresen hagyod, a randi típusa alapján generáljuk.
+										</p>
+									</div>
+
 									<SummaryCard
 										dateTypeLabel={findOptionLabel(DATE_TYPE_OPTIONS, planner.answers.dateType)}
 										moodLabel={findOptionLabel(MOOD_OPTIONS, planner.answers.mood)}
@@ -399,7 +463,7 @@
 											: '—'}
 										timeLabel={planner.answers.preferredTimeExact ??
 											findOptionLabel(TIME_SLOT_OPTIONS, planner.answers.preferredTimeSlot)}
-										budgetLabel={formatEuro(planner.answers.budget ?? 0)}
+										budgetLabel={formatBudget(planner.answers.budget ?? 0, planner.answers.budgetCurrency ?? 'EUR')}
 									/>
 
 									<div class="grid gap-4 sm:grid-cols-2">
@@ -460,7 +524,7 @@
 															? (planner.answers.foodCustom ?? '—')
 															: findOptionLabel(FOOD_OPTIONS, planner.answers.food)
 												},
-												{ label: 'Keret', value: formatEuro(planner.answers.budget ?? 0) }
+												{ label: 'Keret', value: formatBudget(planner.answers.budget ?? 0, planner.answers.budgetCurrency ?? 'EUR') }
 											]}
 										/>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	interface Props {
+		title?: string | null;
 		dateTypeLabel: string;
 		moodLabel: string;
 		dateLabel: string;
@@ -7,14 +8,14 @@
 		budgetLabel: string;
 	}
 
-	let { dateTypeLabel, moodLabel, dateLabel, timeLabel, budgetLabel }: Props = $props();
+	let { title, dateTypeLabel, moodLabel, dateLabel, timeLabel, budgetLabel }: Props = $props();
 </script>
 
 <div
 	class="rounded-2xl bg-gradient-to-br from-blush-500 to-rosegold-500 p-6 text-white shadow-glow sm:p-8"
 >
 	<p class="text-sm font-medium text-white/80">A ti randitok</p>
-	<h3 class="mt-1 font-serif text-3xl">{dateTypeLabel}</h3>
+	<h3 class="mt-1 font-serif text-3xl">{title || dateTypeLabel}</h3>
 	<p class="mt-1 text-white/90">{moodLabel} hangulat</p>
 
 	<div class="mt-6 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">

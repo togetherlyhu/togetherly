@@ -41,5 +41,12 @@ export const config = {
 	},
 	memories: {
 		maxPerDate: env.MAX_MEMORIES_PER_DATE ? Number(env.MAX_MEMORIES_PER_DATE) : 0
+	},
+	admin: {
+		email: env.ADMIN_EMAIL?.trim().toLowerCase() || null
 	}
-} as const;
+};
+
+export function updateConfigAppUrl(url: string) {
+	config.app.baseUrl = url;
+}

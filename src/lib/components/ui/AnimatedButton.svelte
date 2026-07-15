@@ -3,7 +3,7 @@
 	import { cn } from '$lib/utils/cn';
 	import { motionPreference } from '$lib/stores/motionPreference.svelte';
 
-	type Variant = 'primary' | 'secondary' | 'ghost' | 'outline';
+	type Variant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger';
 	type Size = 'sm' | 'md' | 'lg';
 
 	interface Props {
@@ -41,7 +41,8 @@
 			'bg-gradient-to-b from-blush-500 to-blush-600 text-white shadow-glow hover:brightness-105 active:brightness-95',
 		secondary: 'bg-white text-ink-900 shadow-card hover:shadow-glow border border-blush-200',
 		ghost: 'bg-transparent text-ink-900 hover:bg-blush-100/70',
-		outline: 'bg-transparent text-blush-700 border-2 border-blush-300 hover:bg-blush-50'
+		outline: 'bg-transparent text-blush-700 border-2 border-blush-300 hover:bg-blush-50',
+		danger: 'bg-white text-red-600 shadow-card hover:shadow-glow border border-red-200 hover:bg-red-50'
 	};
 
 	const sizeClasses: Record<Size, string> = {

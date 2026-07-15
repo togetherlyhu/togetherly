@@ -24,6 +24,7 @@
 	let partnerEmail = $state('');
 
 	// Step 2: Preferences
+	let spaceName = $state('');
 	let favoriteDateTypes = $state('');
 	let interests = $state('');
 	let budgetPreference = $state('');
@@ -147,9 +148,10 @@
 				};
 			}}
 		>
-			<input type="hidden" name="ownerName" value={ownerName} />
-			<input type="hidden" name="partnerName" value={partnerName} />
-			<input type="hidden" name="partnerEmail" value={partnerEmail} />
+		<input type="hidden" name="ownerName" value={ownerName} />
+		<input type="hidden" name="partnerName" value={partnerName} />
+		<input type="hidden" name="partnerEmail" value={partnerEmail} />
+		<input type="hidden" name="spaceName" value={spaceName} />
 			{#if step === 0}
 				<AnimatedCard>
 					<div class="form-group">
@@ -163,6 +165,12 @@
 							oninput={() => {
 								ownerName = ownerNameInput?.value ?? ownerName;
 								error = '';
+							}}
+							onkeydown={(e) => {
+								if (e.key === 'Enter') {
+									e.preventDefault();
+									nextStep();
+								}
 							}}
 							class="input"
 							placeholder="pl. Anna"
@@ -186,6 +194,12 @@
 							bind:value={partnerName}
 							class="input"
 							placeholder="pl. Bence"
+							onkeydown={(e) => {
+								if (e.key === 'Enter') {
+									e.preventDefault();
+									nextStep();
+								}
+							}}
 							required
 						/>
 					</div>
@@ -198,6 +212,12 @@
 							bind:value={partnerEmail}
 							class="input"
 							placeholder="bence@pelda.hu"
+							onkeydown={(e) => {
+								if (e.key === 'Enter') {
+									e.preventDefault();
+									nextStep();
+								}
+							}}
 							required
 						/>
 						<p class="help">Meghívó emailt küldünk neki a közös térbe.</p>
@@ -209,9 +229,24 @@
 					<AnimatedButton onclick={nextStep} variant="primary">Következő</AnimatedButton>
 				</div>
 			{:else}
-				<AnimatedCard>
-					<div class="form-group">
-						<label for="favoriteDateTypes" class="label">Kedvenc randi típusok</label>
+			<AnimatedCard>
+				<div class="form-group">
+					<label for="spaceName" class="label">Tereitek neve (opcionális)</label>
+					<input
+						type="text"
+						id="spaceName"
+						bind:value={spaceName}
+						class="input"
+						placeholder="Alapértelmezés: {ownerName || '...'} + {partnerName || '...'}"
+						maxlength={50}
+					/>
+					<p class="help">Ez jelenik meg a kezelőpulton. Ha üresen hagyod, a neveitek leszneknek.</p>
+				</div>
+			</AnimatedCard>
+
+			<AnimatedCard>
+				<div class="form-group">
+					<label for="favoriteDateTypes" class="label">Kedvenc randi típusok</label>
 						<div class="chip-group">
 							{#each dateTypeOptions as option (option)}
 								<button
@@ -284,6 +319,12 @@
 							bind:value={dislikes}
 							class="input"
 							placeholder="pl. horrorfilmek, extrém sportok"
+							onkeydown={(e) => {
+								if (e.key === 'Enter') {
+									e.preventDefault();
+									(e.target as HTMLElement)?.closest('form')?.requestSubmit();
+								}
+							}}
 						/>
 						<p class="help">Vesszővel elválasztva.</p>
 					</div>

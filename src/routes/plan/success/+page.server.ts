@@ -3,7 +3,7 @@ import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { dates } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
-import { formatEuro } from '$lib/utils/currency';
+import { formatBudget } from '$lib/utils/currency';
 import { formatHungarianDateLong } from '$lib/utils/date';
 import {
 	DATE_TYPE_OPTIONS,
@@ -44,7 +44,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			mood: findOptionLabel(MOOD_OPTIONS, plan.mood),
 			date: formatHungarianDateLong(plan.preferredDate),
 			time: plan.preferredTimeExact ?? findOptionLabel(TIME_SLOT_OPTIONS, plan.preferredTimeSlot),
-			budget: formatEuro(plan.budget),
+			budget: formatBudget(plan.budget, plan.budgetCurrency ?? 'EUR'),
 			indoorOutdoor: plan.indoorOutdoor === 'indoor' ? 'Fedél alatt' : 'Szabad ég alatt',
 			food:
 				plan.food === 'custom'

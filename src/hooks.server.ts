@@ -1,12 +1,17 @@
 import type { Handle } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
 import { ensureMigrations } from '$lib/server/db/migrate';
 import { validateSession, SESSION_COOKIE_NAME } from '$lib/server/services/auth';
 import { db } from '$lib/server/db';
 import { couples } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
 import { logger } from '$lib/server/services/logging/logger';
+import { getSetting } from '$lib/server/config/settings';
 
 await ensureMigrations();
+await getSetting('baseUrl');
+
+const MAINTENANCE_WHITELIST = ['/auth', '/maintenance', '/api/health', '/admin'];
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const sessionToken = event.cookies.get(SESSION_COOKIE_NAME);
@@ -17,6 +22,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 			if (result) {
 				event.locals.participant = result.participant;
+				event.locals.isAdmin = result.participant.role === 'admin';
 
 				if (result.participant.coupleId) {
 					const [couple] = await db
@@ -35,11 +41,35 @@ export const handle: Handle = async ({ event, resolve }) => {
 			logger.error('Session validation failed', { error: String(err) });
 			event.locals.participant = null;
 			event.locals.couple = null;
+			event.locals.isAdmin = false;
 			event.cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
 		}
 	} else {
 		event.locals.participant = null;
 		event.locals.couple = null;
+		event.locals.isAdmin = false;
+	}
+
+	// Maintenance mode — blocks all non-admin, non-whitelisted requests
+	if (!event.locals.isAdmin) {
+		const maintenanceMode = await getSetting('maintenanceMode');
+		if (maintenanceMode) {
+			const path = event.url.pathname;
+			const isWhitelisted = MAINTENANCE_WHITELIST.some((prefix) => path.startsWith(prefix));
+
+			if (!isWhitelisted) {
+				const acceptsJson = event.request.headers.get('accept')?.includes('application/json')
+					|| event.request.headers.get('content-type')?.includes('application/json');
+
+				if (acceptsJson || event.request.method !== 'GET') {
+					return new Response(JSON.stringify({ error: 'Karbantartás alatt.' }), {
+						status: 503,
+						headers: { 'Content-Type': 'application/json' }
+					});
+				}
+				throw redirect(302, '/maintenance');
+			}
+		}
 	}
 
 	return resolve(event);

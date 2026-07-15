@@ -12,7 +12,8 @@ const STEP_KEY = 'togetherly:wizard-step';
 export const WIZARD_STEP_ORDER: WizardStepId[] = [...QUESTION_STEP_ORDER, 'review'];
 
 const DEFAULT_ANSWERS: WizardAnswers = {
-	budget: 100,
+	budget: 0,
+	budgetCurrency: 'EUR',
 	surpriseLevel: 50
 };
 

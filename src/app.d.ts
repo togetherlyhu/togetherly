@@ -10,6 +10,7 @@ declare global {
 		interface Locals {
 			participant: ParticipantRecord | null;
 			couple: CoupleRecord | null;
+			isAdmin: boolean;
 		}
 		// interface PageData {}
 		// interface PageState {}

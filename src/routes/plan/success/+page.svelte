@@ -51,6 +51,7 @@
 
 			<div in:popIn={{ duration: 600, delay: 150 }}>
 				<SummaryCard
+					title={data.plan.title}
 					dateTypeLabel={data.plan.dateType}
 					moodLabel={data.plan.mood}
 					dateLabel={data.plan.date}

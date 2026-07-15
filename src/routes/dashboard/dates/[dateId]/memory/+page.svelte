@@ -55,6 +55,7 @@
 				};
 			}}
 		>
+			<div class="card-stack">
 			<AnimatedCard>
 				<div class="form-group">
 					<!-- svelte-ignore a11y_label_has_associated_control -->
@@ -82,15 +83,16 @@
 
 			<AnimatedCard>
 				<div class="form-group">
-					<label for="favoriteMoment" class="label">Kedvenc pillanat</label>
-					<input
-						type="text"
-						id="favoriteMoment"
-						name="favoriteMoment"
-						bind:value={favoriteMoment}
-						class="input"
-						placeholder="pl. Amikor a naplementét néztük együtt"
-					/>
+				<label for="favoriteMoment" class="label">Kedvenc pillanat *</label>
+				<input
+					type="text"
+					id="favoriteMoment"
+					name="favoriteMoment"
+					bind:value={favoriteMoment}
+					class="input"
+					placeholder="pl. Amikor a naplementét néztük együtt"
+					required
+				/>
 				</div>
 			</AnimatedCard>
 
@@ -106,6 +108,7 @@
 						placeholder="Meséld el, mi történt..."></textarea>
 				</div>
 			</AnimatedCard>
+			</div>
 
 			<div class="actions">
 				<AnimatedButton type="submit" variant="primary" loading={submitting}>
@@ -246,6 +249,12 @@
 		font-size: 0.9rem;
 		color: #666;
 		margin-left: 0.5rem;
+	}
+
+	.card-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
 	}
 
 	.actions {

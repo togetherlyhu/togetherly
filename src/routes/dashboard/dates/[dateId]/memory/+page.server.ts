@@ -5,6 +5,7 @@ import { dates, memories } from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { logger } from '$lib/server/services/logging/logger';
 import { config } from '$lib/server/config/env';
+import { setToastCookie } from '$lib/server/services/toast';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
@@ -24,13 +25,17 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions = {
-	submit: async ({ request, params, locals }) => {
+	submit: async ({ request, params, locals, cookies }) => {
 		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
 
 		const formData = await request.formData();
 		const rating = formData.get('rating')?.toString();
 		const favoriteMoment = formData.get('favoriteMoment')?.toString().trim();
 		const notes = formData.get('notes')?.toString().trim();
+
+		if (!favoriteMoment) {
+			return fail(400, { error: 'Kérjük, add meg a kedvenc pillanatot.' });
+		}
 
 		const ratingNum = rating ? parseInt(rating, 10) : null;
 		if (ratingNum !== null && (ratingNum < 1 || ratingNum > 5)) {
@@ -66,7 +71,7 @@ export const actions = {
 			await db.insert(memories).values({
 				dateId: date.id,
 				rating: ratingNum,
-				favoriteMoment: favoriteMoment || null,
+				favoriteMoment,
 				notes: notes || null
 			});
 
@@ -79,6 +84,7 @@ export const actions = {
 			return fail(500, { error: 'Valami hiba történt. Kérjük, próbáld újra.' });
 		}
 
+		setToastCookie(cookies, 'memory_created');
 		throw redirect(303, `/dashboard/dates/${params.dateId}`);
 	}
 } satisfies Actions;

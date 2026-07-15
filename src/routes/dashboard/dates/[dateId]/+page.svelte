@@ -1,8 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { onMount } from 'svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
+	import { consumeToast } from '$lib/utils/toast';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import {
 		ArrowLeft,
 		Calendar,
@@ -15,7 +19,9 @@
 		CheckCircle2,
 		XCircle,
 		Lightbulb,
-		Timer
+		Timer,
+		Pencil,
+		Trash2
 	} from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
@@ -34,6 +40,21 @@
 		};
 
 	let updating = $state(false);
+	let showDeleteDialog = $state(false);
+	let showMemoryDeleteDialog = $state(false);
+	let deleting = $state(false);
+	let memoryToDelete = $state<string | null>(null);
+
+	const statusLabels: Record<string, string> = {
+		idea: 'Ötlet',
+		planned: 'Tervezve',
+		completed: 'Megvalósítva',
+		cancelled: 'Lemondva'
+	};
+
+	onMount(() => {
+		consumeToast();
+	});
 </script>
 
 <svelte:head>
@@ -65,13 +86,14 @@
 				<form
 					method="POST"
 					action="?/updateStatus"
-					use:enhance={() => {
-						updating = true;
-						return async ({ update }) => {
-							updating = false;
-							await update();
-						};
-					}}
+				use:enhance={() => {
+					updating = true;
+					return async ({ update }) => {
+						updating = false;
+						toastStore.success(`Státusz frissítve: ${statusLabels[status] ?? status}`);
+						await update();
+					};
+				}}
 				>
 					<input type="hidden" name="status" value={status} />
 					<button
@@ -186,30 +208,56 @@
 			</div>
 		{/if}
 
+		<div class="date-actions">
+			<AnimatedButton href="/dashboard/dates/{data.date.id}/edit" variant="secondary" size="sm">
+				<Pencil class="h-4 w-4" />
+				Szerkesztés
+			</AnimatedButton>
+			<AnimatedButton variant="danger" size="sm" onclick={() => (showDeleteDialog = true)}>
+				<Trash2 class="h-4 w-4" />
+				Törlés
+			</AnimatedButton>
+		</div>
+
 		{#if data.memories.length > 0}
 			{#each data.memories as memory (memory.id)}
-				<AnimatedCard>
-					<div class="memory-section">
-						<h3 class="font-serif text-xl text-ink-900 mb-4">Emlék</h3>
-						{#if memory.rating}
-							<div class="rating">
-								{#each Array(5) as _, i (i)}
-									<span class="star {i < (memory.rating ?? 0) ? 'filled' : ''}">★</span>
-								{/each}
-								<span class="rating-text">{memory.rating}/5</span>
+				<div class="mb-4">
+					<AnimatedCard>
+						<div class="memory-section">
+							<div class="memory-header">
+								<h3 class="font-serif text-xl text-ink-900">Emlék</h3>
+								<div class="memory-actions">
+									<a href="/dashboard/dates/{data.date.id}/memory/{memory.id}" class="memory-action-btn">
+										<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+									</a>
+								<form method="POST" action="?/deleteMemory" use:enhance>
+									<input type="hidden" name="memoryId" value={memory.id} />
+									<button type="submit" class="memory-action-btn text-red-400 hover:text-red-600" onclick={(e) => { e.preventDefault(); memoryToDelete = memory.id; showMemoryDeleteDialog = true; }}>
+											<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+										</button>
+									</form>
+								</div>
 							</div>
-						{/if}
-						{#if memory.favoriteMoment}
-							<p class="memory-detail">
-								<strong>Kedvenc pillanat:</strong>
-								{memory.favoriteMoment}
-							</p>
-						{/if}
-						{#if memory.notes}
-							<p class="memory-detail">{memory.notes}</p>
-						{/if}
-					</div>
-				</AnimatedCard>
+							{#if memory.rating}
+								<div class="rating">
+									{#each Array(5) as _, i (i)}
+										<span class="star {i < (memory.rating ?? 0) ? 'filled' : ''}">★</span>
+									{/each}
+									<span class="rating-text">{memory.rating}/5</span>
+								</div>
+							{/if}
+							{#if memory.favoriteMoment}
+								<p class="memory-detail">
+									<strong>Kedvenc pillanat:</strong>
+									{memory.favoriteMoment}
+								</p>
+							{/if}
+							{#if memory.notes}
+								<p class="memory-detail">{memory.notes}</p>
+							{/if}
+						</div>
+					</AnimatedCard>
+				</div>
 			{/each}
 		{/if}
 
@@ -223,10 +271,47 @@
 	</div>
 </div>
 
+<Dialog
+	open={showMemoryDeleteDialog}
+	title="Emlék törlése"
+	description="Biztosan törölni szeretnéd ezt az emléket? Ez a művelet nem vonható vissza."
+	onClose={() => { showMemoryDeleteDialog = false; memoryToDelete = null; }}
+>
+	<div class="flex gap-3">
+		<AnimatedButton variant="secondary" onclick={() => { showMemoryDeleteDialog = false; memoryToDelete = null; }} fullWidth>
+			Mégsem
+		</AnimatedButton>
+		<form method="POST" action="?/deleteMemory" use:enhance={() => { return async ({ update }) => { toastStore.success('Emlék törölve.'); showMemoryDeleteDialog = false; memoryToDelete = null; await update(); }; }} class="contents">
+			<input type="hidden" name="memoryId" value={memoryToDelete ?? ''} />
+			<AnimatedButton type="submit" variant="primary" fullWidth>
+				Törlés
+			</AnimatedButton>
+		</form>
+	</div>
+</Dialog>
+
+<Dialog
+	open={showDeleteDialog}
+	title="Randi törlése"
+	description="Biztosan törölni szeretnéd ezt a randit? Az összes emlék is törlődik. Ez a művelet nem vonható vissza."
+	onClose={() => { showDeleteDialog = false; }}
+>
+	<div class="flex gap-3">
+		<AnimatedButton variant="secondary" onclick={() => { showDeleteDialog = false; }} fullWidth>
+			Mégsem
+		</AnimatedButton>
+		<form method="POST" action="?/deleteDate" use:enhance={() => { deleting = true; return async ({ update }) => { deleting = false; showDeleteDialog = false; await update(); }; }} class="contents">
+			<AnimatedButton type="submit" variant="primary" fullWidth loading={deleting}>
+				Törlés
+			</AnimatedButton>
+		</form>
+	</div>
+</Dialog>
+
 <style>
 	.page {
 		min-height: 100vh;
-		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+		background: linear-gradient(135deg, #fff7fa 0%, #fff5f7 50%, #fce4ec 100%);
 		padding: 2rem 1rem;
 	}
 
@@ -377,8 +462,49 @@
 		justify-content: center;
 	}
 
+	.date-actions {
+		display: flex;
+		gap: 0.75rem;
+		justify-content: center;
+		margin-bottom: 1.5rem;
+	}
+
 	.memory-section {
 		padding: 0.5rem 0;
+	}
+
+	.memory-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 0.75rem;
+	}
+
+	.memory-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.memory-action-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 0.5rem;
+		color: #999;
+		transition: all 0.2s;
+		text-decoration: none;
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 0;
+	}
+
+	.memory-action-btn:hover {
+		background: rgba(0, 0, 0, 0.05);
+		color: #333;
 	}
 
 	.rating {

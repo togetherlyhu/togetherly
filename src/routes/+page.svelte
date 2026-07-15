@@ -1,26 +1,57 @@
 <script lang="ts">
-	import { ListChecks, Wand, Calendar } from 'lucide-svelte';
+	import { onMount } from 'svelte';
+	import { ListChecks, Wand, Calendar, Lock, CalendarHeart, BookHeart, Sparkles } from 'lucide-svelte';
 	import AnimatedBackground from '$lib/components/animations/AnimatedBackground.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import Hero from '$lib/components/layout/Hero.svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import { Heart } from 'lucide-svelte';
+	import { consumeToast } from '$lib/utils/toast';
+
+	onMount(() => {
+		consumeToast();
+	});
 
 	const steps = [
 		{
 			icon: ListChecks,
-			title: 'Hozzatok létre egy privát teret',
-			description: 'Adjátok meg a neveteket és email címeteket — ennyi az egész.'
+			title: 'Hozzátok létre a saját kis helyeteket',
+			description: 'Adjátok meg a neveteket és az email címeteket, és már indulhat is a közös kaland.'
 		},
 		{
 			icon: Wand,
-			title: 'Hívjátok meg a partneredet',
-			description: 'Küldünk neki egy meghívót, és máris kezdetét veheti a közös tervezés.'
+			title: 'Hívjátok meg egymást',
+			description: 'Küldünk egy meghívót emailben, amivel a párotok egyetlen kattintással csatlakozhat.'
 		},
 		{
 			icon: Calendar,
-			title: 'Tervezzetek korlátlan randit',
-			description: 'Ötletek, tervezés, emlékek — minden egy helyen, csak a tiétek.'
+			title: 'Szervezzetek felejthetetlen randikat',
+			description: 'Találjatok ki új programokat, tervezzétek meg őket együtt, és őrizzétek meg a legszebb emlékeket.'
+		}
+	];
+
+	const features = [
+		{
+			icon: Lock,
+			title: 'Privát közös tér',
+			description: 'A ti kizárólagos helyetek. Csak ti és a partnered férhettek hozzá — senki más.'
+		},
+		{
+			icon: CalendarHeart,
+			title: 'Randitervező',
+			description: 'Ötleteljetek, tervezzetek meg egy dátumot, és valósítsátok meg a randikat.'
+		},
+		{
+			icon: BookHeart,
+			title: 'Emlékek',
+			description: 'Őrizzétek meg a legszebb pillanatokat értékelésekkel és jegyzetekkel.'
+		},
+		{
+			icon: Sparkles,
+			title: 'Jelszó nélküli bejelentkezés',
+			description: 'Egyszerű email-es kód — nincs jelszókezelés, nincs elfelejtett jelszó.'
 		}
 	];
 </script>
@@ -46,7 +77,11 @@
 	/>
 </div>
 
-<section class="relative mx-auto max-w-5xl px-6 pb-24">
+<!-- How it works -->
+<section class="relative mx-auto max-w-5xl px-6 pb-20">
+	<h2 class="mb-10 text-center font-serif text-3xl text-ink-900 sm:text-4xl">
+		Hogyan működik?
+	</h2>
 	<div class="grid gap-5 sm:grid-cols-3">
 		{#each steps as step, index (step.title)}
 			<AnimatedCard hoverLift padding="lg" class="flex flex-col items-start gap-4">
@@ -64,6 +99,48 @@
 				</div>
 			</AnimatedCard>
 		{/each}
+	</div>
+</section>
+
+<!-- Features -->
+<section class="relative mx-auto max-w-5xl px-6 pb-20">
+	<h2 class="mb-4 text-center font-serif text-3xl text-ink-900 sm:text-4xl">
+		Mit nyújt a Togetherly?
+	</h2>
+	<p class="mb-10 text-center text-ink-600">
+		Minden, amire szükségetek van a közös randik tervezéséhez.
+	</p>
+	<div class="grid gap-5 sm:grid-cols-2">
+		{#each features as feature (feature.title)}
+			<AnimatedCard hoverLift padding="lg" class="flex items-start gap-4">
+				<span
+					class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-blush-100 to-blush-200 text-blush-700"
+				>
+					<feature.icon class="h-5 w-5" aria-hidden="true" />
+				</span>
+				<div>
+					<h3 class="font-serif text-lg text-ink-900">{feature.title}</h3>
+					<p class="mt-1 text-sm leading-relaxed text-ink-600">{feature.description}</p>
+				</div>
+			</AnimatedCard>
+		{/each}
+	</div>
+</section>
+
+<!-- CTA banner -->
+<section class="relative mx-auto max-w-3xl px-6 pb-24">
+	<div
+		class="rounded-3xl bg-gradient-to-br from-blush-50 to-blush-100 px-8 py-14 text-center shadow-card"
+	>
+		<h2 class="mb-3 font-serif text-2xl text-ink-900 sm:text-3xl">
+			Készen álltok?
+		</h2>
+		<p class="mb-8 text-ink-600">
+			Hozzátok létre a közös tereteket, és kezdjétek el a közös tervezést még ma.
+		</p>
+		<AnimatedButton href="/create" size="lg" icon={Heart}>
+			Létrehozom a terünket
+		</AnimatedButton>
 	</div>
 </section>
 

@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import type { DatePlanInput } from '$lib/types/datePlan';
 import { config } from '../config/env';
 import { generateGoogleCalendarUrl } from './calendar';
+import { formatBudget } from '$lib/utils/currency';
 import { logger } from './logging/logger';
 import {
 	DATE_TYPE_OPTIONS,
@@ -11,6 +12,83 @@ import {
 	DRESS_CODE_OPTIONS,
 	findOptionLabel
 } from '$lib/data/questions';
+
+// ─── Design tokens (mirror of src/lib/styles/theme.css) ─────────────────────
+
+const T = {
+	blush50: '#fff7fa',
+	blush100: '#ffe4ec',
+	blush300: '#f8c8dc',
+	blush500: '#e8749e',
+	rosegold500: '#b76e79',
+	ink900: '#2b2230',
+	ink600: '#6e6570',
+	ink400: '#9c939c',
+	white: '#ffffff'
+} as const;
+
+/** serif stack matching --font-serif */
+const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
+/** sans stack matching --font-sans */
+const SANS = "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+// ─── Shared wrappers ─────────────────────────────────────────────────────────
+
+function wrap(
+	headerTitle: string,
+	bodyContent: string,
+	footerHtml = `Szeretettel ♥ &mdash; <a href="${config.app.baseUrl}" style="color:${T.blush500};text-decoration:none;">Togetherly</a>`
+): string {
+	return `<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin:0;padding:0;background-color:${T.blush50};font-family:${SANS};-webkit-font-smoothing:antialiased;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background-color:${T.blush50};padding:40px 20px;">
+<tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+  <tr><td style="border:1px solid ${T.blush100};border-radius:16px;overflow:hidden;">
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr><td style="background:linear-gradient(135deg,${T.blush500},${T.rosegold500});padding:40px 32px;text-align:center;">
+        <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.75);letter-spacing:2px;font-family:${SANS};">TOGETHERLY</p>
+        <h1 style="margin:12px 0 0;font-size:28px;color:${T.white};font-weight:normal;font-family:${SERIF};">${headerTitle}</h1>
+      </td></tr>
+      ${bodyContent}
+    </table>
+  </td></tr>
+  <tr><td style="padding:24px 32px;text-align:center;">
+    <p style="margin:0;font-size:12px;color:${T.ink400};font-family:${SANS};">${footerHtml}</p>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function card(content: string, opts?: { padding?: string; textAlign?: string }): string {
+	const p = opts?.padding ?? '32px';
+	const ta = opts?.textAlign ?? 'left';
+	return `<tr><td style="background:${T.white};padding:${p};text-align:${ta};">${content}</td></tr>`;
+}
+
+function statBox(label: string, value: string): string {
+	return `<td width="50%" style="padding:6px;">
+<div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:12px;padding:16px;">
+<p style="margin:0;font-size:11px;color:${T.rosegold500};letter-spacing:1px;text-transform:uppercase;font-family:${SANS};">${label}</p>
+<p style="margin:6px 0 0;font-size:15px;color:${T.ink900};font-family:${SERIF};">${value}</p>
+</div></td>`;
+}
+
+function primaryButton(href: string, label: string): string {
+	return `<a href="${href}" target="_blank" style="display:inline-block;background:linear-gradient(135deg,${T.blush500},${T.rosegold500});color:${T.white};text-decoration:none;font-size:15px;font-family:${SERIF};padding:14px 32px;border-radius:12px;font-weight:bold;">${label}</a>`;
+}
+
+function secondaryButton(href: string, label: string): string {
+	return `<a href="${href}" target="_blank" style="display:inline-block;background:${T.white};color:${T.blush500};text-decoration:none;font-size:15px;font-family:${SERIF};padding:14px 32px;border-radius:12px;border:2px solid ${T.blush500};font-weight:bold;">${label}</a>`;
+}
 
 // ─── Transport ──────────────────────────────────────────────────────────────
 
@@ -34,45 +112,22 @@ function getTransporter(): nodemailer.Transporter {
 // ─── Verification Code Email ────────────────────────────────────────────────
 
 export function buildVerificationEmailHtml(code: string): string {
-	return `
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin:0;padding:0;background-color:#FFF5F7;font-family:Georgia,'Times New Roman',serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFF5F7;padding:40px 20px;">
-<tr><td align="center">
-<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-  <tr><td style="background:linear-gradient(135deg,#E8879E,#C98B8E);border-radius:16px 16px 0 0;padding:40px 32px;text-align:center;">
-    <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.8);letter-spacing:1px;">TOGETHERLY</p>
-    <h1 style="margin:12px 0 0;font-size:28px;color:#fff;font-weight:normal;">Bejelentkezési kód</h1>
-  </td></tr>
-  <tr><td style="background:#fff;padding:32px;border:1px solid #F3D5DA;border-top:none;text-align:center;">
-    <p style="margin:0 0 24px;font-size:16px;color:#5C4040;">
+	const content = card(`
+    <p style="margin:0 0 24px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Írd be ezt a kódot a bejelentkezéshez:
     </p>
-    <div style="background:linear-gradient(135deg,#FADADD,#F8C8DC);border-radius:12px;padding:24px;margin-bottom:24px;">
-      <p style="margin:0;font-size:36px;font-weight:bold;letter-spacing:8px;color:#5C4040;font-family:monospace;">${code}</p>
+    <div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:14px;padding:28px;margin-bottom:24px;text-align:center;">
+      <p style="margin:0;font-size:38px;font-weight:bold;letter-spacing:10px;color:${T.ink900};font-family:monospace;">${code}</p>
     </div>
-    <p style="margin:0 0 8px;font-size:13px;color:#8C7070;">
+    <p style="margin:0 0 8px;font-size:13px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Ez a kód 10 percig érvényes.
     </p>
-    <p style="margin:0;font-size:13px;color:#B8A0A0;">
+    <p style="margin:0;font-size:13px;color:${T.ink400};font-family:${SANS};text-align:center;">
       Ha nem kérted ezt az emailt, nyugodtan figyelmen kívül hagyhatod.
     </p>
-  </td></tr>
-  <tr><td style="padding:24px 32px;text-align:center;">
-    <p style="margin:0;font-size:12px;color:#B8A0A0;">
-      <a href="${config.app.baseUrl}" style="color:#E8879E;text-decoration:none;">Togetherly</a>
-    </p>
-  </td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
+  `, { textAlign: 'center' });
+
+	return wrap('Bejelentkezési kód', content);
 }
 
 export function buildVerificationEmailText(code: string): string {
@@ -106,47 +161,24 @@ export async function sendVerificationEmail(recipientEmail: string, code: string
 // ─── Invitation Email ───────────────────────────────────────────────────────
 
 function buildInvitationEmailHtml(partnerName: string, ownerName: string): string {
-	return `
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin:0;padding:0;background-color:#FFF5F7;font-family:Georgia,'Times New Roman',serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFF5F7;padding:40px 20px;">
-<tr><td align="center">
-<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-  <tr><td style="background:linear-gradient(135deg,#E8879E,#C98B8E);border-radius:16px 16px 0 0;padding:40px 32px;text-align:center;">
-    <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.8);letter-spacing:1px;">TOGETHERLY</p>
-    <h1 style="margin:12px 0 0;font-size:28px;color:#fff;font-weight:normal;">Meghívás ♥</h1>
-  </td></tr>
-  <tr><td style="background:#fff;padding:32px;border:1px solid #F3D5DA;border-top:none;text-align:center;">
-    <p style="margin:0 0 20px;font-size:16px;color:#5C4040;">
+	const content = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Szia ${partnerName}!
     </p>
-    <p style="margin:0 0 20px;font-size:16px;color:#5C4040;">
-      <strong>${ownerName}</strong> meghívott téged a Togetherly-re — egy közös térbe, ahol tervezhetitek a randikat és megőrizhetitek az emlékeket.
+    <p style="margin:0 0 24px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      <strong style="color:${T.ink900};">${ownerName}</strong> meghívott téged a Togetherly-re &mdash; egy közös térbe, ahol tervezhetitek a randikat és megőrizhetitek az emlékeket.
     </p>
-    <div style="background:linear-gradient(135deg,#FADADD,#F8C8DC);border-radius:12px;padding:24px;margin-bottom:24px;">
-      <p style="margin:0;font-size:15px;color:#5C4040;">
+    <div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:14px;padding:24px;margin-bottom:28px;text-align:center;">
+      <p style="margin:0;font-size:15px;color:${T.ink600};font-family:${SANS};">
         Kattints az alábbi gombra, add meg az email címed, és máris kezdetét veheti a közös tervezés.
       </p>
     </div>
-    <a href="${config.app.baseUrl}/auth" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#E8879E,#C98B8E);color:#fff;text-decoration:none;font-size:15px;font-family:Georgia,'Times New Roman',serif;padding:14px 28px;border-radius:10px;font-weight:bold;">
-      Csatlakozom ♥
-    </a>
-  </td></tr>
-  <tr><td style="padding:24px 32px;text-align:center;">
-    <p style="margin:0;font-size:12px;color:#B8A0A0;">
-      <a href="${config.app.baseUrl}" style="color:#E8879E;text-decoration:none;">Togetherly</a>
-    </p>
-  </td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/auth`, 'Csatlakozom ♥')}
+    </div>
+  `, { textAlign: 'center' });
+
+	return wrap('Meghívás ♥', content);
 }
 
 function buildInvitationEmailText(partnerName: string, ownerName: string): string {
@@ -211,26 +243,7 @@ function resolveLabels(plan: DatePlanInput) {
 	return { dateTypeLabel, moodLabel, timeLabel, foodLabel, dressCodeLabel, travelLabel };
 }
 
-export async function sendDatePlanEmail(
-	plan: DatePlanInput,
-	planId: string,
-	recipients: string[]
-): Promise<void> {
-	const calUrl = appleCalendarUrl(planId);
-	const gCalUrl = generateGoogleCalendarUrl(plan, planId);
-	const planUrl = `${config.app.baseUrl}/plan/success?planId=${planId}`;
-	const html = buildDatePlanEmailHtml(plan, planUrl, calUrl, gCalUrl);
-
-	const info = await getTransporter().sendMail({
-		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
-		to: recipients.join(', '),
-		subject: `Randi eltervezve ♥ — ${formatDateForSubject(plan)}`,
-		html,
-		text: buildDatePlanEmailText(plan, planUrl, calUrl, gCalUrl)
-	});
-
-	logger.info(`Date plan email sent (messageId=${info.messageId}) to ${recipients.join(', ')}`);
-}
+// ─── Date Plan Emails (creator confirmation + partner notification) ──────────
 
 function formatDateForSubject(plan: DatePlanInput): string {
 	const date = new Date(`${plan.preferredDate}T00:00:00`);
@@ -241,7 +254,7 @@ function formatDateForSubject(plan: DatePlanInput): string {
 	}).format(date);
 }
 
-function buildDatePlanEmailHtml(
+function buildDateDetailsHtml(
 	plan: DatePlanInput,
 	planUrl: string,
 	appleCalUrl: string,
@@ -257,130 +270,59 @@ function buildDatePlanEmailHtml(
 	const { dateTypeLabel, moodLabel, timeLabel, foodLabel, dressCodeLabel, travelLabel } =
 		resolveLabels(plan);
 
-	return `
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin:0;padding:0;background-color:#FFF5F7;font-family:Georgia,'Times New Roman',serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFF5F7;padding:40px 20px;">
-<tr><td align="center">
-<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-  <tr><td style="background:linear-gradient(135deg,#E8879E,#C98B8E);border-radius:16px 16px 0 0;padding:40px 32px;text-align:center;">
-    <p style="margin:0;font-size:14px;color:rgba(255,255,255,0.8);letter-spacing:1px;">TOGETHERLY</p>
-    <h1 style="margin:12px 0 0;font-size:28px;color:#fff;font-weight:normal;">Elkészült a randi ♥</h1>
-  </td></tr>
-  <tr><td style="background:#fff;padding:32px;border:1px solid #F3D5DA;border-top:none;">
-    <p style="margin:0 0 20px;font-size:16px;color:#5C4040;">
-      Szia! Itt a randiterv, amit megterveztetek:
-    </p>
-    <div style="background:linear-gradient(135deg,#FADADD,#F8C8DC);border-radius:12px;padding:24px;text-align:center;margin-bottom:24px;">
-      <p style="margin:0;font-size:13px;color:#B76E79;letter-spacing:1px;text-transform:uppercase;">A randi típusa</p>
-      <p style="margin:8px 0 0;font-size:24px;color:#5C4040;">${dateTypeLabel}</p>
-    </div>
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
-      <tr>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">DÁTUM</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${dateFormatted}</p>
-          </div>
-        </td>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">IDŐPONT</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${timeLabel}</p>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">HANGULAT</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${moodLabel}</p>
-          </div>
-        </td>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">KERET</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${plan.budget} €</p>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">HELYSZÍN</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${plan.indoorOutdoor === 'indoor' ? 'Fedél alatt' : 'Szabadban'}</p>
-          </div>
-        </td>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">ÉTEL</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${foodLabel}</p>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">ÖLTÖZÉK</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${dressCodeLabel}</p>
-          </div>
-        </td>
-        <td width="50%" style="padding:8px;">
-          <div style="background:#FFF5F7;border-radius:10px;padding:16px;">
-            <p style="margin:0;font-size:12px;color:#B76E79;">UTAZÁS</p>
-            <p style="margin:4px 0 0;font-size:15px;color:#5C4040;">${travelLabel}</p>
-          </div>
-        </td>
-      </tr>
-    </table>
-    ${
-			plan.notes
-				? `
-    <div style="background:#FFF5F7;border-radius:10px;padding:16px;margin-bottom:24px;">
-      <p style="margin:0;font-size:12px;color:#B76E79;">MEGJEGYZÉS</p>
-      <p style="margin:8px 0 0;font-size:15px;color:#5C4040;font-style:italic;">${plan.notes}</p>
+	const heroLabel = plan.title ? 'A randi neve' : 'A randi típusa';
+	const heroValue = plan.title || dateTypeLabel;
+
+	const stats = [
+		['Dátum', dateFormatted],
+		['Időpont', timeLabel],
+		['Hangulat', moodLabel],
+		['Keret', formatBudget(plan.budget, plan.budgetCurrency ?? 'EUR')],
+		['Helyszín', plan.indoorOutdoor === 'indoor' ? 'Fedél alatt' : 'Szabadban'],
+		['Étel', foodLabel],
+		['Öltözék', dressCodeLabel],
+		['Utazás', travelLabel]
+	];
+
+	const statsHtml = stats
+		.map(([label, value], i) => {
+			if (i % 2 === 0) return '<tr>' + statBox(label, value!);
+			return statBox(label, value!) + '</tr>';
+		})
+		.join('')
+		+ (stats.length % 2 !== 0 ? '</tr>' : '');
+
+	const notesHtml = plan.notes
+		? `<div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:12px;padding:16px;margin-bottom:24px;">
+      <p style="margin:0;font-size:11px;color:${T.rosegold500};letter-spacing:1px;text-transform:uppercase;font-family:${SANS};">Megjegyzés</p>
+      <p style="margin:8px 0 0;font-size:15px;color:${T.ink900};font-family:${SERIF};font-style:italic;">${plan.notes}</p>
     </div>`
-				: ''
-		}
+		: '';
+
+	return `
+    <div style="background:linear-gradient(135deg,${T.blush500},${T.rosegold500});border-radius:14px;padding:28px;text-align:center;margin-bottom:24px;">
+      <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.7);letter-spacing:1.5px;text-transform:uppercase;font-family:${SANS};">${heroLabel}</p>
+      <p style="margin:8px 0 0;font-size:26px;color:${T.white};font-family:${SERIF};">${heroValue}</p>
+    </div>
+    <!-- Stats grid -->
     <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
-      <tr>
-        <td align="center" style="padding:0 4px;">
-          <a href="${planUrl}" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#E8879E,#C98B8E);color:#fff;text-decoration:none;font-size:15px;font-family:Georgia,'Times New Roman',serif;padding:14px 28px;border-radius:10px;font-weight:bold;">
-            Megnézem a tervet ♥
-          </a>
-        </td>
-        <td align="center" style="padding:0 4px;">
-          <a href="${appleCalUrl}" target="_blank" style="display:inline-block;background:#fff;color:#E8879E;text-decoration:none;font-size:15px;font-family:Georgia,'Times New Roman',serif;padding:14px 28px;border-radius:10px;border:2px solid #E8879E;font-weight:bold;">
-            Hozzáadom a naptárhoz
-          </a>
-        </td>
-      </tr>
+      ${statsHtml}
     </table>
-    <p style="margin:0 0 8px;font-size:13px;color:#8C7070;text-align:center;">
-      Kattints bátran a gombokra! ♥
+    ${notesHtml}
+    <!-- CTA buttons -->
+    <div style="text-align:center;margin-bottom:8px;">
+      ${primaryButton(planUrl, 'Megnézem a részleteket ♥')}
+    </div>
+    <div style="text-align:center;margin-bottom:24px;">
+      ${secondaryButton(appleCalUrl, 'Hozzáadom a naptárhoz')}
+    </div>
+    <p style="margin:0;font-size:12px;color:${T.ink400};font-family:${SANS};text-align:center;">
+      Google Naptárat használsz? <a href="${googleCalUrl}" target="_blank" style="color:${T.blush500};text-decoration:underline;">Itt is felveheted</a>
     </p>
-    <p style="margin:0;font-size:12px;color:#B8A0A0;text-align:center;">
-      Google Naptárat használsz? <a href="${googleCalUrl}" target="_blank" style="color:#E8879E;text-decoration:underline;">Itt is felveheted</a>
-    </p>
-  </td></tr>
-  <tr><td style="padding:24px 32px;text-align:center;">
-    <p style="margin:0;font-size:12px;color:#B8A0A0;">
-      Szeretettel ♥ — <a href="${config.app.baseUrl}" style="color:#E8879E;text-decoration:none;">Togetherly</a>
-    </p>
-  </td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
+  `;
 }
 
-function buildDatePlanEmailText(
+function buildDateDetailsText(
 	plan: DatePlanInput,
 	planUrl: string,
 	appleCalUrl: string,
@@ -397,25 +339,237 @@ function buildDatePlanEmailText(
 		resolveLabels(plan);
 
 	return [
-		`Togetherly — Elkészült a randi ♥`,
-		``,
-		`Randi: ${dateTypeLabel}`,
+		`Randi: ${plan.title || dateTypeLabel}`,
 		`Dátum: ${dateFormatted}`,
 		`Időpont: ${timeLabel}`,
 		`Hangulat: ${moodLabel}`,
-		`Keret: ${plan.budget} €`,
+		`Keret: ${formatBudget(plan.budget, plan.budgetCurrency ?? 'EUR')}`,
 		`Helyszín: ${plan.indoorOutdoor === 'indoor' ? 'Fedél alatt' : 'Szabad ég alatt'}`,
 		`Étel: ${foodLabel}`,
 		`Öltözék: ${dressCodeLabel}`,
 		`Utazás: ${travelLabel}`,
 		plan.notes ? `\nMegjegyzés: ${plan.notes}` : '',
 		``,
-		`Megnézem a tervet: ${planUrl}`,
+		`Megnézem a részleteket: ${planUrl}`,
 		`Hozzáadom a naptárhoz (Apple/Naptár): ${appleCalUrl}`,
-		`Hozzáadom a naptárhoz (Google): ${googleCalUrl}`,
-		``,
-		`— Szeretettel ♥ (${config.app.baseUrl})`
+		`Hozzáadom a naptárhoz (Google): ${googleCalUrl}`
 	]
 		.filter(Boolean)
 		.join('\n');
+}
+
+/** Confirmation email sent to the person who created the date. */
+export async function sendDateCreatedConfirmation(
+	plan: DatePlanInput,
+	planId: string,
+	recipient: { name: string; email: string },
+	coupleName: string
+): Promise<void> {
+	const calUrl = appleCalendarUrl(planId);
+	const gCalUrl = generateGoogleCalendarUrl(plan, planId);
+	const planUrl = `${config.app.baseUrl}/date/${planId}`;
+	const detailsHtml = buildDateDetailsHtml(plan, planUrl, calUrl, gCalUrl);
+	const detailsText = buildDateDetailsText(plan, planUrl, calUrl, gCalUrl);
+
+	const html = wrap(
+		'Kész is van ♥',
+		card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      A randiterv elkészült, a naptárban is ott figyel, az emailben is megtalálod. Nincs más dolgod, csak gyönyörűen megjelenni. ♥
+    </p>
+    ${detailsHtml}
+  `)
+	);
+
+	const text = [
+		`Togetherly — Kész is van ♥`,
+		``,
+		`A randiterv elkészült. Nincs más dolgod, csak gyönyörűen megjelenni. ♥`,
+		``,
+		detailsText,
+		``,
+		`— Szeretettel ♥ (${config.app.baseUrl})`
+	].join('\n');
+
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: `"${recipient.name}" <${recipient.email}>`,
+		subject: `A randi eltervezve ♥ — ${formatDateForSubject(plan)}`,
+		html,
+		text
+	});
+
+	logger.info(`Date created confirmation sent (messageId=${info.messageId}) to ${recipient.email}`);
+}
+
+/** Notification email sent to the partner when someone plans a date for them. */
+export async function sendDatePlannedNotification(
+	plan: DatePlanInput,
+	planId: string,
+	recipient: { name: string; email: string },
+	coupleName: string,
+	senderName: string
+): Promise<void> {
+	const calUrl = appleCalendarUrl(planId);
+	const gCalUrl = generateGoogleCalendarUrl(plan, planId);
+	const planUrl = `${config.app.baseUrl}/date/${planId}`;
+	const detailsHtml = buildDateDetailsHtml(plan, planUrl, calUrl, gCalUrl);
+	const detailsText = buildDateDetailsText(plan, planUrl, calUrl, gCalUrl);
+
+	const html = wrap(
+		'Randiterv ♥',
+		card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      <strong style="color:${T.ink900};">${senderName}</strong> megtervezett neked egy randit ♥
+    </p>
+    ${detailsHtml}
+  `)
+	);
+
+	const text = [
+		`Togetherly — Randiterv ♥`,
+		``,
+		`${senderName} megtervezett neked egy randit ♥`,
+		``,
+		detailsText,
+		``,
+		`— Szeretettel ♥ (${config.app.baseUrl})`
+	].join('\n');
+
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: `"${recipient.name}" <${recipient.email}>`,
+		subject: `${senderName} megtervezett neked egy randit ♥ — ${formatDateForSubject(plan)}`,
+		html,
+		text
+	});
+
+	logger.info(`Date planned notification sent (messageId=${info.messageId}) to ${recipient.email}`);
+}
+
+// ─── Date Change Notification ────────────────────────────────────────────────
+
+function buildDateChangeEmailHtml(
+	dateTitle: string,
+	action: 'updated' | 'deleted',
+	actorName: string,
+	dateUrl: string
+): string {
+	const actionText = action === 'updated' ? 'frissített' : 'törölt';
+	const actionLabel = action === 'updated' ? 'Frissítve' : 'Törölve';
+
+	const body =
+		action === 'updated'
+			? `
+    <p style="margin:0 0 24px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      <strong style="color:${T.ink900};">${actorName}</strong> frissített egy randitervet:
+    </p>
+    <div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:14px;padding:24px;margin-bottom:28px;text-align:center;">
+      <p style="margin:0;font-size:20px;color:${T.ink900};font-family:${SERIF};">${dateTitle}</p>
+    </div>
+    <div style="text-align:center;">
+      ${primaryButton(dateUrl, 'Megnézem a részleteket ♥')}
+    </div>`
+			: `
+    <p style="margin:0 0 24px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      <strong style="color:${T.ink900};">${actorName}</strong> törölt egy randitervet:
+    </p>
+    <div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:14px;padding:24px;margin-bottom:28px;text-align:center;">
+      <p style="margin:0;font-size:20px;color:${T.ink900};font-family:${SERIF};text-decoration:line-through;opacity:0.7;">${dateTitle}</p>
+    </div>
+    <p style="margin:0;font-size:14px;color:${T.ink400};font-family:${SANS};text-align:center;">
+      A randi törlésre került.
+    </p>`;
+
+	return wrap(`Randi ${actionLabel} ♥`, card(body, { textAlign: 'center' }));
+}
+
+function buildDateChangeEmailText(
+	dateTitle: string,
+	action: 'updated' | 'deleted',
+	actorName: string,
+	dateUrl: string
+): string {
+	const actionText = action === 'updated' ? 'frissített' : 'törölt';
+	return [
+		`Togetherly — Randi ${action === 'updated' ? 'frissítve' : 'törölve'}`,
+		``,
+		`${actorName} ${actionText} egy randitervet: ${dateTitle}`,
+		action === 'updated' ? `\nRészletek: ${dateUrl}` : `\nA randi törlésre került.`,
+		``,
+		`— Togetherly (${config.app.baseUrl})`
+	].join('\n');
+}
+
+export async function sendDateChangeNotification(
+	dateTitle: string,
+	action: 'updated' | 'deleted',
+	actorName: string,
+	recipients: { name: string; email: string }[],
+	dateId: string,
+	coupleName: string
+): Promise<void> {
+	const dateUrl = `${config.app.baseUrl}/date/${dateId}`;
+	const html = buildDateChangeEmailHtml(dateTitle, action, actorName, dateUrl);
+	const text = buildDateChangeEmailText(dateTitle, action, actorName, dateUrl);
+	const actionLabel = action === 'updated' ? 'frissítve' : 'törölve';
+
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipients.map((r) => `"${r.name}" <${r.email}>`).join(', '),
+		subject: `${coupleName} — Randi ${actionLabel} ♥ — ${dateTitle}`,
+		html,
+		text
+	});
+
+	logger.info(
+		`Date ${action} notification sent (messageId=${info.messageId}) to ${recipients.map((r) => r.email).join(', ')}`
+	);
+}
+
+// ─── Couple Name Changed Notification ────────────────────────────────────────
+
+export async function sendCoupleNameChangedNotification(
+	actorName: string,
+	newName: string,
+	recipients: { name: string; email: string }[]
+): Promise<void> {
+	const body = `
+    <p style="margin:0 0 24px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      <strong style="color:${T.ink900};">${actorName}</strong> megváltoztatta a közös tereetek nevét.
+    </p>
+    <div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:14px;padding:24px;margin-bottom:24px;text-align:center;">
+      <p style="margin:0;font-size:12px;color:${T.rosegold500};letter-spacing:1px;text-transform:uppercase;font-family:${SANS};">Új név</p>
+      <p style="margin:8px 0 0;font-size:22px;color:${T.ink900};font-family:${SERIF};">${newName}</p>
+    </div>
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard`, 'Megnyitom a kezelőpultot')}
+    </div>
+  `;
+
+	const html = wrap('Név változás ♥', card(body, { textAlign: 'center' }));
+
+	const text = [
+		`Togetherly — Név változás ♥`,
+		``,
+		`${actorName} megváltoztatta a közös teretek nevét.`,
+		``,
+		`Új név: ${newName}`,
+		``,
+		`Kezelőpult: ${config.app.baseUrl}/dashboard`,
+		``,
+		`— Togetherly (${config.app.baseUrl})`
+	].join('\n');
+
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipients.map((r) => `"${r.name}" <${r.email}>`).join(', '),
+		subject: `A közös tér neve megváltozott ♥ — ${newName}`,
+		html,
+		text
+	});
+
+	logger.info(
+		`Couple name changed notification sent (messageId=${info.messageId}) to ${recipients.map((r) => r.email).join(', ')}`
+	);
 }

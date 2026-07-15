@@ -11,6 +11,7 @@ export const couples = pgTable('couples', {
 		.notNull()
 		.$defaultFn(() => new Date()),
 	name: text('name'),
+	displayName: text('display_name'),
 	settings: jsonb('settings')
 });
 
@@ -87,6 +88,7 @@ export const dates = pgTable('dates', {
 	dateTypeCustom: text('date_type_custom'),
 	mood: text('mood').notNull(),
 	budget: integer('budget').notNull(),
+	budgetCurrency: text('budget_currency').notNull().default('EUR'),
 	preferredDate: text('preferred_date').notNull(),
 	preferredTimeSlot: text('preferred_time_slot').notNull(),
 	preferredTimeExact: text('preferred_time_exact'),
@@ -187,3 +189,15 @@ export const couplePreferences = pgTable('couple_preferences', {
 });
 
 export type CouplePreferenceRecord = typeof couplePreferences.$inferSelect;
+
+// ─── App Settings ───────────────────────────────────────────────────────────
+
+export const appSettings = pgTable('app_settings', {
+	key: text('key').primaryKey(),
+	value: text('value').notNull(),
+	updatedAt: timestamp('updated_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type AppSettingRecord = typeof appSettings.$inferSelect;

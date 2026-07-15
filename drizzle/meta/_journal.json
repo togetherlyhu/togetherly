@@ -15,6 +15,34 @@
       "when": 1783938590200,
       "tag": "0001_drop_legacy_date_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783938590300,
+      "tag": "0002_add_couple_display_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1783938590400,
+      "tag": "0003_add_admin_and_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1783938590500,
+      "tag": "0004_add_budget_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1783938590600,
+      "tag": "0005_app_settings_value_to_text",
+      "breakpoints": true
     }
   ]
 }

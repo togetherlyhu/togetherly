@@ -4,12 +4,46 @@
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import { popIn } from '$lib/motion/transitions';
+	import { consumeToast } from '$lib/utils/toast';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import type { ActionData, PageData } from './$types';
+	import { onMount, onDestroy } from 'svelte';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let code = $state('');
 	let loading = $state(false);
 	let resending = $state(false);
+	let cooldown = $state(0);
+	let inputEl: HTMLInputElement;
+	let timer: ReturnType<typeof setInterval> | undefined;
+
+	function startCooldown() {
+		cooldown = 30;
+		timer = setInterval(() => {
+			cooldown--;
+			if (cooldown <= 0) {
+				clearInterval(timer);
+				timer = undefined;
+			}
+		}, 1000);
+	}
+
+	function handleInput(e: Event) {
+		const val = (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 6);
+		code = val;
+		if (val.length === 6) {
+			inputEl.closest('form')?.requestSubmit();
+		}
+	}
+
+	onMount(() => {
+		consumeToast();
+		inputEl?.focus();
+	});
+
+	onDestroy(() => {
+		if (timer) clearInterval(timer);
+	});
 </script>
 
 <svelte:head>
@@ -34,6 +68,9 @@
 					Küldtünk egy 6 számjegyű kódot az email címedre.
 				{/if}
 			</p>
+			<p class="text-xs text-ink-400">
+				Nem találod? Nézd meg a spam mappádat, vagy kérj új kódot.
+			</p>
 		</div>
 
 		<AnimatedCard padding="lg">
@@ -42,8 +79,16 @@
 				action="?/verify"
 				use:enhance={() => {
 					loading = true;
-					return async ({ update }) => {
+					return async ({ result, update }) => {
 						loading = false;
+						if (result.type === 'failure') {
+							const data = result.data as Record<string, unknown>;
+							const step = data?.step;
+							const msg = data?.error;
+							if (step === 'verify' && typeof msg === 'string') {
+								toastStore.push(msg, { variant: 'error' });
+							}
+						}
 						await update();
 					};
 				}}
@@ -52,23 +97,17 @@
 				<input type="hidden" name="participantId" value={data.participantId} />
 
 				<input
+					bind:this={inputEl}
 					type="text"
 					name="code"
 					inputmode="numeric"
 					maxlength="6"
 					placeholder="123456"
-					bind:value={code}
+					value={code}
+					oninput={handleInput}
 					required
 					class="w-full rounded-2xl border-2 border-blush-200 bg-white px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
 				/>
-
-				{#if form?.error && form?.step === 'verify'}
-					<p class="text-sm text-blush-600">{form.error}</p>
-				{/if}
-
-				{#if form?.success && form?.step === 'resend'}
-					<p class="text-sm text-green-600">Új kód elküldve!</p>
-				{/if}
 
 				<AnimatedButton
 					type="submit"
@@ -87,8 +126,15 @@
 				action="?/resend"
 				use:enhance={() => {
 					resending = true;
-					return async ({ update }) => {
+					return async ({ result, update }) => {
 						resending = false;
+						if (result.type === 'success') {
+							toastStore.push('Új kód elküldve!', { variant: 'success' });
+							startCooldown();
+						} else if (result.type === 'failure') {
+							const msg = (result.data as Record<string, unknown>)?.error;
+							if (typeof msg === 'string') toastStore.push(msg, { variant: 'error' });
+						}
 						await update();
 					};
 				}}
@@ -96,12 +142,14 @@
 			>
 				<input type="hidden" name="participantId" value={data.participantId} />
 
-				{#if form?.error && form?.step === 'resend'}
-					<p class="mb-2 text-sm text-blush-600">{form.error}</p>
-				{/if}
-
-				<AnimatedButton type="submit" variant="secondary" fullWidth loading={resending}>
-					Kód újraküldése
+				<AnimatedButton
+					type="submit"
+					variant="secondary"
+					fullWidth
+					loading={resending}
+					disabled={cooldown > 0}
+				>
+					{cooldown > 0 ? `Újraküldés ${cooldown}s múlva` : 'Kód újraküldése'}
 				</AnimatedButton>
 			</form>
 		</AnimatedCard>

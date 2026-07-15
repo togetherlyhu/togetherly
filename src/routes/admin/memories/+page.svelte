@@ -1,0 +1,150 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import type { PageData } from './$types';
+	import { Trash2 } from 'lucide-svelte';
+
+	let { data }: { data: PageData } = $props();
+	let showDeleteDialog = $state(false);
+	let showDeleteDialogConfirm = $state(false);
+	let memoryToDelete = $state<string | null>(null);
+</script>
+
+<svelte:head>
+	<title>Emlékek — Admin — Togetherly</title>
+</svelte:head>
+
+<div class="space-y-6">
+	<h1 class="font-serif text-3xl text-ink-900">Emlékek</h1>
+
+	{#if data.memories.length === 0}
+		<AnimatedCard>
+			<p class="text-center text-ink-400">Még nincsenek emlékek.</p>
+		</AnimatedCard>
+	{:else}
+		<div class="overflow-x-auto">
+			<table class="admin-table">
+				<thead>
+					<tr>
+						<th>Randi</th>
+						<th>Pár</th>
+						<th>Értékelés</th>
+						<th>Létrehozva</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.memories as m}
+						<tr>
+							<td>
+								<a href="/admin/memories/{m.id}" class="font-medium text-ink-900 hover:text-blush-600">
+									{m.dateTitle ?? '—'}
+								</a>
+							</td>
+							<td class="text-ink-400">{m.coupleName ?? '—'}</td>
+							<td>
+								{#if m.rating}
+									<span class="text-amber-500">{'★'.repeat(m.rating)}{'☆'.repeat(5 - m.rating)}</span>
+								{:else}
+									<span class="text-ink-400">—</span>
+								{/if}
+							</td>
+							<td class="text-ink-400">
+								{m.createdAt ? new Date(m.createdAt).toLocaleDateString('hu-HU') : '—'}
+							</td>
+							<td class="text-right">
+								<button
+									class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-red-50 hover:text-red-600"
+									onclick={() => {
+										memoryToDelete = m.id;
+										showDeleteDialog = true;
+									}}
+								>
+									<Trash2 class="h-4 w-4" />
+								</button>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
+</div>
+
+<Dialog
+	open={showDeleteDialog}
+	title="Emlék törlése"
+	description="Biztosan törlöd ezt az emléket? Ez a művelet nem vonható vissza."
+	onClose={() => { showDeleteDialog = false; memoryToDelete = null; }}
+>
+	<div class="flex gap-3">
+		<AnimatedButton variant="secondary" onclick={() => { showDeleteDialog = false; memoryToDelete = null; }} fullWidth>
+			Mégsem
+		</AnimatedButton>
+		<AnimatedButton
+			variant="danger"
+			fullWidth
+			onclick={() => {
+				showDeleteDialog = false;
+				showDeleteDialogConfirm = true;
+			}}
+		>
+			Törlés
+		</AnimatedButton>
+	</div>
+</Dialog>
+
+<Dialog
+	open={showDeleteDialogConfirm}
+	title="Végleges törlés"
+	description="Véglegesen törlöd ezt az emléket? Ez a művelet nem vonható vissza."
+	onClose={() => { showDeleteDialogConfirm = false; memoryToDelete = null; }}
+>
+	<div class="flex gap-3">
+		<AnimatedButton variant="secondary" onclick={() => { showDeleteDialogConfirm = false; memoryToDelete = null; }} fullWidth>
+			Mégsem
+		</AnimatedButton>
+		<form method="POST" action="?/deleteMemory" use:enhance class="contents">
+			<input type="hidden" name="memoryId" value={memoryToDelete} />
+			<AnimatedButton type="submit" variant="danger" fullWidth>Igen, végleg törlöm</AnimatedButton>
+		</form>
+	</div>
+</Dialog>
+
+<style>
+	.admin-table {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		background: rgba(255, 255, 255, 0.85);
+		backdrop-filter: blur(12px);
+		border-radius: 16px;
+		border: 1px solid var(--color-blush-100);
+		overflow: hidden;
+		font-size: 0.9rem;
+	}
+	.admin-table th {
+		padding: 0.75rem 1rem;
+		text-align: left;
+		font-size: 0.75rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--color-rosegold-500);
+		background: var(--color-blush-50);
+		border-bottom: 1px solid var(--color-blush-100);
+	}
+	.admin-table td {
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--color-blush-100);
+		color: var(--color-ink-600);
+	}
+	.admin-table tr:last-child td {
+		border-bottom: none;
+	}
+	.admin-table tr:hover td {
+		background: var(--color-blush-50);
+	}
+</style>

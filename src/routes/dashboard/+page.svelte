@@ -1,21 +1,51 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { onMount } from 'svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
+	import { consumeToast } from '$lib/utils/toast';
+	import { todayIsoDate } from '$lib/utils/date';
+	import { getDateStatus } from '$lib/config/dateStatus';
 	import {
 		Calendar,
 		Heart,
-		LogOut,
 		Plus,
 		Lightbulb,
 		CalendarCheck,
 		CheckCircle2,
-		XCircle
+		XCircle,
+		Pencil,
+		X
 	} from 'lucide-svelte';
+	import { cn } from '$lib/utils/cn';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	let editingName = $state(false);
+	let spaceNameValue = $state(data.couple.displayName || '');
+	let nameInput: HTMLInputElement | undefined = $state();
+	let searchQuery = $state('');
+	let statusFilter = $state<string | null>(null);
+	let timeFilter = $state<'all' | 'past' | 'future'>('all');
+
+	const today = todayIsoDate();
+
+	onMount(() => {
+		consumeToast();
+	});
+
+	function startEditing() {
+		spaceNameValue = data.couple.displayName || '';
+		editingName = true;
+		setTimeout(() => nameInput?.focus(), 0);
+	}
+
+	function cancelEditing() {
+		editingName = false;
+		spaceNameValue = data.couple.displayName || '';
+	}
 
 	const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> =
 		{
@@ -32,6 +62,41 @@
 	function getStatus(date: { status: string }) {
 		return statusConfig[date.status] ?? statusConfig.idea;
 	}
+
+	const filteredDates = $derived.by(() => {
+		let result = data.dates;
+
+		if (searchQuery.trim()) {
+			const q = searchQuery.toLowerCase();
+			result = result.filter(
+				(d) => d.title?.toLowerCase().includes(q)
+			);
+		}
+
+		if (statusFilter) {
+			result = result.filter((d) => d.status === statusFilter);
+		}
+
+		if (timeFilter === 'past') {
+			result = result.filter((d) => d.preferredDate < today);
+		} else if (timeFilter === 'future') {
+			result = result.filter((d) => d.preferredDate >= today);
+		}
+
+		return result;
+	});
+
+	function toggleStatus(status: string) {
+		statusFilter = statusFilter === status ? null : status;
+	}
+
+	function clearFilters() {
+		searchQuery = '';
+		statusFilter = null;
+		timeFilter = 'all';
+	}
+
+	const hasFilters = $derived(searchQuery.trim() !== '' || statusFilter !== null || timeFilter !== 'all');
 </script>
 
 <svelte:head>
@@ -47,19 +112,45 @@
 				<Heart class="h-6 w-6 text-blush-500" />
 				<span class="font-serif text-xl font-bold text-ink-900">Togetherly</span>
 			</div>
-			<form method="POST" action="/auth/logout" use:enhance>
-				<AnimatedButton type="submit" variant="ghost" size="sm">
-					<LogOut class="h-4 w-4" />
-					Kijelentkezés
-				</AnimatedButton>
-			</form>
 		</header>
 
 		<div class="welcome">
 			<h1 class="title">Szép napot, {data.participantName || ' kedves'}!</h1>
-			<p class="subtitle">
-				Ez a közös teretek: <strong>{data.couple.name}</strong>
-			</p>
+			<div class="space-name-row">
+				{#if editingName}
+					<form
+						method="POST"
+						action="?/updateName"
+						use:enhance={() => {
+							return async ({ update }) => {
+								editingName = false;
+								await update();
+								consumeToast();
+							};
+						}}
+						class="space-name-form"
+					>
+						<input
+							type="text"
+							name="displayName"
+							bind:this={nameInput}
+							bind:value={spaceNameValue}
+							class="space-name-input"
+							placeholder={data.couple.name}
+							maxlength={50}
+						/>
+						<AnimatedButton type="submit" variant="primary" size="sm">Mentés</AnimatedButton>
+						<AnimatedButton type="button" variant="ghost" size="sm" onclick={cancelEditing}>Mégsem</AnimatedButton>
+					</form>
+				{:else}
+					<p class="subtitle space-name-display">
+						Ez a közös teretek: <strong>{data.couple.displayName || data.couple.name}</strong>
+						<button type="button" class="edit-name-btn" onclick={startEditing} title="Név szerkesztése">
+							<Pencil class="h-3.5 w-3.5" />
+						</button>
+					</p>
+				{/if}
+			</div>
 			<p class="subtitle">
 				Tagok: {data.participants.map((p) => p.name).join(' & ')}
 			</p>
@@ -77,6 +168,71 @@
 				</AnimatedButton>
 			</div>
 
+			{#if data.dates.length > 0}
+				<div class="filters-wrap">
+				<AnimatedCard padding="sm">
+					<div class="filters">
+						<div class="search-bar">
+							<input
+								type="text"
+								placeholder="Keresés név alapján..."
+								bind:value={searchQuery}
+								class="search-input"
+							/>
+							{#if searchQuery}
+								<button type="button" class="search-clear" onclick={() => (searchQuery = '')}>
+									<X class="h-4 w-4" />
+								</button>
+							{/if}
+						</div>
+
+						<div class="filter-row">
+							<button
+								type="button"
+								class={cn('filter-chip', timeFilter === 'all' && 'active')}
+								onclick={() => (timeFilter = 'all')}
+							>
+								Összes
+							</button>
+							<button
+								type="button"
+								class={cn('filter-chip', timeFilter === 'future' && 'active')}
+								onclick={() => (timeFilter = timeFilter === 'future' ? 'all' : 'future')}
+							>
+								Jövőbeli
+							</button>
+							<button
+								type="button"
+								class={cn('filter-chip', timeFilter === 'past' && 'active')}
+								onclick={() => (timeFilter = timeFilter === 'past' ? 'all' : 'past')}
+							>
+								Múltbeli
+							</button>
+
+							<span class="filter-divider"></span>
+
+							{#each Object.entries(statusConfig) as [key, cfg] (key)}
+								<button
+									type="button"
+									class={cn('filter-chip', statusFilter === key && 'active')}
+									onclick={() => toggleStatus(key)}
+								>
+									{cfg.label}
+								</button>
+							{/each}
+
+							{#if hasFilters}
+								<button type="button" class="filter-clear" onclick={clearFilters}>
+									<X class="h-3 w-3" />
+									Törlés
+								</button>
+							{/if}
+						</div>
+					</div>
+				</AnimatedCard>
+				</div>
+			{/if}
+
 			{#if data.dates.length === 0}
 				<AnimatedCard>
 					<div class="empty">
@@ -85,7 +241,15 @@
 					</div>
 				</AnimatedCard>
 			{:else}
-				{#each data.dates as date (date.id)}
+				{#if filteredDates.length === 0}
+					<AnimatedCard>
+						<div class="empty">
+							<p class="empty-text">Nincs találat a szűrőkre.</p>
+							<AnimatedButton variant="ghost" size="sm" onclick={clearFilters}>Szűrők törlése</AnimatedButton>
+						</div>
+					</AnimatedCard>
+				{:else}
+					{#each filteredDates as date (date.id)}
 					<a href="/dashboard/dates/{date.id}" class="date-link">
 						<AnimatedCard>
 							<div class="date-card">
@@ -103,24 +267,26 @@
 											day: 'numeric'
 										})}
 									{/if}
-									{#if date.preferredTimeSlot}
-										• {date.preferredTimeSlot}
+									{#if date.timeLabel}
+										• {date.timeLabel}
 									{/if}
 								</p>
 							</div>
 						</AnimatedCard>
 					</a>
 				{/each}
+				{/if}
 			{/if}
 		</div>
 	</div>
+
 </div>
 
 <style>
 	.page {
 		min-height: 100vh;
 		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
-		padding: 2rem 1rem;
+		padding: 2rem 1rem 5rem;
 	}
 
 	.container {
@@ -160,8 +326,175 @@
 		margin: 0.25rem 0;
 	}
 
+	.space-name-row {
+		min-height: 1.5rem;
+	}
+
+	.space-name-display {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.edit-name-btn {
+		background: none;
+		border: none;
+		cursor: pointer;
+		color: #999;
+		padding: 0.15rem;
+		border-radius: 0.25rem;
+		display: inline-flex;
+		align-items: center;
+		transition: color 0.2s;
+		vertical-align: middle;
+	}
+
+	.edit-name-btn:hover {
+		color: #e8879e;
+	}
+
+	.space-name-form {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		justify-content: center;
+		flex-wrap: wrap;
+	}
+
+	.space-name-input {
+		padding: 0.4rem 0.75rem;
+		border: 1px solid #f0d0d0;
+		border-radius: 0.5rem;
+		font-size: 0.95rem;
+		background: #fff;
+		color: #333;
+		text-align: center;
+		max-width: 260px;
+		flex: 1;
+	}
+
+	.space-name-input:focus {
+		outline: none;
+		border-color: #e8879e;
+		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.2);
+	}
+
 	.section {
 		margin-bottom: 2rem;
+	}
+
+	.filters-wrap {
+		margin-bottom: 1rem;
+	}
+
+	.filters {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+	}
+
+	.search-bar {
+		position: relative;
+	}
+
+	.search-input {
+		width: 100%;
+		padding: 0.625rem 2.25rem 0.625rem 0.875rem;
+		border: 1.5px solid #e8d0d5;
+		border-radius: 0.75rem;
+		font-size: 0.875rem;
+		background: #fff;
+		color: #2b2230;
+		outline: none;
+		transition: border-color 0.2s, box-shadow 0.2s;
+		box-sizing: border-box;
+	}
+
+	.search-input::placeholder {
+		color: #9c939c;
+	}
+
+	.search-input:focus {
+		border-color: #e8879e;
+		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.15);
+	}
+
+	.search-clear {
+		position: absolute;
+		right: 0.5rem;
+		top: 50%;
+		transform: translateY(-50%);
+		background: none;
+		border: none;
+		cursor: pointer;
+		color: #9c939c;
+		padding: 0.25rem;
+		border-radius: 0.25rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: color 0.15s;
+	}
+
+	.search-clear:hover {
+		color: #e8749e;
+	}
+
+	.filter-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		align-items: center;
+	}
+
+	.filter-divider {
+		width: 1px;
+		height: 1rem;
+		background: #e8d0d5;
+		margin: 0 0.125rem;
+	}
+
+	.filter-chip {
+		padding: 0.3rem 0.7rem;
+		border-radius: 1rem;
+		border: 1.5px solid #e8d0d5;
+		background: white;
+		color: #6e6570;
+		font-size: 0.75rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: all 0.15s;
+		white-space: nowrap;
+	}
+
+	.filter-chip:hover {
+		border-color: #e8879e;
+		color: #e8879e;
+	}
+
+	.filter-chip.active {
+		background: linear-gradient(135deg, #e8749e, #d1487c);
+		color: white;
+		border-color: transparent;
+	}
+
+	.filter-clear {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		padding: 0.3rem 0.6rem;
+		border-radius: 1rem;
+		border: none;
+		background: none;
+		color: #9c939c;
+		font-size: 0.7rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: color 0.15s;
+	}
+
+	.filter-clear:hover {
+		color: #e8749e;
 	}
 
 	.section-header {
@@ -236,4 +569,5 @@
 		color: #666;
 		margin: 0;
 	}
+
 </style>

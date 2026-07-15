@@ -60,10 +60,13 @@ export const DRESS_CODE_VALUES = ['casual', 'smart-casual', 'elegant', 'formal']
 export type DressCode = (typeof DRESS_CODE_VALUES)[number];
 
 export interface DatePlanInput {
+	/** Optional custom title; auto-generated from dateType when omitted. */
+	title?: string;
 	dateType: DateType;
 	dateTypeCustom: string | null;
 	mood: Mood;
 	budget: number;
+	budgetCurrency: string;
 	/** ISO date, e.g. "2026-08-14". */
 	preferredDate: string;
 	preferredTimeSlot: TimeSlot;
@@ -80,7 +83,7 @@ export interface DatePlanInput {
 }
 
 export const BUDGET_MIN = 0;
-export const BUDGET_MAX = 500;
+export const BUDGET_MAX = 99999999;
 export const BUDGET_STEP = 5;
 export const SURPRISE_LEVEL_MIN = 0;
 export const SURPRISE_LEVEL_MAX = 100;

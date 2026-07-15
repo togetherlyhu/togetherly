@@ -4,6 +4,7 @@
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import { popIn } from '$lib/motion/transitions';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import type { ActionData } from './$types';
 
 	let { form }: { form: ActionData } = $props();
@@ -31,8 +32,12 @@
 				method="POST"
 				use:enhance={() => {
 					loading = true;
-					return async ({ update }) => {
+					return async ({ result, update }) => {
 						loading = false;
+						if (result.type === 'failure') {
+							const msg = (result.data as Record<string, unknown>)?.error;
+							if (typeof msg === 'string') toastStore.push(msg, { variant: 'error' });
+						}
 						await update();
 					};
 				}}
@@ -45,10 +50,6 @@
 					placeholder="pelda@email.com"
 					class="w-full rounded-2xl border-2 border-blush-200 bg-white px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
 				/>
-
-				{#if form?.error}
-					<p class="text-sm text-blush-600">{form.error}</p>
-				{/if}
 
 				<AnimatedButton type="submit" variant="primary" size="lg" fullWidth {loading}>
 					Küldjétek a kódot
