@@ -32,7 +32,9 @@
 					<dt class="text-ink-400">Randi</dt>
 					<dd class="text-ink-900">
 						{#if data.dateId}
-							<a href="/admin/dates/{data.dateId}" class="hover:text-blush-600">{data.dateTitle ?? '—'}</a>
+							<a href="/admin/dates/{data.dateId}" class="hover:text-blush-600"
+								>{data.dateTitle ?? '—'}</a
+							>
 						{:else}
 							{data.dateTitle ?? '—'}
 						{/if}
@@ -42,7 +44,9 @@
 					<dt class="text-ink-400">Pár</dt>
 					<dd class="text-ink-900">
 						{#if data.coupleId}
-							<a href="/admin/couples/{data.coupleId}" class="hover:text-blush-600">{data.coupleName ?? '—'}</a>
+							<a href="/admin/couples/{data.coupleId}" class="hover:text-blush-600"
+								>{data.coupleName ?? '—'}</a
+							>
 						{:else}
 							{data.coupleName ?? '—'}
 						{/if}
@@ -52,7 +56,9 @@
 					<dt class="text-ink-400">Értékelés</dt>
 					<dd class="text-ink-900">
 						{#if data.memory.rating}
-							<span class="text-amber-500">{'★'.repeat(data.memory.rating)}{'☆'.repeat(5 - data.memory.rating)}</span>
+							<span class="text-amber-500"
+								>{'★'.repeat(data.memory.rating)}{'☆'.repeat(5 - data.memory.rating)}</span
+							>
 						{:else}
 							—
 						{/if}
@@ -73,7 +79,9 @@
 				<div class="flex justify-between">
 					<dt class="text-ink-400">Létrehozva</dt>
 					<dd class="text-ink-900">
-						{data.memory.createdAt ? new Date(data.memory.createdAt).toLocaleDateString('hu-HU') : '—'}
+						{data.memory.createdAt
+							? new Date(data.memory.createdAt).toLocaleDateString('hu-HU')
+							: '—'}
 					</dd>
 				</div>
 			</dl>
@@ -87,14 +95,24 @@
 					<div
 						class="flex gap-1"
 						role="group"
-						onmouseleave={() => { hoveredRating = 0; }}
+						onmouseleave={() => {
+							hoveredRating = 0;
+						}}
 					>
 						{#each ratingOptions as r}
 							<button
 								type="button"
-								onclick={() => { selectedRating = r; }}
-								onmouseenter={() => { hoveredRating = r; }}
-								class="star-btn text-xl transition-all duration-150 {hoveredRating >= r ? 'star-hover' : selectedRating >= r ? 'star-active' : 'star-inactive'}"
+								onclick={() => {
+									selectedRating = r;
+								}}
+								onmouseenter={() => {
+									hoveredRating = r;
+								}}
+								class="star-btn text-xl transition-all duration-150 {hoveredRating >= r
+									? 'star-hover'
+									: selectedRating >= r
+										? 'star-active'
+										: 'star-inactive'}"
 							>
 								{#if (hoveredRating || selectedRating) >= r}★{:else}☆{/if}
 							</button>
@@ -104,7 +122,9 @@
 				</div>
 
 				<div>
-					<label for="favoriteMoment" class="mb-1 block text-sm text-ink-400">Kedvenc pillanat</label>
+					<label for="favoriteMoment" class="mb-1 block text-sm text-ink-400"
+						>Kedvenc pillanat</label
+					>
 					<input
 						id="favoriteMoment"
 						name="favoriteMoment"
@@ -122,7 +142,8 @@
 						name="notes"
 						rows="4"
 						class="w-full resize-none rounded-xl border border-blush-200 bg-white px-4 py-2 text-sm text-ink-900 outline-none focus:border-blush-500"
-					>{data.memory.notes ?? ''}</textarea>
+						>{data.memory.notes ?? ''}</textarea
+					>
 				</div>
 
 				<AnimatedButton type="submit" size="sm">Mentés</AnimatedButton>

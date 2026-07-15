@@ -35,7 +35,10 @@ export async function getBaseUrl(): Promise<string> {
 	return dbUrl || config.app.baseUrl;
 }
 
-export async function setSetting<K extends keyof AppSettings>(key: K, value: AppSettings[K]): Promise<void> {
+export async function setSetting<K extends keyof AppSettings>(
+	key: K,
+	value: AppSettings[K]
+): Promise<void> {
 	const { updateAppSetting } = await import('../services/admin');
 	await updateAppSetting(key, value);
 	cachedSettings = null;
@@ -93,10 +96,7 @@ export async function setCoupleSettingOverride(
 	logger.info(`Couple setting override: ${coupleId}.${key}`);
 }
 
-export async function clearCoupleSettingOverride(
-	coupleId: string,
-	key: string
-): Promise<void> {
+export async function clearCoupleSettingOverride(coupleId: string, key: string): Promise<void> {
 	const [couple] = await db
 		.select({ settings: couples.settings })
 		.from(couples)

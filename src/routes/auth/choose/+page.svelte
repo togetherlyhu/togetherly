@@ -38,9 +38,7 @@
 						<Shield class="h-8 w-8" />
 					</div>
 					<h2 class="choice-title">Admin panel</h2>
-					<p class="choice-desc">
-						Kezeld a felhasználókat, párokat és beállításokat.
-					</p>
+					<p class="choice-desc">Kezeld a felhasználókat, párokat és beállításokat.</p>
 				</button>
 			</AnimatedCard>
 		</div>

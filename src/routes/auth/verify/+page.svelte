@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Heart } from 'lucide-svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import { popIn } from '$lib/motion/transitions';
@@ -53,11 +53,9 @@
 <div class="flex min-h-[100svh] items-center justify-center px-4" in:popIn={{ duration: 600 }}>
 	<div class="w-full max-w-sm space-y-6 text-center">
 		<div class="space-y-2">
-			<span
-				class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blush-400 to-rosegold-500 text-white shadow-glow"
-			>
-				<Heart class="h-8 w-8" strokeWidth={2} />
-			</span>
+			<div class="mx-auto">
+				<Logo size="lg" />
+			</div>
 			<h1 class="font-serif text-3xl text-ink-900">
 				{data.coupleCreated ? 'Közös tér létrehozva!' : 'Írd be a kódot'}
 			</h1>
@@ -68,9 +66,7 @@
 					Küldtünk egy 6 számjegyű kódot az email címedre.
 				{/if}
 			</p>
-			<p class="text-xs text-ink-400">
-				Nem találod? Nézd meg a spam mappádat, vagy kérj új kódot.
-			</p>
+			<p class="text-xs text-ink-400">Nem találod? Nézd meg a spam mappádat, vagy kérj új kódot.</p>
 		</div>
 
 		<AnimatedCard padding="lg">

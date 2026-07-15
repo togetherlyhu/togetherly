@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Heart } from 'lucide-svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
 </script>
 
@@ -12,8 +12,7 @@
 	<div class="container">
 		<header class="header">
 			<a href="/" class="back-link">
-				<Heart class="h-4 w-4" />
-				Togetherly
+				<Logo size="sm" showText />
 			</a>
 			<h1 class="title">Felhasználási feltételek</h1>
 			<p class="updated">Utolsó frissítés: 2026. július 13.</p>
@@ -44,9 +43,8 @@
 					<li>Jelszó nélküli bejelentkezés email-alapú hitelesítéssel</li>
 				</ul>
 				<p>
-					A Szolgáltatás jelenleg ingyenes, és nem minősül kereskedelmi szolgáltatásnak.
-					Fenntartjuk a jogot a Szolgáltatás módosítására, bővítésére vagy megszüntetésére
-					értesítés nélkül.
+					A Szolgáltatás jelenleg ingyenes, és nem minősül kereskedelmi szolgáltatásnak. Fenntartjuk
+					a jogot a Szolgáltatás módosítására, bővítésére vagy megszüntetésére értesítés nélkül.
 				</p>
 			</section>
 
@@ -54,43 +52,33 @@
 				<h2>3. Felhasználói kötelezettségek</h2>
 				<p>A Szolgáltatás használatával vállalod, hogy:</p>
 				<ul>
-					<li>
-						Csak valós és naprakész adatokat adsz meg (név, email cím)
-					</li>
-					<li>
-						Nem használod a Szolgáltatást jogellenes vagy káros tevékenységre
-					</li>
-					<li>
-						Nem próbálod meg jogosulatlanul hozzáférni más felhasználók adataihoz
-					</li>
-					<li>
-						Nem terjesztesz rosszindulatú szoftvert vagy spamet a Szolgáltatáson keresztül
-					</li>
-					<li>
-						Felelősséggel tartozol a fiókod biztonságáért és az email címed védelméért
-					</li>
+					<li>Csak valós és naprakész adatokat adsz meg (név, email cím)</li>
+					<li>Nem használod a Szolgáltatást jogellenes vagy káros tevékenységre</li>
+					<li>Nem próbálod meg jogosulatlanul hozzáférni más felhasználók adataihoz</li>
+					<li>Nem terjesztesz rosszindulatú szoftvert vagy spamet a Szolgáltatáson keresztül</li>
+					<li>Felelősséggel tartozol a fiókod biztonságáért és az email címed védelméért</li>
 				</ul>
 			</section>
 
 			<section>
 				<h2>4. Szellemi tulajdon</h2>
 				<p>
-					A Szolgáltatás designja, logója, szöveges tartalmai és technikai megoldásai a
-					Togetherly szellemi tulajdonát képezik. Ezek bármilyen formában történő
-					másolása, terjesztése vagy felhasználása előzetes írásos engedélyünk nélkül tilos.
+					A Szolgáltatás designja, logója, szöveges tartalmai és technikai megoldásai a Togetherly
+					szellemi tulajdonát képezik. Ezek bármilyen formában történő másolása, terjesztése vagy
+					felhasználása előzetes írásos engedélyünk nélkül tilos.
 				</p>
 				<p>
 					A felhasználók által feltöltött tartalmak (szöveges jegyzetek, emlékek) a felhasználók
-					saját tulajdonát képezik. A Szolgáltatás kizárólag ezen tartalmak kezelésére
-					használja fel őket.
+					saját tulajdonát képezik. A Szolgáltatás kizárólag ezen tartalmak kezelésére használja fel
+					őket.
 				</p>
 			</section>
 
 			<section>
 				<h2>5. Felelősség korlátozása</h2>
 				<p>
-					A Szolgáltatást „olyan állapotban" biztosítjuk, és nem vállalunk garanciát arra, hogy
-					az mindenkor hibamentesen, megszakítás nélkül vagy hibátlanul működik.
+					A Szolgáltatást „olyan állapotban" biztosítjuk, és nem vállalunk garanciát arra, hogy az
+					mindenkor hibamentesen, megszakítás nélkül vagy hibátlanul működik.
 				</p>
 				<p>
 					A Togetherly nem vonható felelősségre semmilyen közvetett, véletlenszerű vagy különleges
@@ -102,29 +90,27 @@
 			<section>
 				<h2>6. A szolgáltatás módosítása és megszüntetése</h2>
 				<p>
-					Fenntartjuk a jogot a Szolgáltatás bármilyen részének módosítására vagy
-					megszüntetésére, előzetes értesítés nélkül. Nem vállalunk felelősséget a
-					Szolgáltatás módosításából vagy megszüntetéséből eredő károkért.
+					Fenntartjuk a jogot a Szolgáltatás bármilyen részének módosítására vagy megszüntetésére,
+					előzetes értesítés nélkül. Nem vállalunk felelősséget a Szolgáltatás módosításából vagy
+					megszüntetéséből eredő károkért.
 				</p>
 				<p>
-					Ha a Feltételek bármelyike érvényét veszti, a többi rendelkezés továbbra is
-					érvényben marad.
+					Ha a Feltételek bármelyike érvényét veszti, a többi rendelkezés továbbra is érvényben
+					marad.
 				</p>
 			</section>
 
 			<section>
 				<h2>7. Alkalmazandó jog</h2>
 				<p>
-					Jelen Feltételekre a Magyarország törvényei az irányadók. A Feltételekből eredő
-					vagy azokkal kapcsolatos vitás kérdéseket a magyar bíróságok elé terjeszthetik.
+					Jelen Feltételekre a Magyarország törvényei az irányadók. A Feltételekből eredő vagy
+					azokkal kapcsolatos vitás kérdéseket a magyar bíróságok elé terjeszthetik.
 				</p>
 			</section>
 
 			<section>
 				<h2>8. Kapcsolat</h2>
-				<p>
-					A Feltételekkel vagy a Szolgáltatással kapcsolatos kérdéseiddel fordulj hozzánk:
-				</p>
+				<p>A Feltételekkel vagy a Szolgáltatással kapcsolatos kérdéseiddel fordulj hozzánk:</p>
 				<p>
 					<strong>Email:</strong> hello@togetherly.hu
 				</p>

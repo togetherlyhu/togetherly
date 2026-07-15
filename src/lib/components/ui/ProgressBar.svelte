@@ -53,10 +53,7 @@
 						class:active={index === currentPhase}
 					></span>
 					{#if index < phases.length - 1}
-						<span
-							class="phase-line"
-							class:done={index < currentPhase}
-						></span>
+						<span class="phase-line" class:done={index < currentPhase}></span>
 					{/if}
 				</div>
 			{/each}
@@ -145,7 +142,10 @@
 		height: 10px;
 		border-radius: 50%;
 		background: var(--color-mist-200);
-		transition: background 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+		transition:
+			background 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+			transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+			box-shadow 0.4s ease;
 		flex-shrink: 0;
 	}
 
@@ -172,7 +172,12 @@
 	}
 
 	@keyframes pulse-ring {
-		0%, 100% { box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.25); }
-		50% { box-shadow: 0 0 0 5px rgba(232, 135, 158, 0.12); }
+		0%,
+		100% {
+			box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.25);
+		}
+		50% {
+			box-shadow: 0 0 0 5px rgba(232, 135, 158, 0.12);
+		}
 	}
 </style>

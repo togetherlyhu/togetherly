@@ -77,7 +77,9 @@
 					<a href="/admin/dates/{d.id}" class="admin-link">
 						<span class="font-medium text-ink-900">{d.title ?? 'Randi'}</span>
 						<span class="text-ink-400">{d.status}</span>
-						<span class="text-xs text-ink-400">{d.createdAt ? new Date(d.createdAt).toLocaleDateString('hu-HU') : ''}</span>
+						<span class="text-xs text-ink-400"
+							>{d.createdAt ? new Date(d.createdAt).toLocaleDateString('hu-HU') : ''}</span
+						>
 					</a>
 				{/each}
 			</div>

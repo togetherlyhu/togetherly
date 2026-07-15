@@ -44,7 +44,9 @@
 								{p.createdAt ? new Date(p.createdAt).toLocaleDateString('hu-HU') : '—'}
 							</td>
 							<td>
-								<a href="/admin/participants/{p.id}" class="text-blush-600 hover:underline">Részletek</a>
+								<a href="/admin/participants/{p.id}" class="text-blush-600 hover:underline"
+									>Részletek</a
+								>
 							</td>
 						</tr>
 					{/each}

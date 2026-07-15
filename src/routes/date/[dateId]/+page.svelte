@@ -1,16 +1,10 @@
 <script lang="ts">
-	import {
-		Check,
-		MapPin,
-		UtensilsCrossed,
-		Shirt,
-		MessageCircle,
-		Heart
-	} from 'lucide-svelte';
+	import { MapPin, UtensilsCrossed, Shirt, MessageCircle } from 'lucide-svelte';
 	import type { PageData } from './$types';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import SummaryCard from '$lib/components/planner/SummaryCard.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import { popIn } from '$lib/motion/transitions';
 
 	let { data }: { data: PageData } = $props();
@@ -26,11 +20,9 @@
 	<main class="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-8">
 		<div class="w-full max-w-2xl space-y-6">
 			<div class="space-y-2 text-center" in:popIn={{ duration: 600 }}>
-				<span
-					class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blush-400 to-rosegold-500 text-white shadow-glow"
-				>
-					<Heart class="h-8 w-8" strokeWidth={2} />
-				</span>
+				<div class="mx-auto">
+					<Logo size="lg" />
+				</div>
 				<h1 class="font-serif text-3xl text-ink-900 sm:text-4xl">{data.date.title}</h1>
 				<p class="text-ink-600">Itt a randitervetek. ♥</p>
 			</div>
@@ -129,7 +121,8 @@
 			</div>
 
 			<p class="text-center text-xs text-ink-400" in:popIn={{ duration: 600, delay: 450 }}>
-				Készítette ♥ <a href="/" class="text-blush-500 underline hover:text-blush-600">Togetherly</a>
+				Készítette ♥ <a href="/" class="text-blush-500 underline hover:text-blush-600">Togetherly</a
+				>
 			</p>
 		</div>
 	</main>

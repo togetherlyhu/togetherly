@@ -55,65 +55,62 @@
 			}}
 		>
 			<div class="card-stack">
-			<AnimatedCard>
-				<div class="form-group">
-					<!-- svelte-ignore a11y_label_has_associated_control -->
-					<label class="label">Milyen volt?</label>
-					<div class="rating-stars">
-						{#each Array(5) as _, i (i)}
-							<button
-								type="button"
-								class="star"
-								class:filled={i < (hoverRating || rating)}
-								onmouseenter={() => (hoverRating = i + 1)}
-								onmouseleave={() => (hoverRating = 0)}
-								onclick={() => (rating = i + 1)}
-							>
-								★
-							</button>
-						{/each}
-						{#if rating}
-							<span class="rating-label">{rating}/5</span>
-						{/if}
+				<AnimatedCard>
+					<div class="form-group">
+						<!-- svelte-ignore a11y_label_has_associated_control -->
+						<label class="label">Milyen volt?</label>
+						<div class="rating-stars">
+							{#each Array(5) as _, i (i)}
+								<button
+									type="button"
+									class="star"
+									class:filled={i < (hoverRating || rating)}
+									onmouseenter={() => (hoverRating = i + 1)}
+									onmouseleave={() => (hoverRating = 0)}
+									onclick={() => (rating = i + 1)}
+								>
+									★
+								</button>
+							{/each}
+							{#if rating}
+								<span class="rating-label">{rating}/5</span>
+							{/if}
+						</div>
+						<input type="hidden" name="rating" value={rating} />
 					</div>
-					<input type="hidden" name="rating" value={rating} />
-				</div>
-			</AnimatedCard>
+				</AnimatedCard>
 
-			<AnimatedCard>
-				<div class="form-group">
-				<label for="favoriteMoment" class="label">Kedvenc pillanat *</label>
-				<input
-					type="text"
-					id="favoriteMoment"
-					name="favoriteMoment"
-					bind:value={favoriteMoment}
-					class="input"
-					placeholder="pl. Amikor a naplementét néztük együtt"
-					required
-				/>
-				</div>
-			</AnimatedCard>
+				<AnimatedCard>
+					<div class="form-group">
+						<label for="favoriteMoment" class="label">Kedvenc pillanat *</label>
+						<input
+							type="text"
+							id="favoriteMoment"
+							name="favoriteMoment"
+							bind:value={favoriteMoment}
+							class="input"
+							placeholder="pl. Amikor a naplementét néztük együtt"
+							required
+						/>
+					</div>
+				</AnimatedCard>
 
-			<AnimatedCard>
-				<div class="form-group">
-					<label for="notes" class="label">Megjegyzés (opcionális)</label>
-					<textarea
-						id="notes"
-						name="notes"
-						bind:value={notes}
-						rows={4}
-						class="input textarea"
-						placeholder="Meséld el, mi történt..."
-					></textarea>
-				</div>
-			</AnimatedCard>
+				<AnimatedCard>
+					<div class="form-group">
+						<label for="notes" class="label">Megjegyzés (opcionális)</label>
+						<textarea
+							id="notes"
+							name="notes"
+							bind:value={notes}
+							rows={4}
+							class="input textarea"
+							placeholder="Meséld el, mi történt..."></textarea>
+					</div>
+				</AnimatedCard>
 			</div>
 
 			<div class="actions">
-				<AnimatedButton type="submit" variant="primary" loading={submitting}>
-					Mentés
-				</AnimatedButton>
+				<AnimatedButton type="submit" variant="primary" loading={submitting}>Mentés</AnimatedButton>
 				<AnimatedButton href="/dashboard/dates/{data.dateId}" variant="secondary">
 					Mégsem
 				</AnimatedButton>

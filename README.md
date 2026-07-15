@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="static/togetherly_transparent.png" alt="Togetherly" width="200" />
+</p>
+
 # Togetherly
 
 > Közös tér a randik tervezéséhez és az emlékek megőrzéséhez.
@@ -65,22 +69,22 @@ Használjátok a 12 lépéses randitervezőt, hogy közösen megálmodjatok egy 
 
 ### Technológiai stack
 
-| Réteg | Technológia |
-|-------|------------|
+| Réteg     | Technológia                                                                   |
+| --------- | ----------------------------------------------------------------------------- |
 | Framework | [SvelteKit 2](https://kit.svelte.dev), [Svelte 5](https://svelte.dev) (runes) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com) |
-| Adatbázis | [PostgreSQL 16](https://www.postgresql.org) |
-| ORM | [Drizzle ORM](https://orm.drizzle.team) (postgresql dialect) |
-| DB Driver | [pg](https://node-postgres.com) (node-postgres) |
-| Auth | Passwordless email verification codes (SHA-256, 6 számjegy, 10 perc) |
-| Email | [Nodemailer](https://nodemailer.com) (SMTP) |
-| Runtime | [Bun](https://bun.sh) |
-| Session | httpOnly secure cookie (`togetherly_session`), 30 nap |
-| Naptár | [ical-generator](https://github.com/nicgirault/ical-generator) |
-| Animáció | [motion](https://motion.dev) (Svelte) |
-| UI ikonok | [lucide-svelte](https://lucide.dev) |
-| Linter | ESLint + Prettier |
-| Container | Docker multi-stage build (oven/bun) |
+| Styling   | [Tailwind CSS v4](https://tailwindcss.com)                                    |
+| Adatbázis | [PostgreSQL 16](https://www.postgresql.org)                                   |
+| ORM       | [Drizzle ORM](https://orm.drizzle.team) (postgresql dialect)                  |
+| DB Driver | [pg](https://node-postgres.com) (node-postgres)                               |
+| Auth      | Passwordless email verification codes (SHA-256, 6 számjegy, 10 perc)          |
+| Email     | [Nodemailer](https://nodemailer.com) (SMTP)                                   |
+| Runtime   | [Bun](https://bun.sh)                                                         |
+| Session   | httpOnly secure cookie (`togetherly_session`), 30 nap                         |
+| Naptár    | [ical-generator](https://github.com/nicgirault/ical-generator)                |
+| Animáció  | [motion](https://motion.dev) (Svelte)                                         |
+| UI ikonok | [lucide-svelte](https://lucide.dev)                                           |
+| Linter    | ESLint + Prettier                                                             |
+| Container | Docker multi-stage build (oven/bun)                                           |
 
 ### Előfeltételek
 
@@ -118,36 +122,36 @@ A szerver elindul a `http://localhost:5173` címen.
 
 Az összes környezeti változót a `.env.example` fájlban találod. Másold ki `.env` néven.
 
-| Változó | Kötelező | Alapértelmezett | Leírás |
-|---------|----------|-----------------|--------|
-| `DATABASE_URL` | Igen | — | PostgreSQL kapcsolati string. Formátum: `postgresql://user:pass@host:5432/dbname` |
-| `SMTP_HOST` | Igen | — | SMTP szerver címe (pl. `smtp.gmail.com`) |
-| `SMTP_PORT` | Nem | `587` | SMTP port |
-| `SMTP_SECURE` | Nem | `false` | `true` a 465-ös porthoz (implicit TLS), `false` a STARTTLS-hez |
-| `SMTP_USER` | Nem | — | SMTP felhasználónév |
-| `SMTP_PASS` | Nem | — | SMTP jelszó |
-| `SMTP_FROM_NAME` | Nem | `Togetherly` | Küldő neve |
-| `SMTP_FROM_EMAIL` | Igen | — | Küldő email címe (pl. `no-reply@togetherly.hu`) |
-| `APP_BASE_URL` | Igen | — | Alap URL (pl. `http://localhost:5173` vagy `https://togetherly.hu`) |
-| `LOG_FORMAT` | Nem | `text` | `text` (ember által olvasható) vagy `json` (strukturált log aggregátorokhoz) |
-| `MAX_MEMORIES_PER_DATE` | Nem | `0` | Max emlékek randinként. `0` = korlátlan |
-| `ADMIN_EMAIL` | Nem | — | Admin email cím. Ha be van állítva, ez a felhasználó automatikusan admin jogot kap |
+| Változó                 | Kötelező | Alapértelmezett | Leírás                                                                             |
+| ----------------------- | -------- | --------------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`          | Igen     | —               | PostgreSQL kapcsolati string. Formátum: `postgresql://user:pass@host:5432/dbname`  |
+| `SMTP_HOST`             | Igen     | —               | SMTP szerver címe (pl. `smtp.gmail.com`)                                           |
+| `SMTP_PORT`             | Nem      | `587`           | SMTP port                                                                          |
+| `SMTP_SECURE`           | Nem      | `false`         | `true` a 465-ös porthoz (implicit TLS), `false` a STARTTLS-hez                     |
+| `SMTP_USER`             | Nem      | —               | SMTP felhasználónév                                                                |
+| `SMTP_PASS`             | Nem      | —               | SMTP jelszó                                                                        |
+| `SMTP_FROM_NAME`        | Nem      | `Togetherly`    | Küldő neve                                                                         |
+| `SMTP_FROM_EMAIL`       | Igen     | —               | Küldő email címe (pl. `no-reply@togetherly.hu`)                                    |
+| `APP_BASE_URL`          | Igen     | —               | Alap URL (pl. `http://localhost:5173` vagy `https://togetherly.hu`)                |
+| `LOG_FORMAT`            | Nem      | `text`          | `text` (ember által olvasható) vagy `json` (strukturált log aggregátorokhoz)       |
+| `MAX_MEMORIES_PER_DATE` | Nem      | `0`             | Max emlékek randinként. `0` = korlátlan                                            |
+| `ADMIN_EMAIL`           | Nem      | —               | Admin email cím. Ha be van állítva, ez a felhasználó automatikusan admin jogot kap |
 
 ### Elérhető parancsok
 
-| Parancs | Leírás |
-|---------|--------|
-| `bun dev` | Fejlesztői szerver indítása (hot reload) |
-| `bun run build` | Production build készítése |
-| `bun run preview` | A production build előnézete |
-| `bun run check` | TypeScript ellenőrzés (`svelte-check`) |
-| `bun run check:watch` | TypeScript ellenőrzés figyelő módban |
-| `bun run lint` | Prettier + ESLint ellenőrzés |
-| `bun run format` | Kód formázása Prettier-rel |
-| `bun run db:push` | Séma push az adatbázisba (fejlesztéshez) |
-| `bun run db:generate` | SQL migráció generálása |
-| `bun run db:migrate` | Migrációk futtatása |
-| `bun run db:studio` | Drizzle Studio megnyitása (adatbázis böngésző) |
+| Parancs               | Leírás                                         |
+| --------------------- | ---------------------------------------------- |
+| `bun dev`             | Fejlesztői szerver indítása (hot reload)       |
+| `bun run build`       | Production build készítése                     |
+| `bun run preview`     | A production build előnézete                   |
+| `bun run check`       | TypeScript ellenőrzés (`svelte-check`)         |
+| `bun run check:watch` | TypeScript ellenőrzés figyelő módban           |
+| `bun run lint`        | Prettier + ESLint ellenőrzés                   |
+| `bun run format`      | Kód formázása Prettier-rel                     |
+| `bun run db:push`     | Séma push az adatbázisba (fejlesztéshez)       |
+| `bun run db:generate` | SQL migráció generálása                        |
+| `bun run db:migrate`  | Migrációk futtatása                            |
+| `bun run db:studio`   | Drizzle Studio megnyitása (adatbázis böngésző) |
 
 ### Projekt struktúra
 
@@ -268,193 +272,194 @@ Az adatbázisban 10 tábla található. A teljes séma definíció: `src/lib/ser
 
 A központi entitás. Minden pár egyedi nevet és JSON beállításokat tartalmaz.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | Automatikusan generált |
-| `name` | text | Pár neve (pl. "Anna + Bence") |
-| `display_name` | text | Megjelenítendő név |
-| `settings` | jsonb | Jövőbeli beállítások (értesítések, locale, stb.) |
-| `created_at` | timestamp | Létrehozás időpontja |
-| `updated_at` | timestamp | Utolsó módosítás |
+| Oszlop         | Típus     | Megjegyzés                                       |
+| -------------- | --------- | ------------------------------------------------ |
+| `id`           | uuid PK   | Automatikusan generált                           |
+| `name`         | text      | Pár neve (pl. "Anna + Bence")                    |
+| `display_name` | text      | Megjelenítendő név                               |
+| `settings`     | jsonb     | Jövőbeli beállítások (értesítések, locale, stb.) |
+| `created_at`   | timestamp | Létrehozás időpontja                             |
+| `updated_at`   | timestamp | Utolsó módosítás                                 |
 
 #### `participants`
 
 Minden személy egy párban. A `couple_id` összekapcsolja a párral. A `role` lehet `"owner"`, `"partner"` vagy `"admin"`.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `couple_id` | uuid FK → couples | Nullable, amíg a pár létre nem jön |
-| `name` | text | |
-| `email` | text | Egyedi pár kontextusban |
-| `role` | text | `"owner"`, `"partner"` vagy `"admin"` |
-| `verified_at` | timestamp | Beállítva, ha az email kód érvényesítve |
-| `created_at` | timestamp | |
+| Oszlop        | Típus             | Megjegyzés                              |
+| ------------- | ----------------- | --------------------------------------- |
+| `id`          | uuid PK           |                                         |
+| `couple_id`   | uuid FK → couples | Nullable, amíg a pár létre nem jön      |
+| `name`        | text              |                                         |
+| `email`       | text              | Egyedi pár kontextusban                 |
+| `role`        | text              | `"owner"`, `"partner"` vagy `"admin"`   |
+| `verified_at` | timestamp         | Beállítva, ha az email kód érvényesítve |
+| `created_at`  | timestamp         |                                         |
 
 #### `verification_codes`
 
 6 jegyű kódok, SHA-256 hashelve, 10 perces lejárattal.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `participant_id` | uuid FK → participants | |
-| `code_hash` | text | SHA-256 hash |
-| `expires_at` | timestamp | Létrehozás + 10 perc |
-| `used_at` | timestamp | Beállítva sikeresség után |
-| `created_at` | timestamp | |
+| Oszlop           | Típus                  | Megjegyzés                |
+| ---------------- | ---------------------- | ------------------------- |
+| `id`             | uuid PK                |                           |
+| `participant_id` | uuid FK → participants |                           |
+| `code_hash`      | text                   | SHA-256 hash              |
+| `expires_at`     | timestamp              | Létrehozás + 10 perc      |
+| `used_at`        | timestamp              | Beállítva sikeresség után |
+| `created_at`     | timestamp              |                           |
 
 #### `sessions`
 
 32 véletlenszerű byte token, SHA-256 hashelve.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `participant_id` | uuid FK → participants | |
-| `token_hash` | text | SHA-256 hash |
-| `expires_at` | timestamp | 30 nap |
-| `ip_address` | text | Opcionális |
-| `user_agent` | text | Opcionális |
-| `created_at` | timestamp | |
+| Oszlop           | Típus                  | Megjegyzés   |
+| ---------------- | ---------------------- | ------------ |
+| `id`             | uuid PK                |              |
+| `participant_id` | uuid FK → participants |              |
+| `token_hash`     | text                   | SHA-256 hash |
+| `expires_at`     | timestamp              | 30 nap       |
+| `ip_address`     | text                   | Opcionális   |
+| `user_agent`     | text                   | Opcionális   |
+| `created_at`     | timestamp              |              |
 
 #### `dates`
 
 A randitervezés központi entitása. Párhoz és létrehozó participant-hoz kapcsolódik.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `couple_id` | uuid FK → couples | |
-| `created_by` | uuid FK → participants | |
-| `title` | text | Automatikusan generált a randi típusából |
-| `description` | text | |
-| `status` | text | `"idea"`, `"planned"`, `"completed"`, `"cancelled"` |
-| `date_type` | text | Randi típus (enum érték) |
-| `date_type_custom` | text | Egyedi típus címke |
-| `mood` | text | Hangulat (enum érték) |
-| `budget` | integer | Keret (fillérben vagy megjelenítési érték) |
-| `budget_currency` | text | Pénznem alapértelmezés: `EUR` |
-| `preferred_date` | text | ISO dátum string |
-| `preferred_time_slot` | text | `"morning"`, `"afternoon"`, `"evening"`, `"night"` |
-| `preferred_time_exact` | text | Opcionális 24h "HH:mm" |
-| `indoor_outdoor` | text | `"indoor"` vagy `"outdoor"` |
-| `food` | text | Étel preferencia (enum érték) |
-| `food_custom` | text | |
-| `weather` | text | Időjárás preferencia (enum érték) |
-| `travel_distance` | text | `"15"`, `"30"`, `"60"`, `"unlimited"` |
-| `dress_code` | text | Öltözék (enum érték) |
-| `surprise_level` | integer | 0–100 |
-| `notes` | text | Szabad szöveges megjegyzés |
-| `ics_content` | text | Generált ICS naptár adat |
-| `created_at` | timestamp | |
-| `updated_at` | timestamp | |
+| Oszlop                 | Típus                  | Megjegyzés                                          |
+| ---------------------- | ---------------------- | --------------------------------------------------- |
+| `id`                   | uuid PK                |                                                     |
+| `couple_id`            | uuid FK → couples      |                                                     |
+| `created_by`           | uuid FK → participants |                                                     |
+| `title`                | text                   | Automatikusan generált a randi típusából            |
+| `description`          | text                   |                                                     |
+| `status`               | text                   | `"idea"`, `"planned"`, `"completed"`, `"cancelled"` |
+| `date_type`            | text                   | Randi típus (enum érték)                            |
+| `date_type_custom`     | text                   | Egyedi típus címke                                  |
+| `mood`                 | text                   | Hangulat (enum érték)                               |
+| `budget`               | integer                | Keret (fillérben vagy megjelenítési érték)          |
+| `budget_currency`      | text                   | Pénznem alapértelmezés: `EUR`                       |
+| `preferred_date`       | text                   | ISO dátum string                                    |
+| `preferred_time_slot`  | text                   | `"morning"`, `"afternoon"`, `"evening"`, `"night"`  |
+| `preferred_time_exact` | text                   | Opcionális 24h "HH:mm"                              |
+| `indoor_outdoor`       | text                   | `"indoor"` vagy `"outdoor"`                         |
+| `food`                 | text                   | Étel preferencia (enum érték)                       |
+| `food_custom`          | text                   |                                                     |
+| `weather`              | text                   | Időjárás preferencia (enum érték)                   |
+| `travel_distance`      | text                   | `"15"`, `"30"`, `"60"`, `"unlimited"`               |
+| `dress_code`           | text                   | Öltözék (enum érték)                                |
+| `surprise_level`       | integer                | 0–100                                               |
+| `notes`                | text                   | Szabad szöveges megjegyzés                          |
+| `ics_content`          | text                   | Generált ICS naptár adat                            |
+| `created_at`           | timestamp              |                                                     |
+| `updated_at`           | timestamp              |                                                     |
 
 #### `date_responses`
 
 Minden résztvevő válaszolhat egy megtervezett randira.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `date_id` | uuid FK → dates | |
-| `participant_id` | uuid FK → participants | |
-| `answers` | jsonb | Válaszok a tervező kérdéseire |
-| `notes` | text | |
-| `created_at` | timestamp | |
+| Oszlop           | Típus                  | Megjegyzés                    |
+| ---------------- | ---------------------- | ----------------------------- |
+| `id`             | uuid PK                |                               |
+| `date_id`        | uuid FK → dates        |                               |
+| `participant_id` | uuid FK → participants |                               |
+| `answers`        | jsonb                  | Válaszok a tervező kérdéseire |
+| `notes`          | text                   |                               |
+| `created_at`     | timestamp              |                               |
 
 #### `memories`
 
 Randi utáni visszaemlékezések.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `date_id` | uuid FK → dates | |
-| `rating` | integer | Opcionális 1–5 vagy 1–10 |
-| `notes` | text | |
-| `favorite_moment` | text | Kedvenc pillanat |
-| `created_at` | timestamp | |
+| Oszlop            | Típus           | Megjegyzés               |
+| ----------------- | --------------- | ------------------------ |
+| `id`              | uuid PK         |                          |
+| `date_id`         | uuid FK → dates |                          |
+| `rating`          | integer         | Opcionális 1–5 vagy 1–10 |
+| `notes`           | text            |                          |
+| `favorite_moment` | text            | Kedvenc pillanat         |
+| `created_at`      | timestamp       |                          |
 
 #### `photos`
 
 Emlékekhez csatolt fényképek.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `memory_id` | uuid FK → memories | |
-| `storage_url` | text | Kép URL-je |
-| `alt` | text | Alternatív szöveg |
-| `uploaded_at` | timestamp | |
+| Oszlop        | Típus              | Megjegyzés        |
+| ------------- | ------------------ | ----------------- |
+| `id`          | uuid PK            |                   |
+| `memory_id`   | uuid FK → memories |                   |
+| `storage_url` | text               | Kép URL-je        |
+| `alt`         | text               | Alternatív szöveg |
+| `uploaded_at` | timestamp          |                   |
 
 #### `couple_preferences`
 
 Minden résztvevő preferenciái, a pár létrehozása során mentve.
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `id` | uuid PK | |
-| `couple_id` | uuid FK → couples | |
-| `participant_id` | uuid FK → participants | |
-| `favorite_date_types` | jsonb | Stringek tömbje |
-| `interests` | jsonb | Stringek tömbje |
-| `budget_preference` | text | `"spendo"`, `"balanced"`, `"save"`, `"free"` |
-| `preferred_activities` | jsonb | Stringek tömbje |
-| `dislikes` | jsonb | Stringek tömbje |
-| `created_at` | timestamp | |
-| `updated_at` | timestamp | |
+| Oszlop                 | Típus                  | Megjegyzés                                   |
+| ---------------------- | ---------------------- | -------------------------------------------- |
+| `id`                   | uuid PK                |                                              |
+| `couple_id`            | uuid FK → couples      |                                              |
+| `participant_id`       | uuid FK → participants |                                              |
+| `favorite_date_types`  | jsonb                  | Stringek tömbje                              |
+| `interests`            | jsonb                  | Stringek tömbje                              |
+| `budget_preference`    | text                   | `"spendo"`, `"balanced"`, `"save"`, `"free"` |
+| `preferred_activities` | jsonb                  | Stringek tömbje                              |
+| `dislikes`             | jsonb                  | Stringek tömbje                              |
+| `created_at`           | timestamp              |                                              |
+| `updated_at`           | timestamp              |                                              |
 
 #### `app_settings`
 
 Alkalmazás szintű beállítások (key-value).
 
-| Oszlop | Típus | Megjegyzés |
-|--------|-------|------------|
-| `key` | text PK | |
-| `value` | text | |
-| `updated_at` | timestamp | |
+| Oszlop       | Típus     | Megjegyzés |
+| ------------ | --------- | ---------- |
+| `key`        | text PK   |            |
+| `value`      | text      |            |
+| `updated_at` | timestamp |            |
 
 ### Útvonalak
 
-| Útvonal | Auth | Couple | Admin | Leírás |
-|---------|------|--------|-------|--------|
-| `/` | — | — | — | Bemutatkozó oldal CTA-val a `/create`-re. Bejelentkezett felhasználók átirányítva. |
-| `/auth` | — | — | — | Email megadása → kód küldés |
-| `/auth/verify` | — | — | — | 6 számjegyű kód megadása → session létrehozás → átirányítás |
-| `/auth/choose` | — | — | — | Partner kiválasztása (ha több párban van) |
-| `/auth/logout` | Bárki | — | — | Session megsemmisítés → átirányítás a `/`-re |
-| `/create` | Igen | Nem | — | 3 lépéses varázsló: adataid, partnered adatai, preferenciák |
-| `/dashboard` | Igen | Igen | — | Kezelőpult: randik listája, gyors műveletek |
-| `/dashboard/calendar` | Igen | Igen | — | Naptár nézet |
-| `/dashboard/dates/[dateId]` | Igen | Igen | — | Randi részletek |
-| `/dashboard/dates/[dateId]/edit` | Igen | Igen | — | Randi szerkesztése |
-| `/dashboard/dates/[dateId]/memory` | Igen | Igen | — | Emlék hozzáadása |
-| `/plan` | Igen | Igen | — | 12 lépéses randitervező varázsló |
-| `/plan/success` | — | — | — | Sikeres tervezés utáni megerősítő oldal |
-| `/date/[dateId]` | — | — | — | Nyilvános randi megtekintése |
-| `/terms` | — | — | — | Felhasználási feltételek |
-| `/privacy` | — | — | — | Adatvédelmi nyilatkozat |
-| `/maintenance` | — | — | — | Karbantartási üzemmód oldal |
-| `/admin` | Igen | — | Igen | Admin dashboard |
-| `/admin/couples` | Igen | — | Igen | Párok kezelése |
-| `/admin/dates` | Igen | — | Igen | Randik kezelése |
-| `/admin/memories` | Igen | — | Igen | Emlékek kezelése |
-| `/admin/participants` | Igen | — | Igen | Résztvevők kezelése |
-| `/admin/settings` | Igen | — | Igen | App beállítások |
+| Útvonal                            | Auth  | Couple | Admin | Leírás                                                                             |
+| ---------------------------------- | ----- | ------ | ----- | ---------------------------------------------------------------------------------- |
+| `/`                                | —     | —      | —     | Bemutatkozó oldal CTA-val a `/create`-re. Bejelentkezett felhasználók átirányítva. |
+| `/auth`                            | —     | —      | —     | Email megadása → kód küldés                                                        |
+| `/auth/verify`                     | —     | —      | —     | 6 számjegyű kód megadása → session létrehozás → átirányítás                        |
+| `/auth/choose`                     | —     | —      | —     | Partner kiválasztása (ha több párban van)                                          |
+| `/auth/logout`                     | Bárki | —      | —     | Session megsemmisítés → átirányítás a `/`-re                                       |
+| `/create`                          | Igen  | Nem    | —     | 3 lépéses varázsló: adataid, partnered adatai, preferenciák                        |
+| `/dashboard`                       | Igen  | Igen   | —     | Kezelőpult: randik listája, gyors műveletek                                        |
+| `/dashboard/calendar`              | Igen  | Igen   | —     | Naptár nézet                                                                       |
+| `/dashboard/dates/[dateId]`        | Igen  | Igen   | —     | Randi részletek                                                                    |
+| `/dashboard/dates/[dateId]/edit`   | Igen  | Igen   | —     | Randi szerkesztése                                                                 |
+| `/dashboard/dates/[dateId]/memory` | Igen  | Igen   | —     | Emlék hozzáadása                                                                   |
+| `/plan`                            | Igen  | Igen   | —     | 12 lépéses randitervező varázsló                                                   |
+| `/plan/success`                    | —     | —      | —     | Sikeres tervezés utáni megerősítő oldal                                            |
+| `/date/[dateId]`                   | —     | —      | —     | Nyilvános randi megtekintése                                                       |
+| `/terms`                           | —     | —      | —     | Felhasználási feltételek                                                           |
+| `/privacy`                         | —     | —      | —     | Adatvédelmi nyilatkozat                                                            |
+| `/maintenance`                     | —     | —      | —     | Karbantartási üzemmód oldal                                                        |
+| `/admin`                           | Igen  | —      | Igen  | Admin dashboard                                                                    |
+| `/admin/couples`                   | Igen  | —      | Igen  | Párok kezelése                                                                     |
+| `/admin/dates`                     | Igen  | —      | Igen  | Randik kezelése                                                                    |
+| `/admin/memories`                  | Igen  | —      | Igen  | Emlékek kezelése                                                                   |
+| `/admin/participants`              | Igen  | —      | Igen  | Résztvevők kezelése                                                                |
+| `/admin/settings`                  | Igen  | —      | Igen  | App beállítások                                                                    |
 
 **API endpointok:**
 
-| Útvonal | Metódus | Leírás |
-|---------|---------|--------|
-| `/api/health` | GET | Health check — adatbázis kapcsolat tesztelés. Válasz: `{ status, timestamp, version }` |
-| `/api/calendar/[planId]` | GET | ICS naptár fájl letöltés egy randihoz |
+| Útvonal                  | Metódus | Leírás                                                                                 |
+| ------------------------ | ------- | -------------------------------------------------------------------------------------- |
+| `/api/health`            | GET     | Health check — adatbázis kapcsolat tesztelés. Válasz: `{ status, timestamp, version }` |
+| `/api/calendar/[planId]` | GET     | ICS naptár fájl letöltés egy randihoz                                                  |
 
 ### Auth folyamat
 
 #### Session Hook (`src/hooks.server.ts`)
 
 Minden kérésnél lefut:
+
 1. Beolvassa a `togetherly_session` sütit
 2. Érvényesíti a token-t az adatbázisban (hash lookup)
 3. Hozzárendeli a `participant` és `ouple` objektumokat az `event.locals`-hoz
@@ -472,22 +477,22 @@ Minden kérésnél lefut:
 
 #### Rate Limiting
 
-| Művelet | Korlát | Időablak |
-|---------|--------|----------|
-| Kód kérés | 3 kérés | 15 perc |
-| Kód megadás | 5 próbálkozás | 15 perc |
-| Kód újraküldés | 3 újraküldés | 15 perc |
-| Pár létrehozás | 1 próbálkozás | 1 óra |
+| Művelet        | Korlát        | Időablak |
+| -------------- | ------------- | -------- |
+| Kód kérés      | 3 kérés       | 15 perc  |
+| Kód megadás    | 5 próbálkozás | 15 perc  |
+| Kód újraküldés | 3 újraküldés  | 15 perc  |
+| Pár létrehozás | 1 próbálkozás | 1 óra    |
 
 #### Cookie beállítások
 
-| Param érték | Beállítás |
-|-------------|-----------|
-| `httpOnly` | `true` |
-| `secure` | `true` (production) |
-| `sameSite` | `lax` |
-| `path` | `/` |
-| `maxAge` | 30 nap |
+| Param érték | Beállítás           |
+| ----------- | ------------------- |
+| `httpOnly`  | `true`              |
+| `secure`    | `true` (production) |
+| `sameSite`  | `lax`               |
+| `path`      | `/`                 |
+| `maxAge`    | 30 nap              |
 
 ### Adatbázis migráció
 
@@ -546,14 +551,15 @@ Ez elindítja a PostgreSQL-t és az alkalmazást egyben.
 
 #### Docker Compose szolgáltatások
 
-| Szolgáltatás | Kép | Port | Leírás |
-|-------------|-----|------|--------|
-| `db` | `postgres:16-alpine` | `5432` | PostgreSQL adatbázis |
-| `app` | (helyi build) | `3000` | SvelteKit alkalmazás |
+| Szolgáltatás | Kép                  | Port   | Leírás               |
+| ------------ | -------------------- | ------ | -------------------- |
+| `db`         | `postgres:16-alpine` | `5432` | PostgreSQL adatbázis |
+| `app`        | (helyi build)        | `3000` | SvelteKit alkalmazás |
 
 #### Dockerfile
 
 Multi-stage build:
+
 1. **Builder** — `oven/bun:1` alapú, függőségek telepítése és build
 2. **Runner** — `oven/bun:1-slim` alapú, csak a szükséges fájlok
 
@@ -584,12 +590,12 @@ A `src/lib/server/services/logging/logger.ts` fájlban található szintezett na
 
 #### Szintek
 
-| Szint | Használat |
-|-------|-----------|
+| Szint   | Használat                          |
+| ------- | ---------------------------------- |
 | `debug` | Részletes hibakeresési információk |
-| `info` | Általános műveleti naplózás |
-| `warn` | Figyelmeztetések |
-| `error` | Hibák |
+| `info`  | Általános műveleti naplózás        |
+| `warn`  | Figyelmeztetések                   |
+| `error` | Hibák                              |
 
 #### JSON formátum
 
@@ -597,9 +603,9 @@ A `src/lib/server/services/logging/logger.ts` fájlban található szintezett na
 
 ```json
 {
-  "timestamp": "2026-07-15T10:30:00.000Z",
-  "level": "info",
-  "message": "Session created for participant abc-123"
+	"timestamp": "2026-07-15T10:30:00.000Z",
+	"level": "info",
+	"message": "Session created for participant abc-123"
 }
 ```
 

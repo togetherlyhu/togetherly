@@ -95,7 +95,9 @@
 					</label>
 					<select id="dateType" name="dateType" bind:value={dateType} class="input">
 						{#each DATE_TYPE_OPTIONS as opt}
-							<option value={opt.value} selected={data.date.dateType === opt.value}>{opt.label}</option>
+							<option value={opt.value} selected={data.date.dateType === opt.value}
+								>{opt.label}</option
+							>
 						{/each}
 					</select>
 				</div>
@@ -149,15 +151,15 @@
 						</label>
 						<select id="preferredTimeSlot" name="preferredTimeSlot" required class="input">
 							{#each TIME_SLOT_OPTIONS as opt}
-								<option value={opt.value} selected={data.date.preferredTimeSlot === opt.value}>{opt.label}</option>
+								<option value={opt.value} selected={data.date.preferredTimeSlot === opt.value}
+									>{opt.label}</option
+								>
 							{/each}
 						</select>
 					</div>
 
 					<div class="field">
-						<label for="preferredTimeExact" class="label">
-							Pontos idő
-						</label>
+						<label for="preferredTimeExact" class="label"> Pontos idő </label>
 						<input
 							type="time"
 							id="preferredTimeExact"
@@ -185,7 +187,12 @@
 							required
 							class="input"
 						/>
-						<select id="budgetCurrency" name="budgetCurrency" bind:value={budgetCurrency} class="input w-auto">
+						<select
+							id="budgetCurrency"
+							name="budgetCurrency"
+							bind:value={budgetCurrency}
+							class="input w-auto"
+						>
 							{#each CURRENCY_OPTIONS as opt}
 								<option value={opt.value}>{opt.label}</option>
 							{/each}
@@ -199,8 +206,12 @@
 						Helyszín
 					</label>
 					<select id="indoorOutdoor" name="indoorOutdoor" class="input">
-						<option value="indoor" selected={data.date.indoorOutdoor === 'indoor'}>Fedél alatt</option>
-						<option value="outdoor" selected={data.date.indoorOutdoor === 'outdoor'}>Szabadban</option>
+						<option value="indoor" selected={data.date.indoorOutdoor === 'indoor'}
+							>Fedél alatt</option
+						>
+						<option value="outdoor" selected={data.date.indoorOutdoor === 'outdoor'}
+							>Szabadban</option
+						>
 					</select>
 				</div>
 
@@ -237,7 +248,9 @@
 					</label>
 					<select id="weather" name="weather" class="input">
 						{#each WEATHER_OPTIONS as opt}
-							<option value={opt.value} selected={data.date.weather === opt.value}>{opt.label}</option>
+							<option value={opt.value} selected={data.date.weather === opt.value}
+								>{opt.label}</option
+							>
 						{/each}
 					</select>
 				</div>
@@ -249,7 +262,9 @@
 					</label>
 					<select id="travelDistance" name="travelDistance" class="input">
 						{#each TRAVEL_DISTANCE_OPTIONS as opt}
-							<option value={opt.value} selected={data.date.travelDistance === opt.value}>{opt.label}</option>
+							<option value={opt.value} selected={data.date.travelDistance === opt.value}
+								>{opt.label}</option
+							>
 						{/each}
 					</select>
 				</div>
@@ -261,7 +276,9 @@
 					</label>
 					<select id="dressCode" name="dressCode" class="input">
 						{#each DRESS_CODE_OPTIONS as opt}
-							<option value={opt.value} selected={data.date.dressCode === opt.value}>{opt.label}</option>
+							<option value={opt.value} selected={data.date.dressCode === opt.value}
+								>{opt.label}</option
+							>
 						{/each}
 					</select>
 				</div>
@@ -281,7 +298,9 @@
 						bind:value={surpriseLevel}
 						class="w-full accent-blush-500"
 					/>
-					<p class="text-xs text-ink-500 text-center mt-1">{describeSurpriseLevel(surpriseLevel)}</p>
+					<p class="text-xs text-ink-500 text-center mt-1">
+						{describeSurpriseLevel(surpriseLevel)}
+					</p>
 				</div>
 
 				<div class="field">
@@ -289,13 +308,9 @@
 						<MessageCircle class="inline h-4 w-4" />
 						Megjegyzés
 					</label>
-					<textarea
-						id="notes"
-						name="notes"
-						rows="3"
-						maxlength="600"
-						class="input resize-none"
-					>{data.date.notes}</textarea>
+					<textarea id="notes" name="notes" rows="3" maxlength="600" class="input resize-none"
+						>{data.date.notes}</textarea
+					>
 				</div>
 
 				<div class="flex gap-3">
@@ -384,7 +399,9 @@
 		background: #fff;
 		color: #333;
 		outline: none;
-		transition: border-color 0.2s, box-shadow 0.2s;
+		transition:
+			border-color 0.2s,
+			box-shadow 0.2s;
 		box-sizing: border-box;
 	}
 

@@ -5,7 +5,6 @@ import { db } from '$lib/server/db';
 import { dates, couples, participants, memories } from '$lib/server/db/schema';
 import { eq, desc } from 'drizzle-orm';
 
-
 export const load: PageServerLoad = async ({ locals, params }) => {
 	requireAdmin(locals.isAdmin);
 

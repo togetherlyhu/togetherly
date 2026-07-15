@@ -29,6 +29,7 @@ Redesign the Togetherly homepage for new guests with feature highlights and "how
 **File:** `src/routes/+page.svelte` (edit)
 
 Structure:
+
 1. **Hero** — Keep existing `<Hero>` component, CTA "Létrehozom a terünket" → `/create`
 2. **"Hogyan működik?"** — Keep existing 3-step card grid (create space → invite partner → plan dates)
 3. **"Mit nyújt a Togetherly?"** — NEW 4-card grid:
@@ -46,6 +47,7 @@ Reuses: `AnimatedCard`, `AnimatedButton`, `Hero`, `FloatingHeart`, `AnimatedBack
 **File:** `src/routes/terms/+page.svelte` (new)
 
 Hungarian placeholder content, sections:
+
 - Általános tudnivalók
 - Szolgáltatás leírása
 - Felhasználói kötelezettségek
@@ -59,6 +61,7 @@ Hungarian placeholder content, sections:
 **File:** `src/routes/privacy/+page.svelte` (new)
 
 Hungarian placeholder content, sections:
+
 - Adatkezelő
 - Gyűjtött adatok
 - Adatok felhasználása
@@ -83,15 +86,15 @@ Remove `<meta name="robots" content="noindex, nofollow" />` — public pages now
 
 ## Files Summary
 
-| File | Action |
-|------|--------|
-| `IMPLEMENTATION_PLAN.md` | Created |
-| `src/routes/+page.server.ts` | New — redirect logged-in users |
-| `src/routes/+page.svelte` | Edit — features section + CTA banner |
-| `src/routes/terms/+page.svelte` | New — ToS page |
-| `src/routes/privacy/+page.svelte` | New — Privacy page |
-| `src/lib/components/layout/Footer.svelte` | Edit — add legal links |
-| `src/routes/+layout.svelte` | Edit — remove noindex |
+| File                                      | Action                               |
+| ----------------------------------------- | ------------------------------------ |
+| `IMPLEMENTATION_PLAN.md`                  | Created                              |
+| `src/routes/+page.server.ts`              | New — redirect logged-in users       |
+| `src/routes/+page.svelte`                 | Edit — features section + CTA banner |
+| `src/routes/terms/+page.svelte`           | New — ToS page                       |
+| `src/routes/privacy/+page.svelte`         | New — Privacy page                   |
+| `src/lib/components/layout/Footer.svelte` | Edit — add legal links               |
+| `src/routes/+layout.svelte`               | Edit — remove noindex                |
 
 ## Out of Scope
 

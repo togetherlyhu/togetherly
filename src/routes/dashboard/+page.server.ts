@@ -65,10 +65,16 @@ export const actions = {
 				.where(eq(participants.coupleId, locals.couple.id));
 
 			const actorName = locals.participant.name || 'Valaki';
-			const recipients = coupleParticipants.map((p) => ({ name: p.name || 'Valaki', email: p.email }));
+			const recipients = coupleParticipants.map((p) => ({
+				name: p.name || 'Valaki',
+				email: p.email
+			}));
 
 			sendCoupleNameChangedNotification(actorName, newName, recipients).catch((err) => {
-				logger.error('Failed to send couple name change notification', err instanceof Error ? { error: err.message } : undefined);
+				logger.error(
+					'Failed to send couple name change notification',
+					err instanceof Error ? { error: err.message } : undefined
+				);
 			});
 		}
 

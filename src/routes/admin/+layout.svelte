@@ -1,6 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { LayoutDashboard, Users, Heart, Calendar, BookOpen, Settings, ArrowLeft } from 'lucide-svelte';
+	import {
+		LayoutDashboard,
+		Users,
+		Heart,
+		Calendar,
+		BookOpen,
+		Settings,
+		ArrowLeft
+	} from 'lucide-svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import type { Snippet } from 'svelte';
 
@@ -34,7 +43,8 @@
 		<a href="/dashboard" class="back-link">
 			<ArrowLeft class="h-5 w-5" />
 		</a>
-		<h1 class="admin-logo">Togetherly <span class="admin-badge">Admin</span></h1>
+		<Logo size="sm" showText />
+		<span class="admin-badge">Admin</span>
 		<button class="hamburger" onclick={() => (sidebarOpen = !sidebarOpen)}>
 			<span class="hamburger-line" class:open={sidebarOpen}></span>
 		</button>
@@ -46,7 +56,10 @@
 			<a href="/dashboard" class="back-link">
 				<ArrowLeft class="h-5 w-5" />
 			</a>
-			<h1 class="sidebar-logo">Togetherly <span class="admin-badge">Admin</span></h1>
+			<div class="inline-flex items-center gap-2">
+				<Logo size="sm" showText />
+				<span class="admin-badge">Admin</span>
+			</div>
 		</div>
 		<nav class="sidebar-nav">
 			{#each navItems as item}
@@ -105,13 +118,6 @@
 		.admin-mobile-header {
 			display: flex;
 		}
-	}
-
-	.admin-logo {
-		font-family: var(--font-serif);
-		font-size: 1.25rem;
-		color: var(--color-ink-900);
-		margin: 0;
 	}
 
 	.hamburger {
@@ -192,13 +198,6 @@
 		align-items: center;
 		gap: 0.75rem;
 		margin-bottom: 2rem;
-	}
-
-	.sidebar-logo {
-		font-family: var(--font-serif);
-		font-size: 1.35rem;
-		color: var(--color-ink-900);
-		margin: 0;
 	}
 
 	.admin-badge {

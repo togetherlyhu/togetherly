@@ -9,7 +9,6 @@
 	import { getDateStatus } from '$lib/config/dateStatus';
 	import {
 		Calendar,
-		Heart,
 		Plus,
 		Lightbulb,
 		CalendarCheck,
@@ -18,6 +17,7 @@
 		Pencil,
 		X
 	} from 'lucide-svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import { cn } from '$lib/utils/cn';
 	import type { PageData } from './$types';
 
@@ -68,9 +68,7 @@
 
 		if (searchQuery.trim()) {
 			const q = searchQuery.toLowerCase();
-			result = result.filter(
-				(d) => d.title?.toLowerCase().includes(q)
-			);
+			result = result.filter((d) => d.title?.toLowerCase().includes(q));
 		}
 
 		if (statusFilter) {
@@ -96,7 +94,9 @@
 		timeFilter = 'all';
 	}
 
-	const hasFilters = $derived(searchQuery.trim() !== '' || statusFilter !== null || timeFilter !== 'all');
+	const hasFilters = $derived(
+		searchQuery.trim() !== '' || statusFilter !== null || timeFilter !== 'all'
+	);
 </script>
 
 <svelte:head>
@@ -109,8 +109,7 @@
 	<div class="container">
 		<header class="header">
 			<div class="logo">
-				<Heart class="h-6 w-6 text-blush-500" />
-				<span class="font-serif text-xl font-bold text-ink-900">Togetherly</span>
+				<Logo size="sm" showText />
 			</div>
 		</header>
 
@@ -140,12 +139,19 @@
 							maxlength={50}
 						/>
 						<AnimatedButton type="submit" variant="primary" size="sm">Mentés</AnimatedButton>
-						<AnimatedButton type="button" variant="ghost" size="sm" onclick={cancelEditing}>Mégsem</AnimatedButton>
+						<AnimatedButton type="button" variant="ghost" size="sm" onclick={cancelEditing}
+							>Mégsem</AnimatedButton
+						>
 					</form>
 				{:else}
 					<p class="subtitle space-name-display">
 						Ez a közös teretek: <strong>{data.couple.displayName || data.couple.name}</strong>
-						<button type="button" class="edit-name-btn" onclick={startEditing} title="Név szerkesztése">
+						<button
+							type="button"
+							class="edit-name-btn"
+							onclick={startEditing}
+							title="Név szerkesztése"
+						>
 							<Pencil class="h-3.5 w-3.5" />
 						</button>
 					</p>
@@ -170,66 +176,66 @@
 
 			{#if data.dates.length > 0}
 				<div class="filters-wrap">
-				<AnimatedCard padding="sm">
-					<div class="filters">
-						<div class="search-bar">
-							<input
-								type="text"
-								placeholder="Keresés név alapján..."
-								bind:value={searchQuery}
-								class="search-input"
-							/>
-							{#if searchQuery}
-								<button type="button" class="search-clear" onclick={() => (searchQuery = '')}>
-									<X class="h-4 w-4" />
-								</button>
-							{/if}
-						</div>
+					<AnimatedCard padding="sm">
+						<div class="filters">
+							<div class="search-bar">
+								<input
+									type="text"
+									placeholder="Keresés név alapján..."
+									bind:value={searchQuery}
+									class="search-input"
+								/>
+								{#if searchQuery}
+									<button type="button" class="search-clear" onclick={() => (searchQuery = '')}>
+										<X class="h-4 w-4" />
+									</button>
+								{/if}
+							</div>
 
-						<div class="filter-row">
-							<button
-								type="button"
-								class={cn('filter-chip', timeFilter === 'all' && 'active')}
-								onclick={() => (timeFilter = 'all')}
-							>
-								Összes
-							</button>
-							<button
-								type="button"
-								class={cn('filter-chip', timeFilter === 'future' && 'active')}
-								onclick={() => (timeFilter = timeFilter === 'future' ? 'all' : 'future')}
-							>
-								Jövőbeli
-							</button>
-							<button
-								type="button"
-								class={cn('filter-chip', timeFilter === 'past' && 'active')}
-								onclick={() => (timeFilter = timeFilter === 'past' ? 'all' : 'past')}
-							>
-								Múltbeli
-							</button>
-
-							<span class="filter-divider"></span>
-
-							{#each Object.entries(statusConfig) as [key, cfg] (key)}
+							<div class="filter-row">
 								<button
 									type="button"
-									class={cn('filter-chip', statusFilter === key && 'active')}
-									onclick={() => toggleStatus(key)}
+									class={cn('filter-chip', timeFilter === 'all' && 'active')}
+									onclick={() => (timeFilter = 'all')}
 								>
-									{cfg.label}
+									Összes
 								</button>
-							{/each}
+								<button
+									type="button"
+									class={cn('filter-chip', timeFilter === 'future' && 'active')}
+									onclick={() => (timeFilter = timeFilter === 'future' ? 'all' : 'future')}
+								>
+									Jövőbeli
+								</button>
+								<button
+									type="button"
+									class={cn('filter-chip', timeFilter === 'past' && 'active')}
+									onclick={() => (timeFilter = timeFilter === 'past' ? 'all' : 'past')}
+								>
+									Múltbeli
+								</button>
 
-							{#if hasFilters}
-								<button type="button" class="filter-clear" onclick={clearFilters}>
-									<X class="h-3 w-3" />
-									Törlés
-								</button>
-							{/if}
+								<span class="filter-divider"></span>
+
+								{#each Object.entries(statusConfig) as [key, cfg] (key)}
+									<button
+										type="button"
+										class={cn('filter-chip', statusFilter === key && 'active')}
+										onclick={() => toggleStatus(key)}
+									>
+										{cfg.label}
+									</button>
+								{/each}
+
+								{#if hasFilters}
+									<button type="button" class="filter-clear" onclick={clearFilters}>
+										<X class="h-3 w-3" />
+										Törlés
+									</button>
+								{/if}
+							</div>
 						</div>
-					</div>
-				</AnimatedCard>
+					</AnimatedCard>
 				</div>
 			{/if}
 
@@ -237,7 +243,9 @@
 				<AnimatedCard>
 					<div class="empty">
 						<p class="empty-text">Még nincsenek tervezett randik.</p>
-						<AnimatedButton href="/plan" variant="primary" size="sm">Első randi tervezése ♥</AnimatedButton>
+						<AnimatedButton href="/plan" variant="primary" size="sm"
+							>Első randi tervezése ♥</AnimatedButton
+						>
 					</div>
 				</AnimatedCard>
 			{:else}
@@ -245,41 +253,42 @@
 					<AnimatedCard>
 						<div class="empty">
 							<p class="empty-text">Nincs találat a szűrőkre.</p>
-							<AnimatedButton variant="ghost" size="sm" onclick={clearFilters}>Szűrők törlése</AnimatedButton>
+							<AnimatedButton variant="ghost" size="sm" onclick={clearFilters}
+								>Szűrők törlése</AnimatedButton
+							>
 						</div>
 					</AnimatedCard>
 				{:else}
 					{#each filteredDates as date (date.id)}
-					<a href="/dashboard/dates/{date.id}" class="date-link">
-						<AnimatedCard>
-							<div class="date-card">
-								<div class="date-header">
-									<h3 class="date-title">{date.title}</h3>
-									<span class="status-badge {getStatus(date).color}">
-										{getStatus(date).label}
-									</span>
+						<a href="/dashboard/dates/{date.id}" class="date-link">
+							<AnimatedCard>
+								<div class="date-card">
+									<div class="date-header">
+										<h3 class="date-title">{date.title}</h3>
+										<span class="status-badge {getStatus(date).color}">
+											{getStatus(date).label}
+										</span>
+									</div>
+									<p class="date-info">
+										{#if date.preferredDate}
+											{new Date(date.preferredDate).toLocaleDateString('hu-HU', {
+												year: 'numeric',
+												month: 'long',
+												day: 'numeric'
+											})}
+										{/if}
+										{#if date.timeLabel}
+											• {date.timeLabel}
+										{/if}
+									</p>
 								</div>
-								<p class="date-info">
-									{#if date.preferredDate}
-										{new Date(date.preferredDate).toLocaleDateString('hu-HU', {
-											year: 'numeric',
-											month: 'long',
-											day: 'numeric'
-										})}
-									{/if}
-									{#if date.timeLabel}
-										• {date.timeLabel}
-									{/if}
-								</p>
-							</div>
-						</AnimatedCard>
-					</a>
-				{/each}
+							</AnimatedCard>
+						</a>
+					{/each}
 				{/if}
 			{/if}
 		</div>
 	</div>
-
 </div>
 
 <style>
@@ -406,7 +415,9 @@
 		background: #fff;
 		color: #2b2230;
 		outline: none;
-		transition: border-color 0.2s, box-shadow 0.2s;
+		transition:
+			border-color 0.2s,
+			box-shadow 0.2s;
 		box-sizing: border-box;
 	}
 
@@ -569,5 +580,4 @@
 		color: #666;
 		margin: 0;
 	}
-
 </style>

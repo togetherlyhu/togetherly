@@ -62,9 +62,7 @@
 		{ label: 'Összegzés', steps: ['review'] }
 	];
 
-	const currentPhase = $derived(
-		PHASES.findIndex((p) => p.steps.includes(planner.currentStepId))
-	);
+	const currentPhase = $derived(PHASES.findIndex((p) => p.steps.includes(planner.currentStepId)));
 
 	const STORAGE_KEY = 'togetherly:wizard-answers';
 
@@ -178,14 +176,14 @@
 				class="w-full max-w-2xl"
 				use:enhance={() => {
 					submitting = true;
-				return async ({ result, update }) => {
-					submitting = false;
-					if (result.type === 'redirect') {
-						localStorage.removeItem('togetherly:wizard-answers');
-						localStorage.removeItem('togetherly:wizard-step');
-						await goto(result.location);
-						return;
-					}
+					return async ({ result, update }) => {
+						submitting = false;
+						if (result.type === 'redirect') {
+							localStorage.removeItem('togetherly:wizard-answers');
+							localStorage.removeItem('togetherly:wizard-step');
+							await goto(result.location);
+							return;
+						}
 						if (result.type === 'failure') {
 							const data = result.data as { errors?: { message: string }[] } | undefined;
 							toastStore.error(data?.errors?.[0]?.message ?? 'Valami hiba történt, próbáld újra.');
@@ -198,7 +196,11 @@
 				<input type="hidden" name="dateTypeCustom" value={planner.answers.dateTypeCustom ?? ''} />
 				<input type="hidden" name="mood" value={planner.answers.mood ?? ''} />
 				<input type="hidden" name="budget" value={planner.answers.budget ?? ''} />
-				<input type="hidden" name="budgetCurrency" value={planner.answers.budgetCurrency ?? 'EUR'} />
+				<input
+					type="hidden"
+					name="budgetCurrency"
+					value={planner.answers.budgetCurrency ?? 'EUR'}
+				/>
 				<input type="hidden" name="preferredDate" value={planner.answers.preferredDate ?? ''} />
 				<input
 					type="hidden"
@@ -281,7 +283,8 @@
 										/>
 										<select
 											value={planner.answers.budgetCurrency ?? 'EUR'}
-											onchange={(e) => planner.setField('budgetCurrency', (e.target as HTMLSelectElement).value)}
+											onchange={(e) =>
+												planner.setField('budgetCurrency', (e.target as HTMLSelectElement).value)}
 											class="w-36 rounded-2xl border border-blush-200 bg-white px-3 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 										>
 											{#each CURRENCY_OPTIONS as opt}
@@ -290,7 +293,10 @@
 										</select>
 									</div>
 									<p class="mt-2 text-center text-sm text-ink-400">
-										{formatBudget(planner.answers.budget ?? 0, planner.answers.budgetCurrency ?? 'EUR')}
+										{formatBudget(
+											planner.answers.budget ?? 0,
+											planner.answers.budgetCurrency ?? 'EUR'
+										)}
 									</p>
 								</QuestionCard>
 							{:else if planner.currentStepId === 'preferredDate'}
@@ -445,7 +451,11 @@
 											id="title"
 											name="title"
 											value={planner.answers.title ?? ''}
-											oninput={(e) => planner.setField('title', (e.target as HTMLInputElement).value || undefined)}
+											oninput={(e) =>
+												planner.setField(
+													'title',
+													(e.target as HTMLInputElement).value || undefined
+												)}
 											placeholder={findOptionLabel(DATE_TYPE_OPTIONS, planner.answers.dateType)}
 											maxlength={100}
 											class="w-full rounded-2xl border-2 border-blush-200 bg-white px-4 py-3 text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
@@ -463,7 +473,10 @@
 											: '—'}
 										timeLabel={planner.answers.preferredTimeExact ??
 											findOptionLabel(TIME_SLOT_OPTIONS, planner.answers.preferredTimeSlot)}
-										budgetLabel={formatBudget(planner.answers.budget ?? 0, planner.answers.budgetCurrency ?? 'EUR')}
+										budgetLabel={formatBudget(
+											planner.answers.budget ?? 0,
+											planner.answers.budgetCurrency ?? 'EUR'
+										)}
 									/>
 
 									<div class="grid gap-4 sm:grid-cols-2">
@@ -524,7 +537,13 @@
 															? (planner.answers.foodCustom ?? '—')
 															: findOptionLabel(FOOD_OPTIONS, planner.answers.food)
 												},
-												{ label: 'Keret', value: formatBudget(planner.answers.budget ?? 0, planner.answers.budgetCurrency ?? 'EUR') }
+												{
+													label: 'Keret',
+													value: formatBudget(
+														planner.answers.budget ?? 0,
+														planner.answers.budgetCurrency ?? 'EUR'
+													)
+												}
 											]}
 										/>
 

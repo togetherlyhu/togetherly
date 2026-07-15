@@ -4,7 +4,10 @@ import { validateDatePlanInput } from '$lib/utils/validation';
 import { db } from '$lib/server/db';
 import { dates, participants } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
-import { sendDateCreatedConfirmation, sendDatePlannedNotification } from '$lib/server/services/email';
+import {
+	sendDateCreatedConfirmation,
+	sendDatePlannedNotification
+} from '$lib/server/services/email';
 import { generateCalendarEvent } from '$lib/server/services/calendar';
 import { findOptionLabel, DATE_TYPE_OPTIONS } from '$lib/data/questions';
 import { logger } from '$lib/server/services/logging/logger';
@@ -16,7 +19,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {};
 };
 
-function generateTitle(dateType: string, dateTypeCustom: string | null, customTitle?: string): string {
+function generateTitle(
+	dateType: string,
+	dateTypeCustom: string | null,
+	customTitle?: string
+): string {
 	if (customTitle?.trim()) return customTitle.trim();
 	if (dateType === 'custom' && dateTypeCustom) return dateTypeCustom;
 	const label = findOptionLabel(DATE_TYPE_OPTIONS, dateType);
@@ -44,7 +51,9 @@ export const actions = {
 
 		const todayStr = new Date().toISOString().slice(0, 10);
 		if (planData.preferredDate < todayStr) {
-			return fail(400, { errors: [{ field: 'preferredDate', message: 'Nem lehet múltbéli dátumot választani.' }] });
+			return fail(400, {
+				errors: [{ field: 'preferredDate', message: 'Nem lehet múltbéli dátumot választani.' }]
+			});
 		}
 		const icsContent = generateCalendarEvent(planData, planId);
 		const title = generateTitle(planData.dateType, planData.dateTypeCustom, planData.title);
@@ -55,7 +64,10 @@ export const actions = {
 			.from(participants)
 			.where(eq(participants.coupleId, locals.couple.id));
 
-		const recipients = coupleParticipants.map((p) => ({ name: p.name || 'Valaki', email: p.email }));
+		const recipients = coupleParticipants.map((p) => ({
+			name: p.name || 'Valaki',
+			email: p.email
+		}));
 		const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
 		const senderName = locals.participant.name || 'Valaki';
 
@@ -66,9 +78,7 @@ export const actions = {
 			const emailPromises: Promise<void>[] = [];
 
 			if (creator) {
-				emailPromises.push(
-					sendDateCreatedConfirmation(planData, planId, creator, coupleName)
-				);
+				emailPromises.push(sendDateCreatedConfirmation(planData, planId, creator, coupleName));
 			}
 
 			for (const p of partner) {

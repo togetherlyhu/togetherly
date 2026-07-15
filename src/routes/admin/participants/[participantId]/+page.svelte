@@ -16,7 +16,9 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/participants" class="text-sm text-ink-400 hover:text-ink-600">← Vissza a listához</a>
+	<a href="/admin/participants" class="text-sm text-ink-400 hover:text-ink-600"
+		>← Vissza a listához</a
+	>
 
 	<h1 class="font-serif text-3xl text-ink-900">{data.participant.name}</h1>
 
@@ -35,7 +37,9 @@
 				<div class="flex justify-between">
 					<dt class="text-ink-400">Létrehozva</dt>
 					<dd class="text-ink-900">
-						{data.participant.createdAt ? new Date(data.participant.createdAt).toLocaleDateString('hu-HU') : '—'}
+						{data.participant.createdAt
+							? new Date(data.participant.createdAt).toLocaleDateString('hu-HU')
+							: '—'}
 					</dd>
 				</div>
 			</dl>
@@ -76,7 +80,8 @@
 		<AnimatedCard>
 			<h2 class="mb-3 font-serif text-xl text-ink-900">Törlés</h2>
 			<p class="mb-3 text-sm text-ink-400">
-				A felhasználó és a teljes párja törlésre kerül: minden randi, emlék és adat visszavonhatatlanul eltűnik.
+				A felhasználó és a teljes párja törlésre kerül: minden randi, emlék és adat
+				visszavonhatatlanul eltűnik.
 			</p>
 			<AnimatedButton variant="danger" size="sm" onclick={() => (showDeleteDialog = true)}>
 				<Trash2 class="h-4 w-4" />

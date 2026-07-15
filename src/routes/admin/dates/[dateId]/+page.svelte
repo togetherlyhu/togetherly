@@ -39,13 +39,17 @@
 				<div class="flex justify-between">
 					<dt class="text-ink-400">Pár</dt>
 					<dd class="text-ink-900">
-						<a href="/admin/couples/{data.date.coupleId}" class="hover:text-blush-600">{data.coupleName ?? '—'}</a>
+						<a href="/admin/couples/{data.date.coupleId}" class="hover:text-blush-600"
+							>{data.coupleName ?? '—'}</a
+						>
 					</dd>
 				</div>
 				<div class="flex justify-between">
 					<dt class="text-ink-400">Létrehozta</dt>
 					<dd class="text-ink-900">
-						<a href="/admin/participants/{data.date.createdBy}" class="hover:text-blush-600">{data.creatorName ?? '—'}</a>
+						<a href="/admin/participants/{data.date.createdBy}" class="hover:text-blush-600"
+							>{data.creatorName ?? '—'}</a
+						>
 					</dd>
 				</div>
 				<div class="flex justify-between">
@@ -89,9 +93,14 @@
 			<h2 class="mb-3 font-serif text-xl text-ink-900">Emlékek ({data.memories.length})</h2>
 			<div class="space-y-2">
 				{#each data.memories as m}
-					<a href="/admin/memories/{m.id}" class="block rounded-lg bg-blush-50 px-3 py-2 text-sm transition-colors hover:bg-blush-100">
+					<a
+						href="/admin/memories/{m.id}"
+						class="block rounded-lg bg-blush-50 px-3 py-2 text-sm transition-colors hover:bg-blush-100"
+					>
 						{#if m.rating}
-							<span class="mr-2 text-amber-500">{'★'.repeat(m.rating)}{'☆'.repeat(5 - m.rating)}</span>
+							<span class="mr-2 text-amber-500"
+								>{'★'.repeat(m.rating)}{'☆'.repeat(5 - m.rating)}</span
+							>
 						{/if}
 						{#if m.favoriteMoment}
 							<p class="text-ink-900"><strong>Kedvenc pillanat:</strong> {m.favoriteMoment}</p>

@@ -61,12 +61,16 @@ export async function updateAppSetting(key: string, value: unknown): Promise<voi
 	const now = new Date();
 
 	try {
-		await pool.query(
-			'UPDATE app_settings SET value = $1, updated_at = $2 WHERE key = $3',
-			[textValue, now, key]
-		);
+		await pool.query('UPDATE app_settings SET value = $1, updated_at = $2 WHERE key = $3', [
+			textValue,
+			now,
+			key
+		]);
 	} catch (err: any) {
-		logger.error(`updateAppSetting failed for ${key}`, { error: String(err), cause: String(err?.cause) });
+		logger.error(`updateAppSetting failed for ${key}`, {
+			error: String(err),
+			cause: String(err?.cause)
+		});
 		throw err;
 	}
 
@@ -75,7 +79,11 @@ export async function updateAppSetting(key: string, value: unknown): Promise<voi
 
 // ─── Per-Couple Settings ────────────────────────────────────────────────────
 
-export async function getEffectiveSettingForCouple<T>(key: keyof AppSettings, coupleId: string | null, fallback: T): Promise<T> {
+export async function getEffectiveSettingForCouple<T>(
+	key: keyof AppSettings,
+	coupleId: string | null,
+	fallback: T
+): Promise<T> {
 	if (!coupleId) return fallback;
 
 	const rows = await db.select().from(appSettings).where(eq(appSettings.key, key)).limit(1);
@@ -100,7 +108,10 @@ export async function deleteCoupleCascade(coupleId: string): Promise<void> {
 
 	if (coupleDateIds.length > 0) {
 		const memoryIds = (
-			await db.select({ id: memories.id }).from(memories).where(inArray(memories.dateId, coupleDateIds))
+			await db
+				.select({ id: memories.id })
+				.from(memories)
+				.where(inArray(memories.dateId, coupleDateIds))
 		).map((m) => m.id);
 
 		if (memoryIds.length > 0) {
@@ -115,12 +126,17 @@ export async function deleteCoupleCascade(coupleId: string): Promise<void> {
 	await db.delete(couplePreferences).where(eq(couplePreferences.coupleId, coupleId));
 
 	const coupleParticipantIds = (
-		await db.select({ id: participants.id }).from(participants).where(eq(participants.coupleId, coupleId))
+		await db
+			.select({ id: participants.id })
+			.from(participants)
+			.where(eq(participants.coupleId, coupleId))
 	).map((p) => p.id);
 
 	if (coupleParticipantIds.length > 0) {
 		await db.delete(sessions).where(inArray(sessions.participantId, coupleParticipantIds));
-		await db.delete(verificationCodes).where(inArray(verificationCodes.participantId, coupleParticipantIds));
+		await db
+			.delete(verificationCodes)
+			.where(inArray(verificationCodes.participantId, coupleParticipantIds));
 		await db.delete(participants).where(eq(participants.coupleId, coupleId));
 	}
 

@@ -46,10 +46,7 @@ export const actions = {
 			return fail(400, { error: 'Érvénytelen szerep.' });
 		}
 
-		await db
-			.update(participants)
-			.set({ role })
-			.where(eq(participants.id, params.participantId));
+		await db.update(participants).set({ role }).where(eq(participants.id, params.participantId));
 
 		return { success: true };
 	},

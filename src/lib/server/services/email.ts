@@ -52,8 +52,8 @@ function wrap(
   <tr><td style="border:1px solid ${T.blush100};border-radius:16px;overflow:hidden;">
     <table width="100%" cellpadding="0" cellspacing="0">
       <tr><td style="background:linear-gradient(135deg,${T.blush500},${T.rosegold500});padding:40px 32px;text-align:center;">
-        <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.75);letter-spacing:2px;font-family:${SANS};">TOGETHERLY</p>
-        <h1 style="margin:12px 0 0;font-size:28px;color:${T.white};font-weight:normal;font-family:${SERIF};">${headerTitle}</h1>
+        <img src="${config.app.baseUrl}/togetherly_transparent.png" alt="Togetherly" width="56" height="56" style="display:block;margin:0 auto 12px;border-radius:12px;" />
+        <h1 style="margin:0;font-size:28px;color:${T.white};font-weight:normal;font-family:${SERIF};">${headerTitle}</h1>
       </td></tr>
       ${bodyContent}
     </table>
@@ -112,7 +112,8 @@ function getTransporter(): nodemailer.Transporter {
 // ─── Verification Code Email ────────────────────────────────────────────────
 
 export function buildVerificationEmailHtml(code: string): string {
-	const content = card(`
+	const content = card(
+		`
     <p style="margin:0 0 24px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Írd be ezt a kódot a bejelentkezéshez:
     </p>
@@ -125,7 +126,9 @@ export function buildVerificationEmailHtml(code: string): string {
     <p style="margin:0;font-size:13px;color:${T.ink400};font-family:${SANS};text-align:center;">
       Ha nem kérted ezt az emailt, nyugodtan figyelmen kívül hagyhatod.
     </p>
-  `, { textAlign: 'center' });
+  `,
+		{ textAlign: 'center' }
+	);
 
 	return wrap('Bejelentkezési kód', content);
 }
@@ -161,7 +164,8 @@ export async function sendVerificationEmail(recipientEmail: string, code: string
 // ─── Invitation Email ───────────────────────────────────────────────────────
 
 function buildInvitationEmailHtml(partnerName: string, ownerName: string): string {
-	const content = card(`
+	const content = card(
+		`
     <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Szia ${partnerName}!
     </p>
@@ -176,7 +180,9 @@ function buildInvitationEmailHtml(partnerName: string, ownerName: string): strin
     <div style="text-align:center;">
       ${primaryButton(`${config.app.baseUrl}/auth`, 'Csatlakozom ♥')}
     </div>
-  `, { textAlign: 'center' });
+  `,
+		{ textAlign: 'center' }
+	);
 
 	return wrap('Meghívás ♥', content);
 }
@@ -284,13 +290,13 @@ function buildDateDetailsHtml(
 		['Utazás', travelLabel]
 	];
 
-	const statsHtml = stats
-		.map(([label, value], i) => {
-			if (i % 2 === 0) return '<tr>' + statBox(label, value!);
-			return statBox(label, value!) + '</tr>';
-		})
-		.join('')
-		+ (stats.length % 2 !== 0 ? '</tr>' : '');
+	const statsHtml =
+		stats
+			.map(([label, value], i) => {
+				if (i % 2 === 0) return '<tr>' + statBox(label, value!);
+				return statBox(label, value!) + '</tr>';
+			})
+			.join('') + (stats.length % 2 !== 0 ? '</tr>' : '');
 
 	const notesHtml = plan.notes
 		? `<div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:12px;padding:16px;margin-bottom:24px;">

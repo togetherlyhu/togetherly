@@ -21,7 +21,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.from(participants)
 		.orderBy(desc(participants.createdAt));
 
-	const coupleIds = [...new Set(allParticipants.map((p) => p.coupleId).filter(Boolean))] as string[];
+	const coupleIds = [
+		...new Set(allParticipants.map((p) => p.coupleId).filter(Boolean))
+	] as string[];
 	const coupleMap = new Map<string, { displayName: string | null; name: string | null }>();
 
 	if (coupleIds.length > 0) {

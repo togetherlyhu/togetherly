@@ -73,7 +73,12 @@ export const actions = {
 				.where(eq(participants.id, participantId))
 				.limit(1);
 
-			if (participant && config.admin.email && participant.email.toLowerCase() === config.admin.email && participant.role !== 'admin') {
+			if (
+				participant &&
+				config.admin.email &&
+				participant.email.toLowerCase() === config.admin.email &&
+				participant.role !== 'admin'
+			) {
 				await db
 					.update(participants)
 					.set({ role: 'admin' })

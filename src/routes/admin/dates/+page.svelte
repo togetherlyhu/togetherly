@@ -41,7 +41,11 @@
 						<tr>
 							<td class="font-medium text-ink-900">{d.title ?? 'Randi'}</td>
 							<td>
-								<span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium {statusColors[d.status] ?? 'bg-mist-100 text-ink-600'}">
+								<span
+									class="inline-block rounded-full px-2 py-0.5 text-xs font-medium {statusColors[
+										d.status
+									] ?? 'bg-mist-100 text-ink-600'}"
+								>
 									{d.status}
 								</span>
 							</td>

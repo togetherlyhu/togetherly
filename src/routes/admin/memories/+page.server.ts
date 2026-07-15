@@ -9,10 +9,7 @@ import { desc, eq } from 'drizzle-orm';
 export const load: PageServerLoad = async ({ locals }) => {
 	requireAdmin(locals.isAdmin);
 
-	const allMemories = await db
-		.select()
-		.from(memories)
-		.orderBy(desc(memories.createdAt));
+	const allMemories = await db.select().from(memories).orderBy(desc(memories.createdAt));
 
 	const enriched = await Promise.all(
 		allMemories.map(async (m) => {

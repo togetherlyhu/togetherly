@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Plus, ArrowRight } from 'lucide-svelte';
+	import {
+		ChevronLeft,
+		ChevronRight,
+		Calendar as CalendarIcon,
+		Plus,
+		ArrowRight
+	} from 'lucide-svelte';
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import IconButton from '$lib/components/ui/IconButton.svelte';
@@ -15,8 +21,18 @@
 	let { data }: { data: PageData } = $props();
 
 	const MONTH_NAMES = [
-		'január', 'február', 'március', 'április', 'május', 'június',
-		'július', 'augusztus', 'szeptember', 'október', 'november', 'december'
+		'január',
+		'február',
+		'március',
+		'április',
+		'május',
+		'június',
+		'július',
+		'augusztus',
+		'szeptember',
+		'október',
+		'november',
+		'december'
 	];
 	const WEEKDAY_LABELS = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'];
 
@@ -92,9 +108,7 @@
 		selectedDay = selectedDay === day ? null : day;
 	}
 
-	const selectedDayDates = $derived(
-		selectedDay !== null ? datesForDay(selectedDay) : []
-	);
+	const selectedDayDates = $derived(selectedDay !== null ? datesForDay(selectedDay) : []);
 
 	const selectedDayIso = $derived(
 		selectedDay !== null ? toIso(viewYear, viewMonth, selectedDay) : ''
@@ -110,13 +124,9 @@
 			: ''
 	);
 
-	const isCurrentMonth = $derived(
-		viewYear === initial.year && viewMonth === initial.month
-	);
+	const isCurrentMonth = $derived(viewYear === initial.year && viewMonth === initial.month);
 
-	const monthPrefix = $derived(
-		`${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`
-	);
+	const monthPrefix = $derived(`${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`);
 
 	const datesInMonth = $derived(
 		data.dates
@@ -179,7 +189,12 @@
 							<button type="button" class="today-btn" onclick={goToToday}>Ma</button>
 						{/if}
 					</div>
-					<IconButton icon={ChevronRight} label="Következő hónap" size="sm" onclick={goToNextMonth} />
+					<IconButton
+						icon={ChevronRight}
+						label="Következő hónap"
+						size="sm"
+						onclick={goToNextMonth}
+					/>
 				</div>
 
 				<div class="weekday-header">
@@ -193,20 +208,20 @@
 						{#if day === null}
 							<span></span>
 						{:else}
-						{@const dayDates = datesForDay(day)}
-						{@const hasDates = dayDates.length > 0}
-						{@const isSelected = selectedDay === day}
-						{@const isToday = today === toIso(viewYear, viewMonth, day)}
-						<button
-							type="button"
-							class={cn(
-								'day-cell',
-								isToday && 'today',
-								isSelected && 'selected',
-								hasDates && 'has-dates'
-							)}
-							onclick={() => selectDay(day)}
-						>
+							{@const dayDates = datesForDay(day)}
+							{@const hasDates = dayDates.length > 0}
+							{@const isSelected = selectedDay === day}
+							{@const isToday = today === toIso(viewYear, viewMonth, day)}
+							<button
+								type="button"
+								class={cn(
+									'day-cell',
+									isToday && 'today',
+									isSelected && 'selected',
+									hasDates && 'has-dates'
+								)}
+								onclick={() => selectDay(day)}
+							>
 								<span class="day-number">{day}</span>
 								{#if hasDates}
 									<div class="dot-row">
@@ -250,13 +265,13 @@
 					</div>
 				{/if}
 
-			{#if selectedDayIso >= today}
-				<a href="/plan?date={selectedDayIso}" class="day-popover-create">
-					<Plus class="h-4 w-4" />
-					Új randi erre a napra
-					<span style="margin-left: auto"><ArrowRight class="h-4 w-4" /></span>
-				</a>
-			{/if}
+				{#if selectedDayIso >= today}
+					<a href="/plan?date={selectedDayIso}" class="day-popover-create">
+						<Plus class="h-4 w-4" />
+						Új randi erre a napra
+						<span style="margin-left: auto"><ArrowRight class="h-4 w-4" /></span>
+					</a>
+				{/if}
 			</div>
 		{/if}
 
@@ -322,7 +337,9 @@
 		border: 1px solid #ffe4ec;
 		border-radius: 1.25rem;
 		padding: 1.25rem;
-		box-shadow: 0 1px 2px rgba(43, 34, 48, 0.04), 0 12px 28px -8px rgba(43, 34, 48, 0.12);
+		box-shadow:
+			0 1px 2px rgba(43, 34, 48, 0.04),
+			0 12px 28px -8px rgba(43, 34, 48, 0.12);
 	}
 
 	.month-nav {
@@ -404,7 +421,9 @@
 	.day-cell.selected {
 		background: linear-gradient(135deg, #e8749e, #d1487c);
 		color: white;
-		box-shadow: 0 0 0 1px rgba(183, 110, 121, 0.15), 0 4px 12px rgba(232, 116, 158, 0.25);
+		box-shadow:
+			0 0 0 1px rgba(183, 110, 121, 0.15),
+			0 4px 12px rgba(232, 116, 158, 0.25);
 	}
 
 	.day-cell.selected .day-number {
@@ -446,7 +465,9 @@
 		border: 1px solid #ffe4ec;
 		border-radius: 1rem;
 		padding: 1rem;
-		box-shadow: 0 1px 2px rgba(43, 34, 48, 0.04), 0 8px 20px -6px rgba(43, 34, 48, 0.1);
+		box-shadow:
+			0 1px 2px rgba(43, 34, 48, 0.04),
+			0 8px 20px -6px rgba(43, 34, 48, 0.1);
 	}
 
 	.day-popover-label {
@@ -523,7 +544,9 @@
 		text-decoration: none;
 		font-size: 0.85rem;
 		font-weight: 600;
-		transition: transform 0.15s, box-shadow 0.15s;
+		transition:
+			transform 0.15s,
+			box-shadow 0.15s;
 	}
 
 	.day-popover-create:hover {
@@ -565,13 +588,19 @@
 		border: 1px solid #ffe4ec;
 		border-radius: 1rem;
 		padding: 0.75rem 1rem;
-		box-shadow: 0 1px 2px rgba(43, 34, 48, 0.04), 0 4px 12px -4px rgba(43, 34, 48, 0.08);
-		transition: transform 0.15s, box-shadow 0.15s;
+		box-shadow:
+			0 1px 2px rgba(43, 34, 48, 0.04),
+			0 4px 12px -4px rgba(43, 34, 48, 0.08);
+		transition:
+			transform 0.15s,
+			box-shadow 0.15s;
 	}
 
 	.month-date-link:hover .month-date-card {
 		transform: translateY(-1px);
-		box-shadow: 0 1px 2px rgba(43, 34, 48, 0.04), 0 8px 20px -6px rgba(43, 34, 48, 0.12);
+		box-shadow:
+			0 1px 2px rgba(43, 34, 48, 0.04),
+			0 8px 20px -6px rgba(43, 34, 48, 0.12);
 	}
 
 	.month-date-left {

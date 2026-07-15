@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
+import { checkDatabaseConnection } from '$lib/server/db/healthCheck';
 import { ensureMigrations } from '$lib/server/db/migrate';
 import { validateSession, SESSION_COOKIE_NAME } from '$lib/server/services/auth';
 import { db } from '$lib/server/db';
@@ -8,6 +9,7 @@ import { eq } from 'drizzle-orm';
 import { logger } from '$lib/server/services/logging/logger';
 import { getSetting } from '$lib/server/config/settings';
 
+await checkDatabaseConnection(3, 5000);
 await ensureMigrations();
 await getSetting('baseUrl');
 
@@ -52,14 +54,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Maintenance mode — blocks all non-admin, non-whitelisted requests
 	if (!event.locals.isAdmin) {
-		const maintenanceMode = await getSetting('maintenanceMode');
+		let maintenanceMode = false;
+		try {
+			maintenanceMode = await getSetting('maintenanceMode');
+		} catch {
+			logger.warn('Could not check maintenance mode, skipping');
+		}
 		if (maintenanceMode) {
 			const path = event.url.pathname;
 			const isWhitelisted = MAINTENANCE_WHITELIST.some((prefix) => path.startsWith(prefix));
 
 			if (!isWhitelisted) {
-				const acceptsJson = event.request.headers.get('accept')?.includes('application/json')
-					|| event.request.headers.get('content-type')?.includes('application/json');
+				const acceptsJson =
+					event.request.headers.get('accept')?.includes('application/json') ||
+					event.request.headers.get('content-type')?.includes('application/json');
 
 				if (acceptsJson || event.request.method !== 'GET') {
 					return new Response(JSON.stringify({ error: 'Karbantartás alatt.' }), {

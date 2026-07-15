@@ -22,3 +22,18 @@ export async function closePool(): Promise<void> {
 	await pool.end();
 	logger.info('Database pool closed');
 }
+
+// ─── Graceful Shutdown ───────────────────────────────────────────────────────
+
+function setupGracefulShutdown() {
+	const shutdown = async (signal: string) => {
+		logger.info(`Received ${signal}, shutting down gracefully...`);
+		await closePool();
+		process.exit(0);
+	};
+
+	process.on('SIGTERM', () => shutdown('SIGTERM'));
+	process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
+setupGracefulShutdown();

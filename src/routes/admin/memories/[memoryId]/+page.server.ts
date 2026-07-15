@@ -9,7 +9,11 @@ import { eq } from 'drizzle-orm';
 export const load: PageServerLoad = async ({ locals, params }) => {
 	requireAdmin(locals.isAdmin);
 
-	const [memory] = await db.select().from(memories).where(eq(memories.id, params.memoryId)).limit(1);
+	const [memory] = await db
+		.select()
+		.from(memories)
+		.where(eq(memories.id, params.memoryId))
+		.limit(1);
 	if (!memory) throw redirect(302, '/admin/memories');
 
 	const [date] = await db

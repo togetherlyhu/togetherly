@@ -111,8 +111,18 @@ export const actions = {
 			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
 			const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
 
-			sendDateChangeNotification(date.title || 'Randi', 'updated', actorName, recipients, date.id, coupleName).catch(
-				(e) => logger.error('Failed to send status change notification', e instanceof Error ? { error: e.message } : undefined)
+			sendDateChangeNotification(
+				date.title || 'Randi',
+				'updated',
+				actorName,
+				recipients,
+				date.id,
+				coupleName
+			).catch((e) =>
+				logger.error(
+					'Failed to send status change notification',
+					e instanceof Error ? { error: e.message } : undefined
+				)
 			);
 		} catch (e) {
 			logger.error(
@@ -182,8 +192,18 @@ export const actions = {
 			const actorName = locals.participant.name || 'Valaki';
 			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
 
-			sendDateChangeNotification(dateTitle, 'deleted', actorName, recipients, date.id, coupleName).catch(
-				(e) => logger.error('Failed to send date delete notification', e instanceof Error ? { error: e.message } : undefined)
+			sendDateChangeNotification(
+				dateTitle,
+				'deleted',
+				actorName,
+				recipients,
+				date.id,
+				coupleName
+			).catch((e) =>
+				logger.error(
+					'Failed to send date delete notification',
+					e instanceof Error ? { error: e.message } : undefined
+				)
 			);
 
 			logger.info(`Date ${date.id} deleted by ${locals.participant.id}`);

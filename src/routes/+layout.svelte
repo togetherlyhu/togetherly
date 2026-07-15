@@ -1,11 +1,11 @@
 <script lang="ts">
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.png';
+	import logo from '$lib/assets/logo.png';
 	import { onNavigate } from '$app/navigation';
 	import { navigating } from '$app/state';
 	import { motionPreference } from '$lib/stores/motionPreference.svelte';
 	import ToastContainer from '$lib/components/ui/ToastContainer.svelte';
-	import { Heart } from 'lucide-svelte';
 
 	let { children } = $props();
 
@@ -27,6 +27,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/png" href={logo} />
 	<meta name="theme-color" content="#FFF5F7" />
 	<meta
 		name="description"
@@ -37,8 +38,16 @@
 		property="og:description"
 		content="Tervezzétek meg a randikat és őrizzétek meg az emlékeket együtt."
 	/>
+	<meta property="og:image" content={logo} />
 	<meta property="og:type" content="website" />
 	<meta property="og:locale" content="hu_HU" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Togetherly" />
+	<meta
+		name="twitter:description"
+		content="Tervezzétek meg a randikat és őrizzétek meg az emlékeket együtt."
+	/>
+	<meta name="twitter:image" content={logo} />
 </svelte:head>
 
 <a href="#main-content" class="skip-link">Ugrás a tartalomhoz</a>
@@ -47,7 +56,7 @@
 	<div class="loading-overlay" aria-live="polite" aria-label="Oldal betöltése">
 		<div class="loading-content">
 			<div class="pump">
-				<Heart class="h-10 w-10 text-blush-500" fill="currentColor" />
+				<img src={logo} alt="" class="h-10 w-10 rounded-lg object-contain" />
 			</div>
 		</div>
 	</div>
@@ -102,7 +111,8 @@
 	}
 
 	@keyframes pump {
-		0%, 100% {
+		0%,
+		100% {
 			transform: scale(1);
 		}
 		50% {

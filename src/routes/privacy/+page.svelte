@@ -1,19 +1,21 @@
 <script lang="ts">
-	import { Heart } from 'lucide-svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
 </script>
 
 <svelte:head>
 	<title>Adatvédelmi szabályzat — Togetherly</title>
-	<meta name="description" content="A Togetherly adatvédelmi szabályzata és adatkezelési tájékoztatója." />
+	<meta
+		name="description"
+		content="A Togetherly adatvédelmi szabályzata és adatkezelési tájékoztatója."
+	/>
 </svelte:head>
 
 <div class="page">
 	<div class="container">
 		<header class="header">
 			<a href="/" class="back-link">
-				<Heart class="h-4 w-4" />
-				Togetherly
+				<Logo size="sm" showText />
 			</a>
 			<h1 class="title">Adatvédelmi szabályzat</h1>
 			<p class="updated">Utolsó frissítés: 2026. július 13.</p>
@@ -24,8 +26,8 @@
 				<h2>1. Adatkezelő</h2>
 				<p>
 					A Togetherly üzemeltetője (a továbbiakban: „Adatkezelő") felelős a személyes adatok
-					kezeléséért. Adatainkért és elérhetőségünkért keresd fel a „Kapcsolat" részt az
-					oldal alján.
+					kezeléséért. Adatainkért és elérhetőségünkért keresd fel a „Kapcsolat" részt az oldal
+					alján.
 				</p>
 			</section>
 
@@ -37,9 +39,8 @@
 						<strong>Regisztrációkor:</strong> név, email cím
 					</li>
 					<li>
-						<strong>Használat során:</strong> randikkal kapcsolatos adatok (dátum, helyszín,
-						leírás, státusz), emlékek (értékelés, jegyzetek), preferenciák (kedvenc randi
-						típusok, érdeklődési körök)
+						<strong>Használat során:</strong> randikkal kapcsolatos adatok (dátum, helyszín, leírás, státusz),
+						emlékek (értékelés, jegyzetek), preferenciák (kedvenc randi típusok, érdeklődési körök)
 					</li>
 					<li>
 						<strong>Technikai adatok:</strong> session cookie, bejelentkezési időpont, IP-cím
@@ -58,8 +59,8 @@
 					<li>Visszaélések megelőzése és biztonság fenntartása</li>
 				</ul>
 				<p>
-					Nem értékesítjük, nem adjuk bérbe és nem osztjuk meg harmadik féllel a személyes
-					adataidat kereskedelmi célból.
+					Nem értékesítjük, nem adjuk bérbe és nem osztjuk meg harmadik féllel a személyes adataidat
+					kereskedelmi célból.
 				</p>
 			</section>
 
@@ -68,31 +69,27 @@
 				<p>A Szolgáltatás az alábbi sütiket használja:</p>
 				<ul>
 					<li>
-						<strong>Session cookie</strong> — A bejelentkezés fenntartásához szükséges.
-						HttpOnly, Secure, 30 napig érvényes. Elengedhetetlen a Szolgáltatás
-						működéséhez.
+						<strong>Session cookie</strong> — A bejelentkezés fenntartásához szükséges. HttpOnly, Secure,
+						30 napig érvényes. Elengedhetetlen a Szolgáltatás működéséhez.
 					</li>
 					<li>
-						<strong>Toast cookie</strong> — Ideiglenes (30 másodperc), azonnali
-						üzenetek (pl. „Sikeres mentés") megjelenítéséhez használjuk átmeneti
-						átirányítások után. Nem követ nyomon.
+						<strong>Toast cookie</strong> — Ideiglenes (30 másodperc), azonnali üzenetek (pl. „Sikeres
+						mentés") megjelenítéséhez használjuk átmeneti átirányítások után. Nem követ nyomon.
 					</li>
 				</ul>
-				<p>
-					Nem használunk analitikai, hirdetési vagy nyomkövető sütiket.
-				</p>
+				<p>Nem használunk analitikai, hirdetési vagy nyomkövető sütiket.</p>
 			</section>
 
 			<section>
 				<h2>5. Adatok megőrzése</h2>
 				<p>
-					Adataidat a fiókod fennállásának ideje alatt őrizzük meg. A fiókod törlésével
-					valamennyi személyes adataidat véglegesen töröljük, kivéve, ha jogszabály
-					kötelez minket azok további megőrzésére.
+					Adataidat a fiókod fennállásának ideje alatt őrizzük meg. A fiókod törlésével valamennyi
+					személyes adataidat véglegesen töröljük, kivéve, ha jogszabály kötelez minket azok további
+					megőrzésére.
 				</p>
 				<p>
-					A session cookie-k automatikusan törlődnek 30 nap inaktivitás után. A
-					verification code-ok 10 perc elteltével automatikusan érvényüket vesztik.
+					A session cookie-k automatikusan törlődnek 30 nap inaktivitás után. A verification code-ok
+					10 perc elteltével automatikusan érvényüket vesztik.
 				</p>
 			</section>
 
@@ -101,56 +98,48 @@
 				<p>Az alábbi jogokkal rendelkezel a személyes adataidat illetően:</p>
 				<ul>
 					<li>
-						<strong>Hozzáférés:</strong> Jogod van megkapni, milyen személyes adataidat
-						kezeljük
+						<strong>Hozzáférés:</strong> Jogod van megkapni, milyen személyes adataidat kezeljük
 					</li>
 					<li>
-						<strong>Helyesbítés:</strong> Jogod van kérni a pontatlan adatok
-						kijavítását
+						<strong>Helyesbítés:</strong> Jogod van kérni a pontatlan adatok kijavítását
 					</li>
 					<li>
-						<strong>Törlés:</strong> Jogod van kérni személyes adataid törlését („elfelejtetés
-						hozzájárulása")
+						<strong>Törlés:</strong> Jogod van kérni személyes adataid törlését („elfelejtetés hozzájárulása")
 					</li>
 					<li>
-						<strong>Adathordozhatóság:</strong> Jogod van kérelmezni adataid
-						strukturált, gép által olvasható formátumban történő kiadását
+						<strong>Adathordozhatóság:</strong> Jogod van kérelmezni adataid strukturált, gép által olvasható
+						formátumban történő kiadását
 					</li>
 					<li>
-						<strong>Tiltakozás:</strong> Jogod van tiltakozni adataid bizonyos
-						célú kezelése ellen
+						<strong>Tiltakozás:</strong> Jogod van tiltakozni adataid bizonyos célú kezelése ellen
 					</li>
 				</ul>
 				<p>
-					Jogaid gyakorlásához keresd fel a „Kapcsolat" részt. A kérelmeket 30 napon
-					belül teljesítjük.
+					Jogaid gyakorlásához keresd fel a „Kapcsolat" részt. A kérelmeket 30 napon belül
+					teljesítjük.
 				</p>
 			</section>
 
 			<section>
 				<h2>7. Adatbiztonság</h2>
 				<p>
-					Megfelelő technikai és szervezési intézkedéseket alkalmazunk adataid védelme
-					érdekében, beleértve a titkosítást, a hozzáférés-ellenőrzést és a
-					biztonságos szállítást. A jelszó nélküli bejelentkezési rendszer minimalizálja
-					a fiókfeltörés kockázatát.
+					Megfelelő technikai és szervezési intézkedéseket alkalmazunk adataid védelme érdekében,
+					beleértve a titkosítást, a hozzáférés-ellenőrzést és a biztonságos szállítást. A jelszó
+					nélküli bejelentkezési rendszer minimalizálja a fiókfeltörés kockázatát.
 				</p>
 			</section>
 
 			<section>
 				<h2>8. Harmadik felek</h2>
-				<p>
-					A Szolgáltatás nem oszt meg személyes adatokat harmadik felekkel, kivéve:
-				</p>
+				<p>A Szolgáltatás nem oszt meg személyes adatokat harmadik felekkel, kivéve:</p>
 				<ul>
 					<li>
-						<strong>Email szállító</strong> — A hitelesítő kódok és meghívók küldéséhez
-						megbízható email-szolgáltatót használunk. A szolgáltató csak a küldéshez
-						szükséges adatokhoz fér hozzá.
+						<strong>Email szállító</strong> — A hitelesítő kódok és meghívók küldéséhez megbízható email-szolgáltatót
+						használunk. A szolgáltató csak a küldéshez szükséges adatokhoz fér hozzá.
 					</li>
 					<li>
-						<strong>Jogi kötelezettség</strong> — Amennyiben jogszabály, bírósági
-						végzés vagy hatósági megkeresés kötelez minket az adatok kiadására.
+						<strong>Jogi kötelezettség</strong> — Amennyiben jogszabály, bírósági végzés vagy hatósági
+						megkeresés kötelez minket az adatok kiadására.
 					</li>
 				</ul>
 			</section>
@@ -158,26 +147,22 @@
 			<section>
 				<h2>9. Gyermekek védelme</h2>
 				<p>
-					A Szolgáltatás nem 14 éven aluli gyermekek számára készült. Tudatosan nem
-					gyűjtünk személyes adatokat 14 éven aluli személyektől.
+					A Szolgáltatás nem 14 éven aluli gyermekek számára készült. Tudatosan nem gyűjtünk
+					személyes adatokat 14 éven aluli személyektől.
 				</p>
 			</section>
 
 			<section>
 				<h2>10. A szabályzat módosítása</h2>
 				<p>
-					Fenntartjuk a jogot jelen Adatvédelmi Szabályzat módosítására. A
-					módosításokról a weboldalon értesítünk, és a frissített szabályzat
-					„Utolsó frissítés" dátumát frissítjük.
+					Fenntartjuk a jogot jelen Adatvédelmi Szabályzat módosítására. A módosításokról a
+					weboldalon értesítünk, és a frissített szabályzat „Utolsó frissítés" dátumát frissítjük.
 				</p>
 			</section>
 
 			<section>
 				<h2>11. Kapcsolat</h2>
-				<p>
-					Az adatvédelemmel vagy adataid kezelésével kapcsolatos kérdéseiddel fordulj
-					hozzánk:
-				</p>
+				<p>Az adatvédelemmel vagy adataid kezelésével kapcsolatos kérdéseiddel fordulj hozzánk:</p>
 				<p>
 					<strong>Email:</strong> hello@togetherly.hu
 				</p>

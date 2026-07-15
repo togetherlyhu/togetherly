@@ -156,8 +156,18 @@ export const actions = {
 			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
 			const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
 
-			sendDateChangeNotification(title, 'updated', actorName, recipients, params.dateId, coupleName).catch(
-				(e) => logger.error('Failed to send date update notification', e instanceof Error ? { error: e.message } : undefined)
+			sendDateChangeNotification(
+				title,
+				'updated',
+				actorName,
+				recipients,
+				params.dateId,
+				coupleName
+			).catch((e) =>
+				logger.error(
+					'Failed to send date update notification',
+					e instanceof Error ? { error: e.message } : undefined
+				)
 			);
 
 			logger.info(`Date ${params.dateId} updated by ${locals.participant.id}`);

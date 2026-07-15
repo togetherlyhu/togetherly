@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ListChecks, Wand, Calendar, Lock, CalendarHeart, BookHeart, Sparkles } from 'lucide-svelte';
+	import {
+		ListChecks,
+		Wand,
+		Calendar,
+		Lock,
+		CalendarHeart,
+		BookHeart,
+		Sparkles
+	} from 'lucide-svelte';
 	import AnimatedBackground from '$lib/components/animations/AnimatedBackground.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import Hero from '$lib/components/layout/Hero.svelte';
@@ -18,17 +26,20 @@
 		{
 			icon: ListChecks,
 			title: 'Hozzátok létre a saját kis helyeteket',
-			description: 'Adjátok meg a neveteket és az email címeteket, és már indulhat is a közös kaland.'
+			description:
+				'Adjátok meg a neveteket és az email címeteket, és már indulhat is a közös kaland.'
 		},
 		{
 			icon: Wand,
 			title: 'Hívjátok meg egymást',
-			description: 'Küldünk egy meghívót emailben, amivel a párotok egyetlen kattintással csatlakozhat.'
+			description:
+				'Küldünk egy meghívót emailben, amivel a párotok egyetlen kattintással csatlakozhat.'
 		},
 		{
 			icon: Calendar,
 			title: 'Szervezzetek felejthetetlen randikat',
-			description: 'Találjatok ki új programokat, tervezzétek meg őket együtt, és őrizzétek meg a legszebb emlékeket.'
+			description:
+				'Találjatok ki új programokat, tervezzétek meg őket együtt, és őrizzétek meg a legszebb emlékeket.'
 		}
 	];
 
@@ -79,9 +90,7 @@
 
 <!-- How it works -->
 <section class="relative mx-auto max-w-5xl px-6 pb-20">
-	<h2 class="mb-10 text-center font-serif text-3xl text-ink-900 sm:text-4xl">
-		Hogyan működik?
-	</h2>
+	<h2 class="mb-10 text-center font-serif text-3xl text-ink-900 sm:text-4xl">Hogyan működik?</h2>
 	<div class="grid gap-5 sm:grid-cols-3">
 		{#each steps as step, index (step.title)}
 			<AnimatedCard hoverLift padding="lg" class="flex flex-col items-start gap-4">
@@ -132,15 +141,11 @@
 	<div
 		class="rounded-3xl bg-gradient-to-br from-blush-50 to-blush-100 px-8 py-14 text-center shadow-card"
 	>
-		<h2 class="mb-3 font-serif text-2xl text-ink-900 sm:text-3xl">
-			Készen álltok?
-		</h2>
+		<h2 class="mb-3 font-serif text-2xl text-ink-900 sm:text-3xl">Készen álltok?</h2>
 		<p class="mb-8 text-ink-600">
 			Hozzátok létre a közös tereteket, és kezdjétek el a közös tervezést még ma.
 		</p>
-		<AnimatedButton href="/create" size="lg" icon={Heart}>
-			Létrehozom a terünket
-		</AnimatedButton>
+		<AnimatedButton href="/create" size="lg" icon={Heart}>Létrehozom a terünket</AnimatedButton>
 	</div>
 </section>
 

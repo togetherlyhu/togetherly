@@ -6,9 +6,7 @@
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
-	const activeTab = $derived(
-		page.url.pathname.includes('/calendar') ? 'calendar' : 'home'
-	);
+	const activeTab = $derived(page.url.pathname.includes('/calendar') ? 'calendar' : 'home');
 </script>
 
 {@render children()}

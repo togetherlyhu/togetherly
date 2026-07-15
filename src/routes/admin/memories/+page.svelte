@@ -39,14 +39,19 @@
 					{#each data.memories as m}
 						<tr>
 							<td>
-								<a href="/admin/memories/{m.id}" class="font-medium text-ink-900 hover:text-blush-600">
+								<a
+									href="/admin/memories/{m.id}"
+									class="font-medium text-ink-900 hover:text-blush-600"
+								>
 									{m.dateTitle ?? '—'}
 								</a>
 							</td>
 							<td class="text-ink-400">{m.coupleName ?? '—'}</td>
 							<td>
 								{#if m.rating}
-									<span class="text-amber-500">{'★'.repeat(m.rating)}{'☆'.repeat(5 - m.rating)}</span>
+									<span class="text-amber-500"
+										>{'★'.repeat(m.rating)}{'☆'.repeat(5 - m.rating)}</span
+									>
 								{:else}
 									<span class="text-ink-400">—</span>
 								{/if}
@@ -77,10 +82,20 @@
 	open={showDeleteDialog}
 	title="Emlék törlése"
 	description="Biztosan törlöd ezt az emléket? Ez a művelet nem vonható vissza."
-	onClose={() => { showDeleteDialog = false; memoryToDelete = null; }}
+	onClose={() => {
+		showDeleteDialog = false;
+		memoryToDelete = null;
+	}}
 >
 	<div class="flex gap-3">
-		<AnimatedButton variant="secondary" onclick={() => { showDeleteDialog = false; memoryToDelete = null; }} fullWidth>
+		<AnimatedButton
+			variant="secondary"
+			onclick={() => {
+				showDeleteDialog = false;
+				memoryToDelete = null;
+			}}
+			fullWidth
+		>
 			Mégsem
 		</AnimatedButton>
 		<AnimatedButton
@@ -100,10 +115,20 @@
 	open={showDeleteDialogConfirm}
 	title="Végleges törlés"
 	description="Véglegesen törlöd ezt az emléket? Ez a művelet nem vonható vissza."
-	onClose={() => { showDeleteDialogConfirm = false; memoryToDelete = null; }}
+	onClose={() => {
+		showDeleteDialogConfirm = false;
+		memoryToDelete = null;
+	}}
 >
 	<div class="flex gap-3">
-		<AnimatedButton variant="secondary" onclick={() => { showDeleteDialogConfirm = false; memoryToDelete = null; }} fullWidth>
+		<AnimatedButton
+			variant="secondary"
+			onclick={() => {
+				showDeleteDialogConfirm = false;
+				memoryToDelete = null;
+			}}
+			fullWidth
+		>
 			Mégsem
 		</AnimatedButton>
 		<form method="POST" action="?/deleteMemory" use:enhance class="contents">

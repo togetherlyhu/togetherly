@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import {
 		House,
-		Check,
 		MapPin,
 		UtensilsCrossed,
 		Shirt,
@@ -15,6 +14,7 @@
 	import SummaryCard from '$lib/components/planner/SummaryCard.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 	import { popIn } from '$lib/motion/transitions';
 
 	let { data }: { data: PageData } = $props();
@@ -37,11 +37,9 @@
 	<main class="flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-8">
 		<div class="w-full max-w-2xl space-y-6">
 			<div class="space-y-2 text-center" in:popIn={{ duration: 600 }}>
-				<span
-					class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blush-400 to-rosegold-500 text-white shadow-glow"
-				>
-					<Check class="h-8 w-8" strokeWidth={2.5} />
-				</span>
+				<div class="mx-auto">
+					<Logo size="lg" />
+				</div>
 				<h1 class="font-serif text-3xl text-ink-900 sm:text-4xl">Kész is van! ♥</h1>
 				<p class="text-ink-600">
 					A randiterv elkészült, a naptárban is ott figyel, az emailben is megtaláljátok. Nincs más

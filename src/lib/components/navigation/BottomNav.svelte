@@ -110,7 +110,7 @@
 
 		.bottom-nav-item {
 			padding: 0.5rem 1rem;
-		gap: 0.25rem;
+			gap: 0.25rem;
 		}
 
 		.active-dot {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Heart } from 'lucide-svelte';
+	import Logo from '$lib/components/ui/Logo.svelte';
 
 	const year = new Date().getFullYear();
 </script>
@@ -11,8 +11,7 @@
 		<a href="/privacy" class="footer-link">Adatvédelem</a>
 	</nav>
 	<p class="inline-flex items-center justify-center gap-1.5 text-sm text-ink-400">
-		Togetherly
-		<Heart class="h-3.5 w-3.5 fill-current text-blush-400" aria-hidden="true" />
+		<Logo size="sm" />
 		{year}
 	</p>
 </footer>

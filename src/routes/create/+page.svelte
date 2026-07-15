@@ -148,10 +148,10 @@
 				};
 			}}
 		>
-		<input type="hidden" name="ownerName" value={ownerName} />
-		<input type="hidden" name="partnerName" value={partnerName} />
-		<input type="hidden" name="partnerEmail" value={partnerEmail} />
-		<input type="hidden" name="spaceName" value={spaceName} />
+			<input type="hidden" name="ownerName" value={ownerName} />
+			<input type="hidden" name="partnerName" value={partnerName} />
+			<input type="hidden" name="partnerEmail" value={partnerEmail} />
+			<input type="hidden" name="spaceName" value={spaceName} />
 			{#if step === 0}
 				<AnimatedCard>
 					<div class="form-group">
@@ -229,24 +229,26 @@
 					<AnimatedButton onclick={nextStep} variant="primary">Következő</AnimatedButton>
 				</div>
 			{:else}
-			<AnimatedCard>
-				<div class="form-group">
-					<label for="spaceName" class="label">Tereitek neve (opcionális)</label>
-					<input
-						type="text"
-						id="spaceName"
-						bind:value={spaceName}
-						class="input"
-						placeholder="Alapértelmezés: {ownerName || '...'} + {partnerName || '...'}"
-						maxlength={50}
-					/>
-					<p class="help">Ez jelenik meg a kezelőpulton. Ha üresen hagyod, a neveitek leszneknek.</p>
-				</div>
-			</AnimatedCard>
+				<AnimatedCard>
+					<div class="form-group">
+						<label for="spaceName" class="label">Tereitek neve (opcionális)</label>
+						<input
+							type="text"
+							id="spaceName"
+							bind:value={spaceName}
+							class="input"
+							placeholder="Alapértelmezés: {ownerName || '...'} + {partnerName || '...'}"
+							maxlength={50}
+						/>
+						<p class="help">
+							Ez jelenik meg a kezelőpulton. Ha üresen hagyod, a neveitek leszneknek.
+						</p>
+					</div>
+				</AnimatedCard>
 
-			<AnimatedCard>
-				<div class="form-group">
-					<label for="favoriteDateTypes" class="label">Kedvenc randi típusok</label>
+				<AnimatedCard>
+					<div class="form-group">
+						<label for="favoriteDateTypes" class="label">Kedvenc randi típusok</label>
 						<div class="chip-group">
 							{#each dateTypeOptions as option (option)}
 								<button

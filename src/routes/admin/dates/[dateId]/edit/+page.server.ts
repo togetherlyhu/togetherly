@@ -91,11 +91,7 @@ export const actions = {
 			return fail(400, { error: 'Érvénytelen státusz.' });
 		}
 
-		const [existing] = await db
-			.select()
-			.from(dates)
-			.where(eq(dates.id, params.dateId))
-			.limit(1);
+		const [existing] = await db.select().from(dates).where(eq(dates.id, params.dateId)).limit(1);
 
 		if (!existing) return fail(404, { error: 'Randi nem található.' });
 

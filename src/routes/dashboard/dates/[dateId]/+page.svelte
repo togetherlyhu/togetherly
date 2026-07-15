@@ -86,14 +86,14 @@
 				<form
 					method="POST"
 					action="?/updateStatus"
-				use:enhance={() => {
-					updating = true;
-					return async ({ update }) => {
-						updating = false;
-						toastStore.success(`Státusz frissítve: ${statusLabels[status] ?? status}`);
-						await update();
-					};
-				}}
+					use:enhance={() => {
+						updating = true;
+						return async ({ update }) => {
+							updating = false;
+							toastStore.success(`Státusz frissítve: ${statusLabels[status] ?? status}`);
+							await update();
+						};
+					}}
 				>
 					<input type="hidden" name="status" value={status} />
 					<button
@@ -201,10 +201,10 @@
 
 		{#if data.date.icsContent}
 			<div class="actions">
-			<AnimatedButton href="/api/calendar/{data.date.id}" variant="secondary" size="sm">
-				<Timer class="h-4 w-4" />
-				Naptárba mentés (.ics)
-			</AnimatedButton>
+				<AnimatedButton href="/api/calendar/{data.date.id}" variant="secondary" size="sm">
+					<Timer class="h-4 w-4" />
+					Naptárba mentés (.ics)
+				</AnimatedButton>
 			</div>
 		{/if}
 
@@ -227,13 +227,48 @@
 							<div class="memory-header">
 								<h3 class="font-serif text-xl text-ink-900">Emlék</h3>
 								<div class="memory-actions">
-									<a href="/dashboard/dates/{data.date.id}/memory/{memory.id}" class="memory-action-btn">
-										<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+									<a
+										href="/dashboard/dates/{data.date.id}/memory/{memory.id}"
+										class="memory-action-btn"
+									>
+										<svg
+											class="h-4 w-4"
+											xmlns="http://www.w3.org/2000/svg"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path
+												d="m15 5 4 4"
+											/></svg
+										>
 									</a>
-								<form method="POST" action="?/deleteMemory" use:enhance>
-									<input type="hidden" name="memoryId" value={memory.id} />
-									<button type="submit" class="memory-action-btn text-red-400 hover:text-red-600" onclick={(e) => { e.preventDefault(); memoryToDelete = memory.id; showMemoryDeleteDialog = true; }}>
-											<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+									<form method="POST" action="?/deleteMemory" use:enhance>
+										<input type="hidden" name="memoryId" value={memory.id} />
+										<button
+											type="submit"
+											class="memory-action-btn text-red-400 hover:text-red-600"
+											onclick={(e) => {
+												e.preventDefault();
+												memoryToDelete = memory.id;
+												showMemoryDeleteDialog = true;
+											}}
+										>
+											<svg
+												class="h-4 w-4"
+												xmlns="http://www.w3.org/2000/svg"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												stroke-width="2"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path
+													d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"
+												/></svg
+											>
 										</button>
 									</form>
 								</div>
@@ -275,17 +310,37 @@
 	open={showMemoryDeleteDialog}
 	title="Emlék törlése"
 	description="Biztosan törölni szeretnéd ezt az emléket? Ez a művelet nem vonható vissza."
-	onClose={() => { showMemoryDeleteDialog = false; memoryToDelete = null; }}
+	onClose={() => {
+		showMemoryDeleteDialog = false;
+		memoryToDelete = null;
+	}}
 >
 	<div class="flex gap-3">
-		<AnimatedButton variant="secondary" onclick={() => { showMemoryDeleteDialog = false; memoryToDelete = null; }} fullWidth>
+		<AnimatedButton
+			variant="secondary"
+			onclick={() => {
+				showMemoryDeleteDialog = false;
+				memoryToDelete = null;
+			}}
+			fullWidth
+		>
 			Mégsem
 		</AnimatedButton>
-		<form method="POST" action="?/deleteMemory" use:enhance={() => { return async ({ update }) => { toastStore.success('Emlék törölve.'); showMemoryDeleteDialog = false; memoryToDelete = null; await update(); }; }} class="contents">
+		<form
+			method="POST"
+			action="?/deleteMemory"
+			use:enhance={() => {
+				return async ({ update }) => {
+					toastStore.success('Emlék törölve.');
+					showMemoryDeleteDialog = false;
+					memoryToDelete = null;
+					await update();
+				};
+			}}
+			class="contents"
+		>
 			<input type="hidden" name="memoryId" value={memoryToDelete ?? ''} />
-			<AnimatedButton type="submit" variant="primary" fullWidth>
-				Törlés
-			</AnimatedButton>
+			<AnimatedButton type="submit" variant="primary" fullWidth>Törlés</AnimatedButton>
 		</form>
 	</div>
 </Dialog>
@@ -294,13 +349,33 @@
 	open={showDeleteDialog}
 	title="Randi törlése"
 	description="Biztosan törölni szeretnéd ezt a randit? Az összes emlék is törlődik. Ez a művelet nem vonható vissza."
-	onClose={() => { showDeleteDialog = false; }}
+	onClose={() => {
+		showDeleteDialog = false;
+	}}
 >
 	<div class="flex gap-3">
-		<AnimatedButton variant="secondary" onclick={() => { showDeleteDialog = false; }} fullWidth>
+		<AnimatedButton
+			variant="secondary"
+			onclick={() => {
+				showDeleteDialog = false;
+			}}
+			fullWidth
+		>
 			Mégsem
 		</AnimatedButton>
-		<form method="POST" action="?/deleteDate" use:enhance={() => { deleting = true; return async ({ update }) => { deleting = false; showDeleteDialog = false; await update(); }; }} class="contents">
+		<form
+			method="POST"
+			action="?/deleteDate"
+			use:enhance={() => {
+				deleting = true;
+				return async ({ update }) => {
+					deleting = false;
+					showDeleteDialog = false;
+					await update();
+				};
+			}}
+			class="contents"
+		>
 			<AnimatedButton type="submit" variant="primary" fullWidth loading={deleting}>
 				Törlés
 			</AnimatedButton>
