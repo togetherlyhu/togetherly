@@ -66,7 +66,7 @@
 	}
 
 	.title {
-		font-family: 'Playfair Display', Georgia, serif;
+		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 2rem;
 		font-weight: 700;
 		color: #333;
@@ -120,7 +120,7 @@
 	}
 
 	.choice-title {
-		font-family: 'Playfair Display', Georgia, serif;
+		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.25rem;
 		color: #333;
 		margin: 0;

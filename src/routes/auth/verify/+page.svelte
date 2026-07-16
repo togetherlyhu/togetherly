@@ -28,6 +28,12 @@
 		}, 1000);
 	}
 
+	function handleKeydown(e: KeyboardEvent) {
+		const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+		if (allowed.includes(e.key) || (e.metaKey && e.key === 'v')) return;
+		if (!/^\d$/.test(e.key)) e.preventDefault();
+	}
+
 	function handleInput(e: Event) {
 		const val = (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 6);
 		code = val;
@@ -92,18 +98,20 @@
 			>
 				<input type="hidden" name="participantId" value={data.participantId} />
 
-				<input
-					bind:this={inputEl}
-					type="text"
-					name="code"
-					inputmode="numeric"
-					maxlength="6"
-					placeholder="123456"
-					value={code}
-					oninput={handleInput}
-					required
-					class="w-full rounded-2xl border-2 border-blush-200 bg-white px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
-				/>
+			<input
+				bind:this={inputEl}
+				type="text"
+				name="code"
+				inputmode="numeric"
+				pattern="[0-9]*"
+				maxlength="6"
+				placeholder="123456"
+				value={code}
+				onkeydown={handleKeydown}
+				oninput={handleInput}
+				required
+				class="w-full rounded-2xl border-2 border-blush-200 bg-white px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
+			/>
 
 				<AnimatedButton
 					type="submit"

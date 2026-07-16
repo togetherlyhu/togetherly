@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "baby",
+      "name": "togetherly",
       "dependencies": {
         "ical-generator": "^11.0.0",
         "lucide-svelte": "0.577.0",

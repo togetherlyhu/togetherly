@@ -206,7 +206,7 @@
 	}
 
 	.title {
-		font-family: 'Playfair Display', Georgia, serif;
+		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 2rem;
 		font-weight: 700;
 		color: #2b2230;
@@ -229,7 +229,7 @@
 	}
 
 	.content :global(h2) {
-		font-family: 'Playfair Display', Georgia, serif;
+		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.15rem;
 		font-weight: 600;
 		color: #2b2230;
