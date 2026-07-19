@@ -21,34 +21,43 @@ export function generateVerificationCode(): string {
 	return String(num).padStart(CODE_LENGTH, '0');
 }
 
-export async function createVerificationCode(participantId: string): Promise<string> {
+export async function createVerificationCode(
+	participantId: string | null,
+	email?: string
+): Promise<string> {
 	const code = generateVerificationCode();
 	const codeHash = hashValue(code);
 	const expiresAt = new Date(Date.now() + CODE_EXPIRY_MS);
 
 	await db.insert(verificationCodes).values({
 		participantId,
+		pendingEmail: email ?? null,
 		codeHash,
 		expiresAt
 	});
 
-	logger.info(`Verification code created for participant ${participantId}`);
+	logger.info({ category: 'Authentication', event: 'Verification code created', metadata: { participantId: participantId ?? undefined, email: email ?? undefined } });
 	return code;
 }
 
 export async function verifyCode(
-	participantId: string,
-	code: string
+	participantId: string | null,
+	code: string,
+	pendingEmail?: string
 ): Promise<{ success: boolean; participantId?: string }> {
 	const codeHash = hashValue(code);
 	const now = new Date();
+
+	const idCondition = participantId
+		? eq(verificationCodes.participantId, participantId)
+		: eq(verificationCodes.pendingEmail, pendingEmail ?? '');
 
 	const [record] = await db
 		.select()
 		.from(verificationCodes)
 		.where(
 			and(
-				eq(verificationCodes.participantId, participantId),
+				idCondition,
 				eq(verificationCodes.codeHash, codeHash),
 				isNull(verificationCodes.usedAt),
 				gt(verificationCodes.expiresAt, now)
@@ -57,7 +66,54 @@ export async function verifyCode(
 		.limit(1);
 
 	if (!record) {
-		logger.info(`Failed verification attempt for participant ${participantId}`);
+		logger.info({ category: 'Authentication', event: 'Failed verification attempt', metadata: { participantId: participantId ?? 'unknown' } });
+		return { success: false };
+	}
+
+	const resolvedParticipantId = record.participantId;
+
+	if (!resolvedParticipantId && record.pendingEmail) {
+		const email = record.pendingEmail.toLowerCase().trim();
+
+		let [existing] = await db
+			.select({ id: participants.id })
+			.from(participants)
+			.where(eq(participants.email, email))
+			.limit(1);
+
+		if (!existing) {
+			[existing] = await db
+				.insert(participants)
+				.values({
+					name: '',
+					email,
+					role: 'owner'
+				})
+				.returning({ id: participants.id });
+
+			logger.info({ category: 'Authentication', event: 'Participant created on verification', metadata: { email } });
+		}
+
+		await db
+			.update(verificationCodes)
+			.set({ participantId: existing.id })
+			.where(eq(verificationCodes.id, record.id));
+
+		await db
+			.update(verificationCodes)
+			.set({ usedAt: now })
+			.where(eq(verificationCodes.id, record.id));
+
+		await db
+			.update(participants)
+			.set({ verifiedAt: now })
+			.where(eq(participants.id, existing.id));
+
+		logger.info({ category: 'Authentication', event: 'Participant verified (deferred)', metadata: { participantId: existing.id } });
+		return { success: true, participantId: existing.id };
+	}
+
+	if (!resolvedParticipantId) {
 		return { success: false };
 	}
 
@@ -68,10 +124,27 @@ export async function verifyCode(
 		.where(eq(verificationCodes.id, record.id));
 
 	// Mark participant as verified
-	await db.update(participants).set({ verifiedAt: now }).where(eq(participants.id, participantId));
+	await db.update(participants).set({ verifiedAt: now }).where(eq(participants.id, resolvedParticipantId));
 
-	logger.info(`Participant ${participantId} verified successfully`);
-	return { success: true, participantId };
+	logger.info({ category: 'Authentication', event: 'Participant verified', metadata: { participantId: resolvedParticipantId } });
+	return { success: true, participantId: resolvedParticipantId };
+}
+
+export async function findVerificationCodeByEmail(email: string) {
+	const [record] = await db
+		.select()
+		.from(verificationCodes)
+		.where(
+			and(
+				eq(verificationCodes.pendingEmail, email.toLowerCase().trim()),
+				isNull(verificationCodes.usedAt),
+				gt(verificationCodes.expiresAt, new Date())
+			)
+		)
+		.orderBy(verificationCodes.createdAt)
+		.limit(1);
+
+	return record ?? null;
 }
 
 // ─── Sessions ───────────────────────────────────────────────────────────────
@@ -97,7 +170,7 @@ export async function createSession(
 		userAgent: userAgent ?? null
 	});
 
-	logger.info(`Session created for participant ${participantId}`);
+	logger.info({ category: 'Authentication', event: 'Session created', metadata: { participantId } });
 	return token;
 }
 

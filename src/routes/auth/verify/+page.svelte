@@ -76,86 +76,157 @@
 		</div>
 
 		<AnimatedCard padding="lg">
-			<form
-				method="POST"
-				action="?/verify"
-				use:enhance={() => {
-					loading = true;
-					return async ({ result, update }) => {
-						loading = false;
-						if (result.type === 'failure') {
-							const data = result.data as Record<string, unknown>;
-							const step = data?.step;
-							const msg = data?.error;
-							if (step === 'verify' && typeof msg === 'string') {
-								toastStore.push(msg, { variant: 'error' });
+			{#if data.maintenanceMode}
+				<div class="space-y-4">
+					<p class="text-sm text-amber-700 bg-amber-50 rounded-xl px-4 py-3">
+						Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.
+					</p>
+					<form
+						method="POST"
+						action="?/verify"
+						use:enhance={() => {
+							loading = true;
+							return async ({ result, update }) => {
+								loading = false;
+								if (result.type === 'failure') {
+									const data = result.data as Record<string, unknown>;
+									const step = data?.step;
+									const msg = data?.error;
+									if (step === 'verify' && typeof msg === 'string') {
+										toastStore.push(msg, { variant: 'error' });
+									}
+								}
+								await update();
+							};
+						}}
+						class="space-y-4"
+					>
+						{#if data.participantId}
+						<input type="hidden" name="participantId" value={data.participantId} />
+					{/if}
+					{#if data.email}
+						<input type="hidden" name="email" value={data.email} />
+					{/if}
+
+						<input
+							bind:this={inputEl}
+							type="text"
+							name="code"
+							inputmode="numeric"
+							pattern="[0-9]*"
+							maxlength="6"
+							placeholder="123456"
+							value={code}
+							onkeydown={handleKeydown}
+							oninput={handleInput}
+							required
+							class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
+						/>
+
+						<AnimatedButton
+							type="submit"
+							variant="primary"
+							size="lg"
+							fullWidth
+							{loading}
+							disabled={code.length < 6}
+						>
+							Bejelentkezés
+						</AnimatedButton>
+					</form>
+				</div>
+			{:else}
+				<form
+					method="POST"
+					action="?/verify"
+					use:enhance={() => {
+						loading = true;
+						return async ({ result, update }) => {
+							loading = false;
+							if (result.type === 'failure') {
+								const data = result.data as Record<string, unknown>;
+								const step = data?.step;
+								const msg = data?.error;
+								if (step === 'verify' && typeof msg === 'string') {
+									toastStore.push(msg, { variant: 'error' });
+								}
 							}
-						}
-						await update();
-					};
-				}}
-				class="space-y-4"
-			>
-				<input type="hidden" name="participantId" value={data.participantId} />
-
-			<input
-				bind:this={inputEl}
-				type="text"
-				name="code"
-				inputmode="numeric"
-				pattern="[0-9]*"
-				maxlength="6"
-				placeholder="123456"
-				value={code}
-				onkeydown={handleKeydown}
-				oninput={handleInput}
-				required
-				class="w-full rounded-2xl border-2 border-blush-200 bg-white px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
-			/>
-
-				<AnimatedButton
-					type="submit"
-					variant="primary"
-					size="lg"
-					fullWidth
-					{loading}
-					disabled={code.length < 6}
+							await update();
+						};
+					}}
+					class="space-y-4"
 				>
-					Bejelentkezés
-				</AnimatedButton>
-			</form>
+					{#if data.participantId}
+						<input type="hidden" name="participantId" value={data.participantId} />
+					{/if}
+					{#if data.email}
+						<input type="hidden" name="email" value={data.email} />
+					{/if}
 
-			<form
-				method="POST"
-				action="?/resend"
-				use:enhance={() => {
-					resending = true;
-					return async ({ result, update }) => {
-						resending = false;
-						if (result.type === 'success') {
-							toastStore.push('Új kód elküldve!', { variant: 'success' });
-							startCooldown();
-						} else if (result.type === 'failure') {
-							const msg = (result.data as Record<string, unknown>)?.error;
-							if (typeof msg === 'string') toastStore.push(msg, { variant: 'error' });
-						}
-						await update();
-					};
-				}}
-				class="mt-3"
-			>
-				<input type="hidden" name="participantId" value={data.participantId} />
+				<input
+					bind:this={inputEl}
+					type="text"
+					name="code"
+					inputmode="numeric"
+					pattern="[0-9]*"
+					maxlength="6"
+					placeholder="123456"
+					value={code}
+					onkeydown={handleKeydown}
+					oninput={handleInput}
+					required
+					class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
+				/>
 
-				<AnimatedButton
-					type="submit"
-					variant="secondary"
-					fullWidth
-					loading={resending}
-					disabled={cooldown > 0}
+					<AnimatedButton
+						type="submit"
+						variant="primary"
+						size="lg"
+						fullWidth
+						{loading}
+						disabled={code.length < 6}
+					>
+						Bejelentkezés
+					</AnimatedButton>
+				</form>
+
+				<form
+					method="POST"
+					action="?/resend"
+					use:enhance={() => {
+						resending = true;
+						return async ({ result, update }) => {
+							resending = false;
+							if (result.type === 'success') {
+								toastStore.push('Új kód elküldve!', { variant: 'success' });
+								startCooldown();
+							} else if (result.type === 'failure') {
+								const msg = (result.data as Record<string, unknown>)?.error;
+								if (typeof msg === 'string') toastStore.push(msg, { variant: 'error' });
+							}
+							await update();
+						};
+					}}
+					class="mt-3"
 				>
-					{cooldown > 0 ? `Újraküldés ${cooldown}s múlva` : 'Kód újraküldése'}
-				</AnimatedButton>
-			</form>
+					{#if data.participantId}
+						<input type="hidden" name="participantId" value={data.participantId} />
+					{/if}
+					{#if data.email}
+						<input type="hidden" name="email" value={data.email} />
+					{/if}
+
+					<AnimatedButton
+						type="submit"
+						variant="secondary"
+						fullWidth
+						loading={resending}
+						disabled={cooldown > 0}
+					>
+						{cooldown > 0 ? `Újraküldés ${cooldown}s múlva` : 'Kód újraküldése'}
+					</AnimatedButton>
+				</form>
+			{/if}
 		</AnimatedCard>
 	</div>
 </div>

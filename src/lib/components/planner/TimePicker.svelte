@@ -43,7 +43,7 @@
 			type="time"
 			value={exact ?? ''}
 			oninput={(event) => onExactChange((event.currentTarget as HTMLInputElement).value || null)}
-			class="w-full rounded-2xl border border-blush-200 bg-white px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+			class="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 		/>
 	{/if}
 </div>

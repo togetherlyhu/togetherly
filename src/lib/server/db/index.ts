@@ -12,7 +12,7 @@ const pool = new Pool({
 });
 
 pool.on('error', (err) => {
-	logger.error('Unexpected database pool error', { error: err.message });
+	logger.error({ category: 'Database', event: 'Unexpected database pool error', error: err.message });
 });
 
 export const db = drizzle(pool, { schema });
@@ -20,14 +20,14 @@ export { pool };
 
 export async function closePool(): Promise<void> {
 	await pool.end();
-	logger.info('Database pool closed');
+	logger.info({ category: 'Database', event: 'Database pool closed' });
 }
 
 // ─── Graceful Shutdown ───────────────────────────────────────────────────────
 
 function setupGracefulShutdown() {
 	const shutdown = async (signal: string) => {
-		logger.info(`Received ${signal}, shutting down gracefully...`);
+		logger.info({ category: 'System', event: 'Received shutdown signal', metadata: { signal } });
 		await closePool();
 		process.exit(0);
 	};

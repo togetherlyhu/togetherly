@@ -15,6 +15,7 @@
 	import Footer from '$lib/components/layout/Footer.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import WhatsNew from '$lib/components/changelog/WhatsNew.svelte';
 	import { Heart } from 'lucide-svelte';
 	import { consumeToast } from '$lib/utils/toast';
 
@@ -135,6 +136,9 @@
 		{/each}
 	</div>
 </section>
+
+<!-- What's New -->
+<WhatsNew />
 
 <!-- CTA banner -->
 <section class="relative mx-auto max-w-3xl px-6 pb-24">

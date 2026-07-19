@@ -1,0 +1,309 @@
+<script lang="ts">
+	import { goto, invalidateAll } from '$app/navigation';
+	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import Badge from '$lib/components/ui/Badge.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import {
+		Bell,
+		BellOff,
+		Trash2,
+		ExternalLink,
+		Clock,
+		AlertTriangle,
+		CheckCircle2
+	} from 'lucide-svelte';
+	import { onMount } from 'svelte';
+	import { adminNotificationStore } from '$lib/stores/adminNotifications.svelte';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
+	let deleteDialogOpen = $state(false);
+	let deleteTarget = $state<string | null>(null);
+
+	function severityVariant(severity: string) {
+		switch (severity) {
+			case 'CRITICAL': return 'critical';
+			case 'ERROR': return 'error';
+			case 'AUDIT': return 'audit';
+			default: return 'info';
+		}
+	}
+
+	function formatTime(date: Date | string) {
+		const d = new Date(date);
+		const now = new Date();
+		const diffMs = now.getTime() - d.getTime();
+		const diffMins = Math.floor(diffMs / 60000);
+		const diffHours = Math.floor(diffMins / 60);
+		const diffDays = Math.floor(diffHours / 24);
+
+		if (diffMins < 1) return 'Most';
+		if (diffMins < 60) return `${diffMins} perce`;
+		if (diffHours < 24) return `${diffHours} órája`;
+		if (diffDays < 7) return `${diffDays} napja`;
+		return d.toLocaleDateString('hu-HU');
+	}
+
+	function formatDateTime(date: Date | string) {
+		return new Date(date).toLocaleString('hu-HU');
+	}
+
+	async function markRead(id: string) {
+		await adminNotificationStore.markRead(id);
+		await invalidateAll();
+	}
+
+	async function confirmDelete(id: string) {
+		deleteTarget = id;
+		deleteDialogOpen = true;
+	}
+
+	async function executeDelete() {
+		if (deleteTarget) {
+			await adminNotificationStore.deleteNotification(deleteTarget);
+			deleteDialogOpen = false;
+			deleteTarget = null;
+			await invalidateAll();
+		}
+	}
+
+	onMount(() => {
+		adminNotificationStore.init();
+	});
+</script>
+
+<svelte:head>
+	<title>Értesítések — Admin — Togetherly</title>
+</svelte:head>
+
+<div class="space-y-6">
+	<div class="flex items-center justify-between">
+		<h1 class="font-serif text-3xl text-ink-900">
+			Értesítések
+			{#if data.unreadCount > 0}
+				<span class="unread-badge">{data.unreadCount}</span>
+			{/if}
+		</h1>
+	</div>
+
+	{#if data.notifications.length === 0}
+		<AnimatedCard>
+			<div class="flex flex-col items-center gap-3 py-8 text-center">
+				<BellOff class="h-10 w-10 text-ink-400" />
+				<p class="text-ink-400">Nincsenek értesítések.</p>
+			</div>
+		</AnimatedCard>
+	{:else}
+		<div class="space-y-3">
+			{#each data.notifications as notification}
+				<div
+					class="notification-card"
+					class:unread={notification.read === 'false'}
+				>
+					<div class="notification-icon">
+						{#if notification.severity === 'CRITICAL' || notification.severity === 'ERROR'}
+							<AlertTriangle class="h-5 w-5 text-red-500" />
+						{:else}
+							<Bell class="h-5 w-5 text-blue-500" />
+						{/if}
+					</div>
+
+					<div class="notification-body">
+						<div class="notification-header">
+							<Badge variant={severityVariant(notification.severity)} label={notification.severity} />
+							<span class="notification-time">
+								<Clock class="inline h-3 w-3" />
+								{formatTime(notification.createdAt)}
+							</span>
+						</div>
+						<h3 class="notification-title">{notification.title}</h3>
+						<p class="notification-message">{notification.message}</p>
+						<div class="notification-meta">
+							{#if notification.userName}
+								<span class="text-ink-400">{notification.userName}</span>
+							{/if}
+							{#if notification.route}
+								<span class="text-ink-400">{notification.route}</span>
+							{/if}
+						</div>
+					</div>
+
+					<div class="notification-actions">
+						{#if notification.read === 'false'}
+							<button
+								class="action-btn"
+								onclick={() => markRead(notification.id)}
+								aria-label="Elolvasva jelölés"
+							>
+								<CheckCircle2 class="h-4 w-4" />
+							</button>
+						{/if}
+						{#if notification.logId}
+							<a
+								href="/admin/logs?logId={notification.logId}"
+								class="action-btn"
+								aria-label="Napló megtekintése"
+							>
+								<ExternalLink class="h-4 w-4" />
+							</a>
+						{/if}
+						<button
+							class="action-btn danger"
+							onclick={() => confirmDelete(notification.id)}
+							aria-label="Törlés"
+						>
+							<Trash2 class="h-4 w-4" />
+						</button>
+					</div>
+				</div>
+			{/each}
+		</div>
+	{/if}
+</div>
+
+<Dialog
+	open={deleteDialogOpen}
+	title="Értesítés törlése"
+	description="Biztosan törlöd ezt az értesítést?"
+	onClose={() => {
+		deleteDialogOpen = false;
+		deleteTarget = null;
+	}}
+>
+	<div class="flex gap-3">
+		<AnimatedButton
+			variant="secondary"
+			onclick={() => {
+				deleteDialogOpen = false;
+				deleteTarget = null;
+			}}
+			fullWidth
+		>
+			Mégsem
+		</AnimatedButton>
+		<AnimatedButton variant="danger" fullWidth onclick={executeDelete}>
+			Törlés
+		</AnimatedButton>
+	</div>
+</Dialog>
+
+<style>
+	.unread-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 24px;
+		height: 24px;
+		padding: 0 6px;
+		margin-left: 0.5rem;
+		border-radius: 12px;
+		background: #ef4444;
+		color: white;
+		font-size: 0.75rem;
+		font-weight: 700;
+		vertical-align: middle;
+	}
+
+	.notification-card {
+		display: flex;
+		align-items: flex-start;
+		gap: 1rem;
+		padding: 1rem 1.25rem;
+		border-radius: 16px;
+		background: var(--surface);
+		backdrop-filter: blur(12px);
+		border: 1px solid var(--border);
+		transition: all 0.2s;
+	}
+
+	.notification-card.unread {
+		background: var(--surface);
+		border-color: var(--border);
+		box-shadow: 0 0 0 1px rgba(var(--accent), 0.1);
+	}
+
+	.notification-icon {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 12px;
+		background: var(--border-muted);
+	}
+
+	.notification-body {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.notification-header {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.notification-time {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-size: 0.7rem;
+		color: var(--text-muted);
+	}
+
+	.notification-title {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.notification-message {
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+		margin-top: 0.125rem;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.notification-meta {
+		display: flex;
+		gap: 0.75rem;
+		margin-top: 0.375rem;
+		font-size: 0.7rem;
+	}
+
+	.notification-actions {
+		display: flex;
+		gap: 0.25rem;
+		flex-shrink: 0;
+	}
+
+	.action-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		border: none;
+		border-radius: 8px;
+		background: transparent;
+		cursor: pointer;
+		transition: all 0.2s;
+		text-decoration: none;
+	}
+
+	.action-btn:hover {
+		background: var(--border-muted);
+		color: var(--text-primary);
+	}
+
+	.action-btn.danger:hover {
+		background: #fef2f2;
+		color: #ef4444;
+	}
+</style>

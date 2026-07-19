@@ -6,7 +6,7 @@ import { validateSession, SESSION_COOKIE_NAME } from '$lib/server/services/auth'
 import { db } from '$lib/server/db';
 import { couples } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
-import { logger } from '$lib/server/services/logging/logger';
+import { logger, setLogContext } from '$lib/server/services/logging/logger';
 import { getSetting } from '$lib/server/config/settings';
 
 await checkDatabaseConnection(3, 5000);
@@ -16,6 +16,21 @@ await getSetting('baseUrl');
 const MAINTENANCE_WHITELIST = ['/auth', '/maintenance', '/api/health', '/admin'];
 
 export const handle: Handle = async ({ event, resolve }) => {
+	const requestId = crypto.randomUUID();
+	event.locals.requestId = requestId;
+
+	const forwarded = event.request.headers.get('x-forwarded-for');
+	const ip = forwarded?.split(',')[0]?.trim() ?? event.getClientAddress?.() ?? 'unknown';
+	const userAgent = event.request.headers.get('user-agent') ?? 'unknown';
+
+	setLogContext({
+		requestId,
+		ip,
+		userAgent,
+		route: event.url.pathname,
+		method: event.request.method
+	});
+
 	const sessionToken = event.cookies.get(SESSION_COOKIE_NAME);
 
 	if (sessionToken) {
@@ -40,7 +55,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 				event.cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
 			}
 		} catch (err) {
-			logger.error('Session validation failed', { error: String(err) });
+			logger.error({ category: 'Authentication', event: 'Session validation failed', error: err });
 			event.locals.participant = null;
 			event.locals.couple = null;
 			event.locals.isAdmin = false;
@@ -58,7 +73,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		try {
 			maintenanceMode = await getSetting('maintenanceMode');
 		} catch {
-			logger.warn('Could not check maintenance mode, skipping');
+			logger.warn({ category: 'System', event: 'Could not check maintenance mode, skipping' });
 		}
 		if (maintenanceMode) {
 			const path = event.url.pathname;

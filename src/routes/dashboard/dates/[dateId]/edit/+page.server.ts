@@ -156,23 +156,20 @@ export const actions = {
 			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
 			const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
 
-			sendDateChangeNotification(
-				title,
-				'updated',
-				actorName,
-				recipients,
-				params.dateId,
-				coupleName
-			).catch((e) =>
-				logger.error(
-					'Failed to send date update notification',
-					e instanceof Error ? { error: e.message } : undefined
-				)
-			);
+		sendDateChangeNotification(
+			title,
+			'updated',
+			actorName,
+			recipients,
+			params.dateId,
+			coupleName
+		).catch((e) =>
+			logger.error({ category: 'Email', event: 'Failed to send date update notification', error: e })
+		);
 
-			logger.info(`Date ${params.dateId} updated by ${locals.participant.id}`);
+			logger.audit({ category: 'Date', event: 'Date updated', userId: locals.participant.id, spaceId: locals.couple.id, metadata: { dateId: params.dateId } });
 		} catch (e) {
-			logger.error('Failed to update date', e instanceof Error ? { error: e.message } : undefined);
+			logger.error({ category: 'Date', event: 'Failed to update date', error: e });
 			return fail(500, { error: 'Nem sikerült frissíteni a randit.' });
 		}
 

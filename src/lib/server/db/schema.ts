@@ -1,4 +1,4 @@
-import { integer, pgTable, text, timestamp, uuid, jsonb } from 'drizzle-orm/pg-core';
+import { integer, pgTable, text, timestamp, uuid, jsonb, boolean } from 'drizzle-orm/pg-core';
 
 // ─── Couples ────────────────────────────────────────────────────────────────
 
@@ -39,9 +39,8 @@ export type NewParticipantRecord = typeof participants.$inferInsert;
 
 export const verificationCodes = pgTable('verification_codes', {
 	id: uuid('id').defaultRandom().primaryKey(),
-	participantId: uuid('participant_id')
-		.notNull()
-		.references(() => participants.id),
+	participantId: uuid('participant_id').references(() => participants.id),
+	pendingEmail: text('pending_email'),
 	codeHash: text('code_hash').notNull(),
 	expiresAt: timestamp('expires_at', { mode: 'date' }).notNull(),
 	usedAt: timestamp('used_at', { mode: 'date' }),
@@ -201,3 +200,103 @@ export const appSettings = pgTable('app_settings', {
 });
 
 export type AppSettingRecord = typeof appSettings.$inferSelect;
+
+// ─── Logs ─────────────────────────────────────────────────────────────────
+
+export const logs = pgTable('logs', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	timestamp: timestamp('timestamp', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	level: text('level').notNull(),
+	category: text('category').notNull(),
+	event: text('event').notNull(),
+	message: text('message'),
+	userId: uuid('user_id'),
+	spaceId: uuid('space_id'),
+	requestId: text('request_id'),
+	sessionId: text('session_id'),
+	ip: text('ip'),
+	userAgent: text('user_agent'),
+	route: text('route'),
+	method: text('method'),
+	stackTrace: text('stack_trace'),
+	metadata: jsonb('metadata'),
+	source: text('source').notNull().default('server'),
+	resolved: text('resolved').notNull().default('false'),
+	resolvedBy: uuid('resolved_by'),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type LogRecord = typeof logs.$inferSelect;
+export type NewLogRecord = typeof logs.$inferInsert;
+
+// ─── Admin Notifications ───────────────────────────────────────────────────
+
+export const adminNotifications = pgTable('admin_notifications', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	type: text('type').notNull(),
+	logId: uuid('log_id'),
+	title: text('title').notNull(),
+	message: text('message').notNull(),
+	severity: text('severity').notNull(),
+	userId: uuid('user_id'),
+	spaceId: uuid('space_id'),
+	route: text('route'),
+	read: text('read').notNull().default('false'),
+	readAt: timestamp('read_at', { mode: 'date' }),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type AdminNotificationRecord = typeof adminNotifications.$inferSelect;
+export type NewAdminNotificationRecord = typeof adminNotifications.$inferInsert;
+
+// ─── Changelog Entries ──────────────────────────────────────────────────────
+
+export const changelogEntries = pgTable('changelog_entries', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	version: text('version').notNull(),
+	slug: text('slug').notNull(),
+	title: text('title').notNull(),
+	shortDescription: text('short_description'),
+	content: text('content'),
+	category: text('category').notNull().default('feature'),
+	icon: text('icon'),
+	status: text('status').notNull().default('draft'),
+	featured: boolean('featured').notNull().default(false),
+	notifyUsers: boolean('notify_users').notNull().default(false),
+	showPopup: boolean('show_popup').notNull().default(false),
+	publishedAt: timestamp('published_at', { mode: 'date' }),
+	createdBy: uuid('created_by'),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: timestamp('updated_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type ChangelogEntryRecord = typeof changelogEntries.$inferSelect;
+export type NewChangelogEntryRecord = typeof changelogEntries.$inferInsert;
+
+// ─── Changelog Reads ────────────────────────────────────────────────────────
+
+export const changelogReads = pgTable('changelog_reads', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	participantId: uuid('participant_id')
+		.notNull()
+		.references(() => participants.id),
+	changelogEntryId: uuid('changelog_entry_id')
+		.notNull()
+		.references(() => changelogEntries.id),
+	readAt: timestamp('read_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type ChangelogReadRecord = typeof changelogReads.$inferSelect;
+export type NewChangelogReadRecord = typeof changelogReads.$inferInsert;

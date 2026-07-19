@@ -246,7 +246,7 @@
 													'dateTypeCustom',
 													(event.currentTarget as HTMLInputElement).value
 												)}
-											class="mt-4 w-full rounded-2xl border border-blush-200 bg-white px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="mt-4 w-full rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 										/>
 									{/if}
 								</QuestionCard>
@@ -279,13 +279,13 @@
 												const v = parseInt((e.target as HTMLInputElement).value, 10);
 												planner.setField('budget', isNaN(v) ? 0 : v);
 											}}
-											class="flex-1 rounded-2xl border border-blush-200 bg-white px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="flex-1 rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 										/>
 										<select
 											value={planner.answers.budgetCurrency ?? 'EUR'}
 											onchange={(e) =>
 												planner.setField('budgetCurrency', (e.target as HTMLSelectElement).value)}
-											class="w-36 rounded-2xl border border-blush-200 bg-white px-3 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="w-36 rounded-2xl border border-blush-200 bg-surface px-3 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 										>
 											{#each CURRENCY_OPTIONS as opt}
 												<option value={opt.value}>{opt.label}</option>
@@ -356,7 +356,7 @@
 													'foodCustom',
 													(event.currentTarget as HTMLInputElement).value
 												)}
-											class="mt-4 w-full rounded-2xl border border-blush-200 bg-white px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="mt-4 w-full rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 										/>
 									{/if}
 								</QuestionCard>
@@ -427,7 +427,7 @@
 										value={planner.answers.notes ?? ''}
 										oninput={(event) =>
 											planner.setField('notes', (event.currentTarget as HTMLTextAreaElement).value)}
-										class="w-full resize-none rounded-2xl border border-blush-200 bg-white px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+										class="w-full resize-none rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 									></textarea>
 									<p class="mt-1.5 text-right text-xs text-ink-400">
 										{(planner.answers.notes ?? '').length} / {NOTES_MAX_LENGTH}
@@ -458,7 +458,7 @@
 												)}
 											placeholder={findOptionLabel(DATE_TYPE_OPTIONS, planner.answers.dateType)}
 											maxlength={100}
-											class="w-full rounded-2xl border-2 border-blush-200 bg-white px-4 py-3 text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+											class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-4 py-3 text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
 										/>
 										<p class="mt-1 text-xs text-ink-400">
 											Ha üresen hagyod, a randi típusa alapján generáljuk.

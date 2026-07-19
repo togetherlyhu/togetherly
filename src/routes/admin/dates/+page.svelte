@@ -10,6 +10,13 @@
 		completed: 'bg-green-100 text-green-700',
 		cancelled: 'bg-red-100 text-red-700'
 	};
+
+	const statusLabels: Record<string, string> = {
+		idea: 'Ötlet',
+		planned: 'Tervezve',
+		completed: 'Megvalósítva',
+		cancelled: 'Lemondva'
+	};
 </script>
 
 <svelte:head>
@@ -46,7 +53,7 @@
 										d.status
 									] ?? 'bg-mist-100 text-ink-600'}"
 								>
-									{d.status}
+									{statusLabels[d.status] ?? d.status}
 								</span>
 							</td>
 							<td class="text-ink-400">{d.coupleName ?? '—'}</td>
@@ -68,10 +75,10 @@
 		width: 100%;
 		border-collapse: separate;
 		border-spacing: 0;
-		background: rgba(255, 255, 255, 0.85);
+		background: var(--surface);
 		backdrop-filter: blur(12px);
 		border-radius: 16px;
-		border: 1px solid var(--color-blush-100);
+		border: 1px solid var(--border);
 		overflow: hidden;
 		font-size: 0.9rem;
 	}
@@ -82,19 +89,19 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: var(--color-rosegold-500);
-		background: var(--color-blush-50);
-		border-bottom: 1px solid var(--color-blush-100);
+		color: var(--accent);
+		background: var(--bg-secondary);
+		border-bottom: 1px solid var(--border);
 	}
 	.admin-table td {
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--color-blush-100);
-		color: var(--color-ink-600);
+		border-bottom: 1px solid var(--border);
+		color: var(--text-secondary);
 	}
 	.admin-table tr:last-child td {
 		border-bottom: none;
 	}
 	.admin-table tr:hover td {
-		background: var(--color-blush-50);
+		background: var(--border-muted);
 	}
 </style>

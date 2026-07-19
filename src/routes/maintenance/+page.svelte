@@ -15,4 +15,10 @@
 		<p class="text-ink-600">Jelenleg karbantartást végzünk az oldalon. Hamarosan visszatérünk!</p>
 		<p class="text-sm text-ink-400">Kérjük, próbáld meg később újra.</p>
 	</div>
+	<a
+		href="/auth"
+		class="mt-12 text-xs text-ink-400 opacity-40 transition-opacity hover:opacity-70"
+	>
+		admin
+	</a>
 </div>

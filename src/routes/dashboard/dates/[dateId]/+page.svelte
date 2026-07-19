@@ -227,10 +227,11 @@
 							<div class="memory-header">
 								<h3 class="font-serif text-xl text-ink-900">Emlék</h3>
 								<div class="memory-actions">
-									<a
-										href="/dashboard/dates/{data.date.id}/memory/{memory.id}"
-										class="memory-action-btn"
-									>
+								<a
+									href="/dashboard/dates/{data.date.id}/memory/{memory.id}"
+									class="memory-action-btn"
+									aria-label="Emlék szerkesztése"
+								>
 										<svg
 											class="h-4 w-4"
 											xmlns="http://www.w3.org/2000/svg"
@@ -247,10 +248,11 @@
 									</a>
 									<form method="POST" action="?/deleteMemory" use:enhance>
 										<input type="hidden" name="memoryId" value={memory.id} />
-										<button
-											type="submit"
-											class="memory-action-btn text-red-400 hover:text-red-600"
-											onclick={(e) => {
+									<button
+										type="submit"
+										class="memory-action-btn text-red-400 hover:text-red-600"
+										aria-label="Emlék törlése"
+										onclick={(e) => {
 												e.preventDefault();
 												memoryToDelete = memory.id;
 												showMemoryDeleteDialog = true;
@@ -385,12 +387,15 @@
 
 <style>
 	.page {
+		position: relative;
 		min-height: 100vh;
-		background: linear-gradient(135deg, #fff7fa 0%, #fff5f7 50%, #fce4ec 100%);
-		padding: 2rem 1rem;
+		background: var(--page-gradient);
+		padding: 2rem 1rem 5rem;
 	}
 
 	.container {
+		position: relative;
+		z-index: 10;
 		max-width: 600px;
 		margin: 0 auto;
 	}
@@ -403,14 +408,14 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		color: #666;
+		color: var(--text-secondary);
 		text-decoration: none;
 		font-size: 0.9rem;
 		transition: color 0.2s;
 	}
 
 	.back-link:hover {
-		color: #333;
+		color: var(--text-primary);
 	}
 
 	.title-section {
@@ -422,19 +427,19 @@
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.75rem;
 		font-weight: 700;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0 0 0.25rem;
 	}
 
 	.creator {
 		font-size: 0.9rem;
-		color: #999;
+		color: var(--text-muted);
 		margin: 0;
 	}
 
 	.error {
 		background: #fee;
-		color: #c00;
+		color: var(--danger);
 		padding: 0.75rem 1rem;
 		border-radius: 0.5rem;
 		margin-bottom: 1rem;
@@ -501,7 +506,7 @@
 
 	.detail-label {
 		font-size: 0.75rem;
-		color: #999;
+		color: var(--text-muted);
 		margin: 0 0 0.125rem;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
@@ -509,14 +514,14 @@
 
 	.detail-value {
 		font-size: 0.95rem;
-		color: #333;
+		color: var(--text-primary);
 		font-weight: 500;
 		margin: 0;
 	}
 
 	.detail-sub {
 		font-size: 0.85rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin: 0.125rem 0 0;
 	}
 
@@ -525,7 +530,7 @@
 	}
 
 	.notes-text {
-		color: #555;
+		color: var(--text-secondary);
 		font-style: italic;
 		margin: 0;
 	}
@@ -568,7 +573,7 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 0.5rem;
-		color: #999;
+		color: var(--text-muted);
 		transition: all 0.2s;
 		text-decoration: none;
 		background: none;
@@ -579,7 +584,7 @@
 
 	.memory-action-btn:hover {
 		background: rgba(0, 0, 0, 0.05);
-		color: #333;
+		color: var(--text-primary);
 	}
 
 	.rating {
@@ -591,7 +596,7 @@
 
 	.star {
 		font-size: 1.5rem;
-		color: #ddd;
+		color: var(--text-muted);
 	}
 
 	.star.filled {
@@ -601,11 +606,11 @@
 	.rating-text {
 		margin-left: 0.5rem;
 		font-size: 0.9rem;
-		color: #666;
+		color: var(--text-secondary);
 	}
 
 	.memory-detail {
-		color: #555;
+		color: var(--text-secondary);
 		margin: 0.5rem 0;
 		line-height: 1.6;
 	}

@@ -280,17 +280,17 @@
 	.label {
 		font-size: 0.85rem;
 		font-weight: 500;
-		color: var(--color-ink-600);
+		color: var(--text-secondary);
 	}
 
 	.input {
 		width: 100%;
 		padding: 0.625rem 0.875rem;
-		border: 1.5px solid var(--color-blush-200);
+		border: 1.5px solid var(--border);
 		border-radius: 0.75rem;
 		font-size: 0.95rem;
-		background: #fff;
-		color: var(--color-ink-900);
+		background: var(--surface);
+		color: var(--text-primary);
 		outline: none;
 		transition:
 			border-color 0.2s,
@@ -299,7 +299,7 @@
 	}
 
 	.input:focus {
-		border-color: var(--color-blush-500);
-		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.15);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px rgba(var(--accent), 0.15);
 	}
 </style>

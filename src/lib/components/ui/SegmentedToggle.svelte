@@ -20,7 +20,7 @@
 </script>
 
 <div
-	class="relative grid rounded-2xl border border-blush-200 bg-white p-1.5 shadow-soft"
+	class="relative grid rounded-2xl border border-blush-200 bg-[var(--surface)] p-1.5 shadow-soft"
 	style:grid-template-columns="repeat({options.length}, minmax(0, 1fr))"
 >
 	{#if selectedIndex >= 0}

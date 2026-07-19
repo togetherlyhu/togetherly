@@ -15,7 +15,7 @@
 	}
 
 	html {
-		color-scheme: light;
+		color-scheme: light dark;
 		scroll-behavior: smooth;
 		-webkit-text-size-adjust: 100%;
 		text-size-adjust: 100%;
@@ -26,9 +26,9 @@
 		background:
 			radial-gradient(ellipse 80% 60% at 15% -10%, var(--color-blush-100) 0%, transparent 60%),
 			radial-gradient(ellipse 70% 50% at 100% 0%, var(--color-blush-50) 0%, transparent 55%),
-			var(--color-blush-50);
+			var(--bg);
 		background-attachment: fixed;
-		color: var(--color-ink-900);
+		color: var(--text-primary);
 		font-family: var(--font-sans);
 		-webkit-font-smoothing: antialiased;
 		text-rendering: optimizeLegibility;
@@ -36,7 +36,7 @@
 
 	::selection {
 		background: var(--color-blush-300);
-		color: var(--color-ink-900);
+		color: var(--text-primary);
 	}
 
 	:focus-visible {

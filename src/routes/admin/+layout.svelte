@@ -7,27 +7,48 @@
 		Calendar,
 		BookOpen,
 		Settings,
-		ArrowLeft
+		ArrowLeft,
+		FileText,
+		Bell,
+		ScrollText
 	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { consumeToast } from '$lib/utils/toast';
+	import { onMount } from 'svelte';
+	import { adminNotificationStore } from '$lib/stores/adminNotifications.svelte';
+	import { sseClient } from '$lib/client/sse';
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let { children, data }: { children: Snippet; data: { unreadCount?: number } } = $props();
 
 	$effect(() => {
 		$page.url.pathname;
 		consumeToast();
 	});
 
-	const navItems = [
+	onMount(() => {
+		adminNotificationStore.init();
+		if (data.unreadCount !== undefined) {
+			adminNotificationStore.unreadCount = data.unreadCount;
+		}
+	});
+
+	const navItems = $derived([
 		{ href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
 		{ href: '/admin/couples', label: 'Párok', icon: Heart },
 		{ href: '/admin/participants', label: 'Felhasználók', icon: Users },
 		{ href: '/admin/dates', label: 'Randik', icon: Calendar },
 		{ href: '/admin/memories', label: 'Emlékek', icon: BookOpen },
+		{ href: '/admin/logs', label: 'Naplók', icon: FileText },
+		{ href: '/admin/changelog', label: 'Változásnapló', icon: ScrollText },
+		{
+			href: '/admin/notifications',
+			label: 'Értesítések',
+			icon: Bell,
+			badge: adminNotificationStore.unreadCount
+		},
 		{ href: '/admin/settings', label: 'Beállítások', icon: Settings }
-	];
+	]);
 
 	let sidebarOpen = $state(false);
 
@@ -45,7 +66,7 @@
 		</a>
 		<Logo size="sm" showText />
 		<span class="admin-badge">Admin</span>
-		<button class="hamburger" onclick={() => (sidebarOpen = !sidebarOpen)}>
+		<button class="hamburger" onclick={() => (sidebarOpen = !sidebarOpen)} aria-label="Menü megnyitása">
 			<span class="hamburger-line" class:open={sidebarOpen}></span>
 		</button>
 	</header>
@@ -62,17 +83,20 @@
 			</div>
 		</div>
 		<nav class="sidebar-nav">
-			{#each navItems as item}
-				<a
-					href={item.href}
-					class="nav-item"
-					class:active={isActive(item.href, $page.url.pathname)}
-					onclick={() => (sidebarOpen = false)}
-				>
-					<item.icon class="h-4 w-4" />
-					{item.label}
-				</a>
-			{/each}
+		{#each navItems as item}
+			<a
+				href={item.href}
+				class="nav-item"
+				class:active={isActive(item.href, $page.url.pathname)}
+				onclick={() => (sidebarOpen = false)}
+			>
+				<item.icon class="h-4 w-4" />
+				{item.label}
+				{#if item.badge && item.badge > 0}
+					<span class="nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
+				{/if}
+			</a>
+		{/each}
 		</nav>
 		<div class="sidebar-footer">
 			<p>Admin panel</p>
@@ -82,7 +106,7 @@
 
 	<!-- Overlay for mobile -->
 	{#if sidebarOpen}
-		<button class="sidebar-overlay" onclick={() => (sidebarOpen = false)}></button>
+		<button class="sidebar-overlay" onclick={() => (sidebarOpen = false)} aria-label="Menü bezárása"></button>
 	{/if}
 
 	<!-- Main content -->
@@ -95,7 +119,7 @@
 	.admin-layout {
 		display: flex;
 		min-height: 100vh;
-		background: var(--color-blush-50);
+		background: var(--page-gradient);
 	}
 
 	/* ── Mobile header ─────────────────────────────────────── */
@@ -109,9 +133,9 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 0.75rem 1rem;
-		background: rgba(255, 247, 250, 0.9);
+		background: var(--surface);
 		backdrop-filter: blur(12px);
-		border-bottom: 1px solid var(--color-blush-100);
+		border-bottom: 1px solid var(--border);
 	}
 
 	@media (max-width: 768px) {
@@ -131,7 +155,7 @@
 		display: block;
 		width: 20px;
 		height: 2px;
-		background: var(--color-ink-900);
+		background: var(--text-primary);
 		position: relative;
 		transition: background 0.2s;
 	}
@@ -143,7 +167,7 @@
 		left: 0;
 		width: 100%;
 		height: 2px;
-		background: var(--color-ink-900);
+		background: var(--text-primary);
 		transition: transform 0.2s;
 	}
 
@@ -174,9 +198,9 @@
 		left: 0;
 		bottom: 0;
 		width: 260px;
-		background: rgba(255, 255, 255, 0.85);
+		background: var(--surface);
 		backdrop-filter: blur(16px);
-		border-right: 1px solid var(--color-blush-100);
+		border-right: 1px solid var(--border);
 		z-index: 40;
 		display: flex;
 		flex-direction: column;
@@ -217,13 +241,13 @@
 	.back-link {
 		display: inline-flex;
 		align-items: center;
-		color: var(--color-ink-600);
+		color: var(--text-secondary);
 		text-decoration: none;
 		transition: color 0.2s;
 	}
 
 	.back-link:hover {
-		color: var(--color-ink-900);
+		color: var(--text-primary);
 	}
 
 	.sidebar-nav {
@@ -235,10 +259,10 @@
 	.sidebar-footer {
 		margin-top: auto;
 		padding-top: 1.5rem;
-		border-top: 1px solid var(--color-blush-100);
+		border-top: 1px solid var(--border);
 		text-align: center;
 		font-size: 0.7rem;
-		color: var(--color-ink-400);
+		color: var(--text-muted);
 		line-height: 1.5;
 	}
 
@@ -250,20 +274,36 @@
 		border-radius: 10px;
 		font-size: 0.9rem;
 		font-weight: 500;
-		color: var(--color-ink-600);
+		color: var(--text-secondary);
 		text-decoration: none;
 		transition: all 0.2s;
 	}
 
 	.nav-item:hover {
-		background: var(--color-blush-100);
-		color: var(--color-ink-900);
+		background: var(--border-muted);
+		color: var(--text-primary);
 	}
 
 	.nav-item.active {
 		background: linear-gradient(135deg, var(--color-blush-500), var(--color-rosegold-500));
 		color: white;
 		box-shadow: var(--shadow-glow);
+	}
+
+	.nav-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		margin-left: auto;
+		border-radius: 9px;
+		background: #ef4444;
+		color: white;
+		font-size: 0.65rem;
+		font-weight: 700;
+		line-height: 1;
 	}
 
 	/* ── Overlay ───────────────────────────────────────────── */

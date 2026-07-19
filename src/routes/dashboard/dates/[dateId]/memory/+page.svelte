@@ -124,12 +124,15 @@
 
 <style>
 	.page {
+		position: relative;
 		min-height: 100vh;
-		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
-		padding: 2rem 1rem;
+		background: var(--page-gradient);
+		padding: 2rem 1rem 5rem;
 	}
 
 	.container {
+		position: relative;
+		z-index: 10;
 		max-width: 500px;
 		margin: 0 auto;
 	}
@@ -142,14 +145,14 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		color: #666;
+		color: var(--text-secondary);
 		text-decoration: none;
 		font-size: 0.9rem;
 		transition: color 0.2s;
 	}
 
 	.back-link:hover {
-		color: #333;
+		color: var(--text-primary);
 	}
 
 	.title-section {
@@ -161,19 +164,19 @@
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.75rem;
 		font-weight: 700;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0.75rem 0 0.25rem;
 	}
 
 	.subtitle {
 		font-size: 1rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin: 0;
 	}
 
 	.error {
 		background: #fee;
-		color: #c00;
+		color: var(--danger);
 		padding: 0.75rem 1rem;
 		border-radius: 0.5rem;
 		margin-bottom: 1rem;
@@ -189,18 +192,18 @@
 		display: block;
 		font-size: 0.9rem;
 		font-weight: 500;
-		color: #555;
+		color: var(--text-secondary);
 		margin-bottom: 0.5rem;
 	}
 
 	.input {
 		width: 100%;
 		padding: 0.75rem 1rem;
-		border: 1px solid #f0d0d0;
+		border: 1px solid var(--border);
 		border-radius: 0.5rem;
 		font-size: 1rem;
-		background: #fff;
-		color: #333;
+		background: var(--surface);
+		color: var(--text-primary);
 		transition:
 			border-color 0.2s,
 			box-shadow 0.2s;
@@ -209,7 +212,7 @@
 
 	.input:focus {
 		outline: none;
-		border-color: #e8879e;
+		border-color: var(--accent);
 		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.2);
 	}
 
@@ -226,7 +229,7 @@
 
 	.star {
 		font-size: 2rem;
-		color: #ddd;
+		color: var(--text-muted);
 		cursor: pointer;
 		transition:
 			color 0.15s,
@@ -247,7 +250,7 @@
 
 	.rating-label {
 		font-size: 0.9rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin-left: 0.5rem;
 	}
 

@@ -25,7 +25,7 @@
 
 	const variantClasses: Record<Variant, string> = {
 		solid: 'bg-blush-500 text-white shadow-soft hover:brightness-105',
-		ghost: 'bg-white/70 text-ink-900 hover:bg-white shadow-soft',
+		ghost: 'bg-[var(--surface)]/70 text-ink-900 hover:bg-[var(--surface)] shadow-soft',
 		outline: 'bg-transparent text-ink-900 border border-blush-200 hover:bg-blush-50'
 	};
 

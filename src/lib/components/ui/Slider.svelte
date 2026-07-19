@@ -76,7 +76,7 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: 999px;
-		background: white;
+		background: var(--surface);
 		border: 3px solid var(--color-blush-500);
 		box-shadow: 0 2px 8px rgba(43, 34, 48, 0.15);
 		transition:
@@ -97,7 +97,7 @@
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: 999px;
-		background: white;
+		background: var(--surface);
 		border: 3px solid var(--color-blush-500);
 		box-shadow: 0 2px 8px rgba(43, 34, 48, 0.15);
 		transition:

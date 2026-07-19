@@ -46,7 +46,7 @@
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby={titleId}
-			class="relative w-full max-w-md rounded-t-2xl bg-white p-6 shadow-card sm:rounded-2xl sm:p-8"
+			class="relative w-full max-w-md rounded-t-2xl bg-[var(--surface-elevated)] p-6 shadow-card sm:rounded-2xl sm:p-8"
 			transition:popIn
 		>
 			<button

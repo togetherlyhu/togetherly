@@ -137,6 +137,6 @@
 		transition: background 0.2s;
 	}
 	.admin-link:hover {
-		background: var(--color-blush-50);
+		background: var(--border-muted);
 	}
 </style>

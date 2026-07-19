@@ -67,14 +67,11 @@ export async function updateAppSetting(key: string, value: unknown): Promise<voi
 			key
 		]);
 	} catch (err: any) {
-		logger.error(`updateAppSetting failed for ${key}`, {
-			error: String(err),
-			cause: String(err?.cause)
-		});
+		logger.error({ category: 'Admin', event: 'updateAppSetting failed', metadata: { settingKey: key }, error: err });
 		throw err;
 	}
 
-	logger.info(`App setting updated: ${key}`);
+	logger.info({ category: 'Admin', event: 'App setting updated', metadata: { settingKey: key } });
 }
 
 // ─── Per-Couple Settings ────────────────────────────────────────────────────
@@ -142,7 +139,7 @@ export async function deleteCoupleCascade(coupleId: string): Promise<void> {
 
 	await db.delete(couples).where(eq(couples.id, coupleId));
 
-	logger.info(`Couple cascade-deleted: ${coupleId}`);
+	logger.info({ category: 'Admin', event: 'Couple cascade-deleted', metadata: { coupleId } });
 }
 
 export async function deleteParticipantCascade(participantId: string): Promise<void> {
@@ -161,5 +158,5 @@ export async function deleteParticipantCascade(participantId: string): Promise<v
 		await deleteCoupleCascade(participant.coupleId);
 	}
 
-	logger.info(`Participant cascade-deleted: ${participantId}`);
+	logger.info({ category: 'Admin', event: 'Participant cascade-deleted', metadata: { participantId } });
 }

@@ -24,7 +24,7 @@
 		'active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50',
 		selected
 			? 'border-blush-500 bg-gradient-to-b from-blush-100 to-blush-50 text-blush-700 shadow-glow'
-			: 'border-blush-100 bg-white text-ink-900 hover:-translate-y-0.5 hover:border-blush-300 hover:shadow-card'
+			: 'border-blush-100 bg-[var(--surface)] text-ink-900 hover:-translate-y-0.5 hover:border-blush-300 hover:shadow-card'
 	)}
 >
 	{#if Icon}

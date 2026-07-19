@@ -158,7 +158,7 @@ export async function sendVerificationEmail(recipientEmail: string, code: string
 		text
 	});
 
-	logger.info(`Verification email sent (messageId=${info.messageId}) to ${recipientEmail}`);
+	logger.info({ category: 'Email', event: 'Verification email sent', metadata: { messageId: info.messageId, recipientEmail } });
 }
 
 // ─── Invitation Email ───────────────────────────────────────────────────────
@@ -219,7 +219,7 @@ export async function sendInvitationEmail(
 		text
 	});
 
-	logger.info(`Invitation email sent (messageId=${info.messageId}) to ${recipientEmail}`);
+	logger.info({ category: 'Email', event: 'Invitation email sent', metadata: { messageId: info.messageId, recipientEmail } });
 }
 
 // ─── Date Plan Email ────────────────────────────────────────────────────────
@@ -405,7 +405,7 @@ export async function sendDateCreatedConfirmation(
 		text
 	});
 
-	logger.info(`Date created confirmation sent (messageId=${info.messageId}) to ${recipient.email}`);
+	logger.info({ category: 'Email', event: 'Date created confirmation sent', metadata: { messageId: info.messageId, recipientEmail: recipient.email } });
 }
 
 /** Notification email sent to the partner when someone plans a date for them. */
@@ -450,7 +450,7 @@ export async function sendDatePlannedNotification(
 		text
 	});
 
-	logger.info(`Date planned notification sent (messageId=${info.messageId}) to ${recipient.email}`);
+	logger.info({ category: 'Email', event: 'Date planned notification sent', metadata: { messageId: info.messageId, recipientEmail: recipient.email } });
 }
 
 // ─── Date Change Notification ────────────────────────────────────────────────
@@ -528,9 +528,7 @@ export async function sendDateChangeNotification(
 		text
 	});
 
-	logger.info(
-		`Date ${action} notification sent (messageId=${info.messageId}) to ${recipients.map((r) => r.email).join(', ')}`
-	);
+	logger.info({ category: 'Email', event: 'Date change notification sent', metadata: { action, messageId: info.messageId, recipients: recipients.map((r) => r.email).join(', ') } });
 }
 
 // ─── Couple Name Changed Notification ────────────────────────────────────────
@@ -575,7 +573,5 @@ export async function sendCoupleNameChangedNotification(
 		text
 	});
 
-	logger.info(
-		`Couple name changed notification sent (messageId=${info.messageId}) to ${recipients.map((r) => r.email).join(', ')}`
-	);
+	logger.info({ category: 'Email', event: 'Couple name changed notification sent', metadata: { messageId: info.messageId, recipients: recipients.map((r) => r.email).join(', ') } });
 }

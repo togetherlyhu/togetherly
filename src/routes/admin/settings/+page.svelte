@@ -135,21 +135,21 @@
 	.label {
 		font-size: 0.85rem;
 		font-weight: 500;
-		color: var(--color-ink-600);
+		color: var(--text-secondary);
 	}
 	.input {
 		width: 100%;
 		max-width: 400px;
 		padding: 0.5rem 0.75rem;
 		border-radius: 12px;
-		border: 1px solid var(--color-blush-200);
-		background: white;
+		border: 1px solid var(--border);
+		background: var(--surface);
 		font-size: 0.9rem;
-		color: var(--color-ink-900);
+		color: var(--text-primary);
 		outline: none;
 		transition: border-color 0.2s;
 	}
 	.input:focus {
-		border-color: var(--color-blush-500);
+		border-color: var(--accent);
 	}
 </style>

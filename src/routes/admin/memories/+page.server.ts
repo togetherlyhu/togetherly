@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { requireAdmin } from '$lib/server/services/admin';
 import { setToastCookie } from '$lib/server/services/toast';
+import { logger } from '$lib/server/services/logging/logger';
 import { db } from '$lib/server/db';
 import { memories, dates, couples } from '$lib/server/db/schema';
 import { desc, eq } from 'drizzle-orm';
@@ -43,6 +44,14 @@ export const actions = {
 		if (!memoryId) return;
 
 		await db.delete(memories).where(eq(memories.id, memoryId));
+
+		logger.audit({
+			category: 'Admin',
+			event: 'Memory deleted by admin',
+			userId: locals.participant!.id,
+			metadata: { memoryId }
+		});
+
 		setToastCookie(cookies, 'memory_deleted');
 		throw redirect(302, '/admin/memories');
 	}

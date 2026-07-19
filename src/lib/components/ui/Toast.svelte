@@ -28,7 +28,7 @@
 <div
 	role="status"
 	class={cn(
-		'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border bg-white/95 p-4 shadow-card backdrop-blur',
+		'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border bg-[var(--surface-elevated)]/95 p-4 shadow-card backdrop-blur',
 		variantClasses[toast.variant]
 	)}
 >

@@ -57,10 +57,10 @@
 		width: 100%;
 		border-collapse: separate;
 		border-spacing: 0;
-		background: rgba(255, 255, 255, 0.85);
+		background: var(--surface);
 		backdrop-filter: blur(12px);
 		border-radius: 16px;
-		border: 1px solid var(--color-blush-100);
+		border: 1px solid var(--border);
 		overflow: hidden;
 		font-size: 0.9rem;
 	}
@@ -71,19 +71,19 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: var(--color-rosegold-500);
-		background: var(--color-blush-50);
-		border-bottom: 1px solid var(--color-blush-100);
+		color: var(--accent);
+		background: var(--bg-secondary);
+		border-bottom: 1px solid var(--border);
 	}
 	.admin-table td {
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--color-blush-100);
-		color: var(--color-ink-600);
+		border-bottom: 1px solid var(--border);
+		color: var(--text-secondary);
 	}
 	.admin-table tr:last-child td {
 		border-bottom: none;
 	}
 	.admin-table tr:hover td {
-		background: var(--color-blush-50);
+		background: var(--border-muted);
 	}
 </style>

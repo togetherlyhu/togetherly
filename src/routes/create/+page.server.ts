@@ -29,12 +29,16 @@ export const actions = {
 		const partnerName = formData.get('partnerName')?.toString().trim();
 		const partnerEmail = formData.get('partnerEmail')?.toString().toLowerCase().trim();
 
-		logger.info('Create form submitted', {
-			ownerName: ownerName ?? '(missing)',
-			ownerNameLength: ownerName?.length ?? 0,
-			partnerName: partnerName ?? '(missing)',
-			partnerEmail: partnerEmail ?? '(missing)',
-			allKeys: [...formData.keys()]
+		logger.info({
+			category: 'Space',
+			event: 'Create form submitted',
+			metadata: {
+				ownerName: ownerName ?? '(missing)',
+				ownerNameLength: ownerName?.length ?? 0,
+				partnerName: partnerName ?? '(missing)',
+				partnerEmail: partnerEmail ?? '(missing)',
+				allKeys: [...formData.keys()]
+			}
 		});
 		const favoriteDateTypes = formData.get('favoriteDateTypes')?.toString() || '';
 		const interests = formData.get('interests')?.toString() || '';
@@ -113,16 +117,13 @@ export const actions = {
 			const inviteCode = await createVerificationCode(partner.id);
 			await sendInvitationEmail(partnerEmail, partnerName, ownerName, inviteCode);
 
-			logger.info(`Couple created: ${couple.id} (${ownerName} + ${partnerName})`);
+			logger.info({ category: 'Space', event: 'Couple created', metadata: { coupleId: couple.id, ownerName, partnerName } });
 
 			setToastCookie(cookies, 'couple_created');
 			throw redirect(302, '/dashboard');
 		} catch (e) {
 			if (e && typeof e === 'object' && 'status' in e) throw e;
-			logger.error(
-				'Failed to create couple',
-				e instanceof Error ? { error: e.message } : undefined
-			);
+			logger.error({ category: 'Space', event: 'Failed to create couple', error: e });
 			return fail(500, {
 				error: 'Valami hiba történt. Kérjük, próbáld újra.'
 			});

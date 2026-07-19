@@ -24,6 +24,6 @@
 	}
 
 	.footer-link:hover {
-		color: #e8749e;
+		color: var(--accent);
 	}
 </style>

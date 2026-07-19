@@ -90,7 +90,7 @@
 	}
 </script>
 
-<div class="w-full max-w-sm rounded-2xl border border-blush-100 bg-white p-5 shadow-card">
+<div class="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-card">
 	<div class="mb-4 flex items-center justify-between">
 		<IconButton icon={ChevronLeft} label="Előző hónap" size="sm" onclick={goToPrevMonth} />
 		<p class="font-serif text-lg text-ink-900">{MONTH_NAMES[viewMonth]} {viewYear}</p>

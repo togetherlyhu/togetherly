@@ -2,17 +2,26 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import {
 	findParticipantByEmail,
-	createParticipant,
 	createVerificationCode
 } from '$lib/server/services/auth';
 import { sendVerificationEmail } from '$lib/server/services/email';
 import { checkRateLimit } from '$lib/server/services/rateLimit';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
+import { getSetting } from '$lib/server/config/settings';
+import { isAdminEmail } from '$lib/server/services/admin';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (locals.participant) throw redirect(302, '/dashboard');
-	return {};
+
+	let maintenanceMode = false;
+	try {
+		maintenanceMode = await getSetting('maintenanceMode');
+	} catch {
+		// ignore
+	}
+
+	return { maintenanceMode };
 };
 
 export const actions = {
@@ -34,20 +43,34 @@ export const actions = {
 		}
 
 		try {
-			let participant = await findParticipantByEmail(email);
-
-			if (!participant) {
-				participant = await createParticipant('', email, 'owner');
-				logger.info(`New participant created via auth: ${email}`);
+			let maintenanceMode = false;
+			try {
+				maintenanceMode = await getSetting('maintenanceMode');
+			} catch {
+				// ignore
 			}
 
-			const code = await createVerificationCode(participant.id);
+			if (maintenanceMode && !isAdminEmail(email)) {
+				setToastCookie(cookies, 'maintenance_blocked');
+				return fail(403, {
+					error: 'Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.'
+				});
+			}
+
+			const existingParticipant = await findParticipantByEmail(email);
+			const participantId = existingParticipant?.id ?? null;
+
+			const code = await createVerificationCode(participantId, participantId ? undefined : email);
 			await sendVerificationEmail(email, code);
 
-			throw redirect(302, `/auth/verify?participantId=${participant.id}`);
+			if (existingParticipant) {
+				throw redirect(302, `/auth/verify?participantId=${existingParticipant.id}`);
+			} else {
+				throw redirect(302, `/auth/verify?email=${encodeURIComponent(email)}`);
+			}
 		} catch (e) {
 			if (e && typeof e === 'object' && 'status' in e) throw e;
-			logger.error('Auth error', e instanceof Error ? { error: e.message } : undefined);
+			logger.error({ category: 'Authentication', event: 'Auth error', error: e });
 			setToastCookie(cookies, 'auth_error');
 			return fail(500, {
 				error: 'Valami hiba történt. Kérjük, próbáld újra.'

@@ -2,6 +2,7 @@ import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { requireAdmin } from '$lib/server/services/admin';
 import { setToastCookie } from '$lib/server/services/toast';
+import { logger } from '$lib/server/services/logging/logger';
 import { db } from '$lib/server/db';
 import { dates } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
@@ -141,6 +142,8 @@ export const actions = {
 				updatedAt: new Date()
 			})
 			.where(eq(dates.id, params.dateId));
+
+		logger.audit({ category: 'Admin', event: 'Date updated by admin', userId: locals.participant!.id, metadata: { dateId: params.dateId } });
 
 		setToastCookie(cookies, 'date_updated');
 		throw redirect(302, `/admin/dates/${params.dateId}`);

@@ -346,7 +346,7 @@
 <style>
 	.page {
 		min-height: 100vh;
-		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+		background: var(--page-gradient);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -367,19 +367,19 @@
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 2rem;
 		font-weight: 700;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0 0 0.5rem;
 	}
 
 	.subtitle {
 		font-size: 1rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin: 0;
 	}
 
 	.progress-bar {
 		height: 4px;
-		background: #f0e0e0;
+		background: var(--border);
 		border-radius: 2px;
 		margin-bottom: 1.5rem;
 		overflow: hidden;
@@ -387,14 +387,14 @@
 
 	.progress-fill {
 		height: 100%;
-		background: linear-gradient(90deg, #e8879e, #c98b8e);
+		background: var(--accent);
 		border-radius: 2px;
 		transition: width 0.3s ease;
 	}
 
 	.error {
-		background: #fee;
-		color: #c00;
+		background: var(--bg-secondary);
+		color: var(--danger);
 		padding: 0.75rem 1rem;
 		border-radius: 0.5rem;
 		margin-bottom: 1rem;
@@ -410,18 +410,18 @@
 		display: block;
 		font-size: 0.9rem;
 		font-weight: 500;
-		color: #555;
+		color: var(--text-secondary);
 		margin-bottom: 0.5rem;
 	}
 
 	.input {
 		width: 100%;
 		padding: 0.75rem 1rem;
-		border: 1px solid #f0d0d0;
+		border: 1px solid var(--border);
 		border-radius: 0.5rem;
 		font-size: 1rem;
-		background: #fff;
-		color: #333;
+		background: var(--surface);
+		color: var(--text-primary);
 		transition:
 			border-color 0.2s,
 			box-shadow 0.2s;
@@ -430,13 +430,13 @@
 
 	.input:focus {
 		outline: none;
-		border-color: #e8879e;
-		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.2);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
 	}
 
 	.help {
 		font-size: 0.8rem;
-		color: #999;
+		color: var(--text-muted);
 		margin: 0.5rem 0 0;
 	}
 
@@ -448,22 +448,22 @@
 
 	.chip {
 		padding: 0.5rem 1rem;
-		border: 1px solid #f0d0d0;
+		border: 1px solid var(--border);
 		border-radius: 2rem;
-		background: #fff;
-		color: #666;
+		background: var(--surface);
+		color: var(--text-secondary);
 		font-size: 0.85rem;
 		cursor: pointer;
 		transition: all 0.2s;
 	}
 
 	.chip:hover {
-		border-color: #e8879e;
-		color: #e8879e;
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.chip.selected {
-		background: linear-gradient(135deg, #e8879e, #c98b8e);
+		background: var(--accent);
 		color: #fff;
 		border-color: transparent;
 	}

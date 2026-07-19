@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Home, Calendar, Heart, Lightbulb, Shield, LogOut } from 'lucide-svelte';
+	import { theme } from '$lib/stores/theme.svelte';
 
 	interface Props {
 		activeTab: 'home' | 'calendar';
@@ -29,6 +30,26 @@
 		<Lightbulb class="h-5 w-5" />
 		<span>Ötletek</span>
 	</span>
+	<button type="button" class="bottom-nav-item theme-toggle" onclick={() => theme.cycle()} aria-label="Téma váltás">
+		{#if theme.resolved === 'dark'}
+			<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+			</svg>
+		{:else}
+			<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<circle cx="12" cy="12" r="5"/>
+				<line x1="12" y1="1" x2="12" y2="3"/>
+				<line x1="12" y1="21" x2="12" y2="23"/>
+				<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+				<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+				<line x1="1" y1="12" x2="3" y2="12"/>
+				<line x1="21" y1="12" x2="23" y2="12"/>
+				<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+				<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+			</svg>
+		{/if}
+		<span>{theme.mode === 'system' ? 'Rendszer' : theme.resolved === 'dark' ? 'Sötét' : 'Világos'}</span>
+	</button>
 	{#if isAdmin}
 		<a href="/admin" class="bottom-nav-item">
 			<Shield class="h-5 w-5" />
@@ -53,9 +74,9 @@
 		display: flex;
 		justify-content: center;
 		gap: 0;
-		background: rgba(255, 255, 255, 0.9);
+		background: var(--surface);
 		backdrop-filter: blur(16px);
-		border-top: 1px solid #f0d0d0;
+		border-top: 1px solid var(--border);
 		padding: 0.5rem 0.5rem;
 		padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 		z-index: 50;
@@ -69,7 +90,7 @@
 		padding: 0.4rem 0.75rem;
 		border-radius: 0.75rem;
 		text-decoration: none;
-		color: #999;
+		color: var(--text-muted);
 		font-size: 0.65rem;
 		font-weight: 500;
 		transition: all 0.2s;
@@ -78,12 +99,12 @@
 	}
 
 	.bottom-nav-item:hover {
-		color: #e8879e;
+		color: var(--accent);
 		background: rgba(232, 135, 158, 0.08);
 	}
 
 	.bottom-nav-item.active {
-		color: #e8879e;
+		color: var(--accent);
 		background: rgba(232, 135, 158, 0.1);
 	}
 
@@ -93,6 +114,13 @@
 	}
 
 	.logout-btn {
+		background: none;
+		border: none;
+		cursor: pointer;
+		font: inherit;
+	}
+
+	.theme-toggle {
 		background: none;
 		border: none;
 		cursor: pointer;
@@ -118,7 +146,7 @@
 			width: 4px;
 			height: 4px;
 			border-radius: 50%;
-			background: #e8749e;
+			background: var(--accent);
 			position: absolute;
 			bottom: 0.1rem;
 		}

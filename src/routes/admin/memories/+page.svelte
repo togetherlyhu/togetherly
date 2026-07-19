@@ -4,7 +4,7 @@
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import type { PageData } from './$types';
-	import { Trash2 } from 'lucide-svelte';
+	import { Pencil, Trash2 } from 'lucide-svelte';
 
 	let { data }: { data: PageData } = $props();
 	let showDeleteDialog = $state(false);
@@ -59,8 +59,16 @@
 							<td class="text-ink-400">
 								{m.createdAt ? new Date(m.createdAt).toLocaleDateString('hu-HU') : '—'}
 							</td>
-							<td class="text-right">
-								<button
+						<td class="text-right">
+							<a
+								href="/admin/memories/{m.id}"
+								class="inline-flex rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blush-100 hover:text-blush-600"
+								aria-label="Szerkesztés"
+							>
+								<Pencil class="h-4 w-4" />
+							</a>
+							<button
+								aria-label="Törlés"
 									class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-red-50 hover:text-red-600"
 									onclick={() => {
 										memoryToDelete = m.id;
@@ -143,10 +151,10 @@
 		width: 100%;
 		border-collapse: separate;
 		border-spacing: 0;
-		background: rgba(255, 255, 255, 0.85);
+		background: var(--surface);
 		backdrop-filter: blur(12px);
 		border-radius: 16px;
-		border: 1px solid var(--color-blush-100);
+		border: 1px solid var(--border);
 		overflow: hidden;
 		font-size: 0.9rem;
 	}
@@ -157,19 +165,19 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: var(--color-rosegold-500);
-		background: var(--color-blush-50);
-		border-bottom: 1px solid var(--color-blush-100);
+		color: var(--accent);
+		background: var(--bg-secondary);
+		border-bottom: 1px solid var(--border);
 	}
 	.admin-table td {
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--color-blush-100);
-		color: var(--color-ink-600);
+		border-bottom: 1px solid var(--border);
+		color: var(--text-secondary);
 	}
 	.admin-table tr:last-child td {
 		border-bottom: none;
 	}
 	.admin-table tr:hover td {
-		background: var(--color-blush-50);
+		background: var(--border-muted);
 	}
 </style>

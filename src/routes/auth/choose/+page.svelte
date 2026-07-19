@@ -48,7 +48,7 @@
 <style>
 	.page {
 		min-height: 100vh;
-		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+		background: var(--page-gradient);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -69,13 +69,13 @@
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 2rem;
 		font-weight: 700;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0 0 0.5rem;
 	}
 
 	.subtitle {
 		font-size: 1rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin: 0;
 	}
 
@@ -111,7 +111,7 @@
 		width: 3rem;
 		height: 3rem;
 		border-radius: 12px;
-		background: linear-gradient(135deg, #e8879e, #c98b8e);
+		background: var(--accent);
 		color: white;
 	}
 
@@ -122,13 +122,13 @@
 	.choice-title {
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.25rem;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0;
 	}
 
 	.choice-desc {
 		font-size: 0.9rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin: 0;
 		line-height: 1.5;
 	}

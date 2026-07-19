@@ -1,16 +1,23 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.png';
 	import logo from '$lib/assets/logo.png';
+	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import { navigating } from '$app/state';
 	import { motionPreference } from '$lib/stores/motionPreference.svelte';
+	import { theme } from '$lib/stores/theme.svelte';
 	import ToastContainer from '$lib/components/ui/ToastContainer.svelte';
+	import { initErrorCapture } from '$lib/client/errorCapture';
 
 	let { children } = $props();
 
 	$effect(() => {
 		motionPreference.init();
+		theme.init();
+	});
+
+	onMount(() => {
+		initErrorCapture();
 	});
 
 	onNavigate((navigation) => {
@@ -26,8 +33,6 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
-	<link rel="icon" type="image/png" href={logo} />
 	<meta name="theme-color" content="#FFF5F7" />
 	<meta
 		name="description"
@@ -94,7 +99,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(255, 245, 247, 0.85);
+		background: var(--surface);
+		opacity: 0.9;
 		backdrop-filter: blur(4px);
 	}
 

@@ -24,7 +24,19 @@
 	let { data }: { data: PageData } = $props();
 
 	let editingName = $state(false);
-	let spaceNameValue = $state(data.couple.displayName || '');
+	let spaceNameValue = $state('');
+	let hour = $state(new Date().getHours());
+
+	function getGreeting(h: number): string {
+		if (h >= 5 && h < 12) return 'Jó reggelt';
+		if (h >= 12 && h < 18) return 'Jó napot';
+		if (h >= 18 && h < 22) return 'Jó estét';
+		return 'Szép álmokat';
+	}
+
+	$effect(() => {
+		spaceNameValue = data.couple.displayName || '';
+	});
 	let nameInput: HTMLInputElement | undefined = $state();
 	let searchQuery = $state('');
 	let statusFilter = $state<string | null>(null);
@@ -34,6 +46,10 @@
 
 	onMount(() => {
 		consumeToast();
+		const interval = setInterval(() => {
+			hour = new Date().getHours();
+		}, 5 * 60 * 1000);
+		return () => clearInterval(interval);
 	});
 
 	function startEditing() {
@@ -114,7 +130,7 @@
 		</header>
 
 		<div class="welcome">
-			<h1 class="title">Szép napot, {data.participantName || ' kedves'}!</h1>
+			<h1 class="title">{getGreeting(hour)}, {data.participantName || ' kedves'}!</h1>
 			<div class="space-name-row">
 				{#if editingName}
 					<form
@@ -293,12 +309,15 @@
 
 <style>
 	.page {
+		position: relative;
 		min-height: 100vh;
-		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+		background: var(--page-gradient);
 		padding: 2rem 1rem 5rem;
 	}
 
 	.container {
+		position: relative;
+		z-index: 10;
 		max-width: 600px;
 		margin: 0 auto;
 	}
@@ -325,13 +344,13 @@
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.75rem;
 		font-weight: 700;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0 0 0.5rem;
 	}
 
 	.subtitle {
 		font-size: 0.95rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin: 0.25rem 0;
 	}
 
@@ -349,7 +368,7 @@
 		background: none;
 		border: none;
 		cursor: pointer;
-		color: #999;
+		color: var(--text-muted);
 		padding: 0.15rem;
 		border-radius: 0.25rem;
 		display: inline-flex;
@@ -359,7 +378,7 @@
 	}
 
 	.edit-name-btn:hover {
-		color: #e8879e;
+		color: var(--accent);
 	}
 
 	.space-name-form {
@@ -372,11 +391,11 @@
 
 	.space-name-input {
 		padding: 0.4rem 0.75rem;
-		border: 1px solid #f0d0d0;
+		border: 1px solid var(--border);
 		border-radius: 0.5rem;
 		font-size: 0.95rem;
-		background: #fff;
-		color: #333;
+		background: var(--surface);
+		color: var(--text-primary);
 		text-align: center;
 		max-width: 260px;
 		flex: 1;
@@ -384,7 +403,7 @@
 
 	.space-name-input:focus {
 		outline: none;
-		border-color: #e8879e;
+		border-color: var(--accent);
 		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.2);
 	}
 
@@ -409,11 +428,11 @@
 	.search-input {
 		width: 100%;
 		padding: 0.625rem 2.25rem 0.625rem 0.875rem;
-		border: 1.5px solid #e8d0d5;
+		border: 1.5px solid var(--border);
 		border-radius: 0.75rem;
 		font-size: 0.875rem;
-		background: #fff;
-		color: #2b2230;
+		background: var(--surface);
+		color: var(--text-primary);
 		outline: none;
 		transition:
 			border-color 0.2s,
@@ -422,11 +441,11 @@
 	}
 
 	.search-input::placeholder {
-		color: #9c939c;
+		color: var(--text-muted);
 	}
 
 	.search-input:focus {
-		border-color: #e8879e;
+		border-color: var(--accent);
 		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.15);
 	}
 
@@ -438,7 +457,7 @@
 		background: none;
 		border: none;
 		cursor: pointer;
-		color: #9c939c;
+		color: var(--text-muted);
 		padding: 0.25rem;
 		border-radius: 0.25rem;
 		display: flex;
@@ -448,7 +467,7 @@
 	}
 
 	.search-clear:hover {
-		color: #e8749e;
+		color: var(--accent);
 	}
 
 	.filter-row {
@@ -461,16 +480,16 @@
 	.filter-divider {
 		width: 1px;
 		height: 1rem;
-		background: #e8d0d5;
+		background: var(--border);
 		margin: 0 0.125rem;
 	}
 
 	.filter-chip {
 		padding: 0.3rem 0.7rem;
 		border-radius: 1rem;
-		border: 1.5px solid #e8d0d5;
-		background: white;
-		color: #6e6570;
+		border: 1.5px solid var(--border);
+		background: var(--surface);
+		color: var(--text-secondary);
 		font-size: 0.75rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -479,8 +498,8 @@
 	}
 
 	.filter-chip:hover {
-		border-color: #e8879e;
-		color: #e8879e;
+		border-color: var(--accent);
+		color: var(--accent);
 	}
 
 	.filter-chip.active {
@@ -497,7 +516,7 @@
 		border-radius: 1rem;
 		border: none;
 		background: none;
-		color: #9c939c;
+		color: var(--text-muted);
 		font-size: 0.7rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -505,7 +524,7 @@
 	}
 
 	.filter-clear:hover {
-		color: #e8749e;
+		color: var(--accent);
 	}
 
 	.section-header {
@@ -519,7 +538,7 @@
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.25rem;
 		font-weight: 600;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0;
 		display: flex;
 		align-items: center;
@@ -531,7 +550,7 @@
 	}
 
 	.empty-text {
-		color: #999;
+		color: var(--text-muted);
 		margin-bottom: 1rem;
 	}
 
@@ -561,7 +580,7 @@
 	.date-title {
 		font-size: 1.1rem;
 		font-weight: 600;
-		color: #333;
+		color: var(--text-primary);
 		margin: 0;
 	}
 
@@ -577,7 +596,7 @@
 
 	.date-info {
 		font-size: 0.9rem;
-		color: #666;
+		color: var(--text-secondary);
 		margin: 0;
 	}
 </style>

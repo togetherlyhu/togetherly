@@ -3,6 +3,7 @@ import type { PageServerLoad, Actions } from './$types';
 import { requireAdmin, getAppSettings } from '$lib/server/services/admin';
 import { setSetting } from '$lib/server/config/settings';
 import { pool } from '$lib/server/db';
+import { logger } from '$lib/server/services/logging/logger';
 import { setToastCookie } from '$lib/server/services/toast';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -40,6 +41,13 @@ export const actions = {
 		await setSetting('maxMemoriesPerDate', maxMemoriesPerDate);
 		await setSetting('maintenanceMode', maintenanceMode);
 
+		logger.audit({
+			category: 'Admin',
+			event: 'App settings updated',
+			userId: locals.participant!.id,
+			metadata: { appName, baseUrl, maxMemoriesPerDate, maintenanceMode }
+		});
+
 		setToastCookie(cookies, 'setting_updated');
 		throw redirect(303, '/admin/settings');
 	},
@@ -74,6 +82,13 @@ export const actions = {
 			new Date(),
 			coupleId
 		]);
+
+		logger.audit({
+			category: 'Admin',
+			event: 'Couple settings updated',
+			userId: locals.participant!.id,
+			metadata: { coupleId, key, value: valueRaw }
+		});
 
 		return { success: true };
 	}

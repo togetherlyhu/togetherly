@@ -3,6 +3,35 @@
  * Everything here is exposed as Tailwind utilities via the `@theme` directive
  * (e.g. `--color-blush-300` becomes `bg-blush-300`, `text-blush-300`, ...).
  */
+
+/* ── Light-mode semantic tokens (overridden by .dark in dark.css) ── */
+:root {
+	--bg: #fff7fa;
+	--bg-secondary: #fff5f7;
+	--surface: #ffffff;
+	--surface-elevated: #ffffff;
+
+	--border: #ffc0cb;
+	--border-muted: #ffe4ec;
+
+	--text-primary: #2b2230;
+	--text-secondary: #6e6570;
+	--text-muted: #9c939c;
+
+	--accent: #e8749e;
+	--accent-hover: #f088ad;
+	--accent-active: #d95f8f;
+	--accent-glow: rgba(232, 116, 158, 0.25);
+
+	--success: #16a34a;
+	--warning: #d97706;
+	--danger: #dc2626;
+	--info: #2563eb;
+
+	--page-gradient: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+	--page-gradient-subtle: linear-gradient(135deg, #fff 0%, #fff7fa 100%);
+}
+
 @theme {
 	/* Typography */
 	--font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;

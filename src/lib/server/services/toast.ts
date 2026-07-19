@@ -23,7 +23,13 @@ export type ToastKey =
 	| 'date_updated'
 	| 'date_deleted'
 	| 'setting_updated'
-	| 'admin_action_error';
+	| 'admin_action_error'
+	| 'maintenance_blocked'
+	| 'changelog_created'
+	| 'changelog_updated'
+	| 'changelog_deleted'
+	| 'changelog_published'
+	| 'changelog_duplicated';
 
 export const TOAST_COOKIE = 'togetherly_toast';
 

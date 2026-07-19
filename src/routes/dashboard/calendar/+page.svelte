@@ -305,12 +305,15 @@
 
 <style>
 	.page {
+		position: relative;
 		min-height: 100vh;
-		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+		background: var(--page-gradient);
 		padding: 2rem 1rem 5rem;
 	}
 
 	.container {
+		position: relative;
+		z-index: 10;
 		max-width: 500px;
 		margin: 0 auto;
 	}
@@ -333,8 +336,8 @@
 	}
 
 	.calendar-card {
-		background: white;
-		border: 1px solid #ffe4ec;
+		background: var(--surface);
+		border: 1px solid var(--border);
 		border-radius: 1.25rem;
 		padding: 1.25rem;
 		box-shadow:
@@ -357,19 +360,19 @@
 
 	.today-btn {
 		background: none;
-		border: 1px solid #f0d0d0;
+		border: 1px solid var(--border);
 		border-radius: 0.5rem;
 		padding: 0.15rem 0.5rem;
 		font-size: 0.7rem;
 		font-weight: 500;
-		color: #e8879e;
+		color: var(--accent);
 		cursor: pointer;
 		transition: all 0.2s;
 	}
 
 	.today-btn:hover {
-		background: #fff5f7;
-		border-color: #e8879e;
+		background: var(--bg-secondary);
+		border-color: var(--accent);
 	}
 
 	.weekday-header {
@@ -378,7 +381,7 @@
 		text-align: center;
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: #9c939c;
+		color: var(--text-muted);
 		margin-bottom: 0.25rem;
 	}
 
@@ -407,15 +410,15 @@
 		position: relative;
 		font-size: 0.875rem;
 		font-weight: 500;
-		color: #2b2230;
+		color: var(--text-primary);
 	}
 
 	.day-cell:hover {
-		background: #fff7fa;
+		background: var(--bg-secondary);
 	}
 
 	.day-cell.today {
-		border: 1.5px solid #f8c8dc;
+		border: 1.5px solid var(--border);
 	}
 
 	.day-cell.selected {
@@ -455,14 +458,14 @@
 	.dot-overflow {
 		font-size: 0.5rem;
 		font-weight: 600;
-		color: #9c939c;
+		color: var(--text-muted);
 		line-height: 1;
 	}
 
 	.day-popover {
 		margin-top: 1rem;
-		background: white;
-		border: 1px solid #ffe4ec;
+		background: var(--surface);
+		border: 1px solid var(--border);
 		border-radius: 1rem;
 		padding: 1rem;
 		box-shadow:
@@ -473,7 +476,7 @@
 	.day-popover-label {
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: #6e6570;
+		color: var(--text-secondary);
 		text-transform: capitalize;
 		margin: 0 0 0.75rem;
 	}
@@ -494,13 +497,13 @@
 	.day-popover-date-card {
 		padding: 0.5rem 0.75rem;
 		border-radius: 0.75rem;
-		background: #fff7fa;
-		border: 1px solid #ffe4ec;
+		background: var(--bg-secondary);
+		border: 1px solid var(--border);
 		transition: background 0.15s;
 	}
 
 	.day-popover-date-card:hover {
-		background: #ffe4ec;
+		background: var(--border);
 	}
 
 	.day-popover-date-header {
@@ -513,7 +516,7 @@
 	.day-popover-date-title {
 		font-size: 0.9rem;
 		font-weight: 600;
-		color: #2b2230;
+		color: var(--text-primary);
 		margin: 0;
 	}
 
@@ -529,7 +532,7 @@
 
 	.day-popover-date-time {
 		font-size: 0.75rem;
-		color: #6e6570;
+		color: var(--text-secondary);
 		margin: 0.15rem 0 0;
 	}
 
@@ -567,7 +570,7 @@
 
 	.month-dates-empty {
 		text-align: center;
-		color: #9c939c;
+		color: var(--text-muted);
 		font-size: 0.9rem;
 		padding: 1.5rem 1rem;
 		margin: 0;
@@ -584,8 +587,8 @@
 		justify-content: space-between;
 		align-items: center;
 		gap: 0.75rem;
-		background: white;
-		border: 1px solid #ffe4ec;
+		background: var(--surface);
+		border: 1px solid var(--border);
 		border-radius: 1rem;
 		padding: 0.75rem 1rem;
 		box-shadow:
@@ -613,13 +616,13 @@
 	.month-date-day {
 		font-size: 0.8rem;
 		font-weight: 500;
-		color: #6e6570;
+		color: var(--text-secondary);
 		text-transform: capitalize;
 	}
 
 	.month-date-time {
 		font-size: 0.7rem;
-		color: #9c939c;
+		color: var(--text-muted);
 	}
 
 	.month-date-right {
@@ -634,7 +637,7 @@
 	.month-date-title {
 		font-size: 0.95rem;
 		font-weight: 600;
-		color: #2b2230;
+		color: var(--text-primary);
 		margin: 0;
 		white-space: nowrap;
 		overflow: hidden;
@@ -648,7 +651,7 @@
 	}
 
 	.empty-text {
-		color: #9c939c;
+		color: var(--text-muted);
 		margin-bottom: 1rem;
 	}
 </style>

@@ -1,0 +1,17 @@
+import { json } from '@sveltejs/kit';
+import { validateSession, SESSION_COOKIE_NAME } from '$lib/server/services/auth';
+import { deleteNotification } from '$lib/server/services/logging/dispatcher';
+import type { RequestHandler } from '@sveltejs/kit';
+
+export const DELETE: RequestHandler = async ({ params, cookies }) => {
+	const sessionToken = cookies.get(SESSION_COOKIE_NAME);
+	if (!sessionToken) return json({ error: 'Unauthorized' }, { status: 401 });
+
+	const result = await validateSession(sessionToken);
+	if (!result || result.participant.role !== 'admin') {
+		return json({ error: 'Forbidden' }, { status: 403 });
+	}
+
+	await deleteNotification(params.notificationId as string);
+	return json({ ok: true });
+};

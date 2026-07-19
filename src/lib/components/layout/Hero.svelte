@@ -31,7 +31,7 @@
 	{#if mounted}
 		<span
 			in:fly={{ y: 14, duration: 500, easing: quintOut }}
-			class="mb-5 inline-flex items-center gap-2 rounded-full border border-blush-200 bg-white/70 px-4 py-1.5 text-sm font-medium text-blush-700 shadow-soft backdrop-blur"
+			class="mb-5 inline-flex items-center gap-2 rounded-full border border-blush-200 bg-[var(--surface)]/70 px-4 py-1.5 text-sm font-medium text-blush-700 shadow-soft backdrop-blur"
 		>
 			<Logo size="sm" />
 			{eyebrow}

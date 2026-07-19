@@ -89,10 +89,7 @@ export const actions = {
 
 			await Promise.all(emailPromises);
 		} catch (err) {
-			logger.error(
-				'Failed to send date plan email',
-				err instanceof Error ? { error: err.message } : undefined
-			);
+			logger.error({ category: 'Email', event: 'Failed to send date plan email', error: err });
 			return fail(500, {
 				errors: [
 					{
@@ -129,10 +126,7 @@ export const actions = {
 				icsContent
 			});
 		} catch (err) {
-			logger.error(
-				'Failed to insert date into database',
-				err instanceof Error ? { error: err.message } : undefined
-			);
+			logger.error({ category: 'Date', event: 'Failed to insert date into database', error: err });
 			return fail(500, {
 				errors: [
 					{
@@ -143,6 +137,14 @@ export const actions = {
 				]
 			});
 		}
+
+		logger.audit({
+			category: 'Date',
+			event: 'Date created',
+			userId: locals.participant.id,
+			spaceId: locals.couple.id,
+			metadata: { dateId: planId, title }
+		});
 
 		throw redirect(303, `/plan/success?planId=${planId}`);
 	}

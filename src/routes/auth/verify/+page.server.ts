@@ -4,35 +4,48 @@ import {
 	verifyCode,
 	createSession,
 	createVerificationCode,
-	SESSION_COOKIE_NAME
+	SESSION_COOKIE_NAME,
+	findParticipantByEmail
 } from '$lib/server/services/auth';
 import { sendVerificationEmail } from '$lib/server/services/email';
 import { checkRateLimit } from '$lib/server/services/rateLimit';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
+import { getSetting } from '$lib/server/config/settings';
+import { isAdminEmail } from '$lib/server/services/admin';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	if (locals.participant) throw redirect(302, '/dashboard');
 
 	const participantId = url.searchParams.get('participantId');
+	const email = url.searchParams.get('email');
 	const coupleCreated = url.searchParams.get('coupleCreated') === '1';
-	if (!participantId) throw redirect(302, '/auth');
 
-	return { participantId, coupleCreated };
+	if (!participantId && !email) throw redirect(302, '/auth');
+
+	let maintenanceMode = false;
+	try {
+		maintenanceMode = await getSetting('maintenanceMode');
+	} catch {
+		// ignore
+	}
+
+	return { participantId, email, coupleCreated, maintenanceMode };
 };
 
 export const actions = {
 	verify: async ({ request, cookies }) => {
 		const formData = await request.formData();
-		const participantId = formData.get('participantId')?.toString();
+		const participantId = formData.get('participantId')?.toString() || null;
+		const email = formData.get('email')?.toString() || null;
 		const code = formData.get('code')?.toString().trim();
 
-		if (!participantId || !code) {
+		if ((!participantId && !email) || !code) {
 			setToastCookie(cookies, 'auth_error');
 			return fail(400, { error: 'Hiányzó adatok.', step: 'verify' });
 		}
 
-		const rateLimitKey = `verify:${participantId}`;
+		const rateLimitKey = participantId ? `verify:${participantId}` : `verify:${email}`;
 		if (!checkRateLimit(rateLimitKey, 5, 15 * 60 * 1000)) {
 			setToastCookie(cookies, 'rate_limited');
 			return fail(429, {
@@ -41,7 +54,47 @@ export const actions = {
 			});
 		}
 
-		const result = await verifyCode(participantId, code);
+		try {
+			let maintenanceMode = false;
+			try {
+				maintenanceMode = await getSetting('maintenanceMode');
+			} catch {
+				// ignore
+			}
+
+			if (maintenanceMode) {
+				if (participantId) {
+					const { db } = await import('$lib/server/db');
+					const { participants } = await import('$lib/server/db/schema');
+					const { eq } = await import('drizzle-orm');
+
+					const [participant] = await db
+						.select({ email: participants.email })
+						.from(participants)
+						.where(eq(participants.id, participantId))
+						.limit(1);
+
+					if (!participant || !isAdminEmail(participant.email)) {
+						setToastCookie(cookies, 'maintenance_blocked');
+						return fail(403, {
+							error: 'Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.',
+							step: 'verify'
+						});
+					}
+				} else if (email && !isAdminEmail(email)) {
+					setToastCookie(cookies, 'maintenance_blocked');
+					return fail(403, {
+						error: 'Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.',
+						step: 'verify'
+					});
+				}
+			}
+		} catch (e) {
+			if (e && typeof e === 'object' && 'status' in e) throw e;
+			logger.error({ category: 'Authentication', event: 'Maintenance check error in verify', error: e });
+		}
+
+		const result = await verifyCode(participantId, code, email ?? undefined);
 
 		if (!result.success) {
 			setToastCookie(cookies, 'auth_error');
@@ -51,7 +104,9 @@ export const actions = {
 			});
 		}
 
-		const sessionToken = await createSession(participantId);
+		const actualParticipantId = result.participantId!;
+
+		const sessionToken = await createSession(actualParticipantId);
 
 		cookies.set(SESSION_COOKIE_NAME, sessionToken, {
 			path: '/',
@@ -70,7 +125,7 @@ export const actions = {
 			const [participant] = await db
 				.select({ email: participants.email, role: participants.role })
 				.from(participants)
-				.where(eq(participants.id, participantId))
+				.where(eq(participants.id, actualParticipantId))
 				.limit(1);
 
 			if (
@@ -82,7 +137,7 @@ export const actions = {
 				await db
 					.update(participants)
 					.set({ role: 'admin' })
-					.where(eq(participants.id, participantId));
+					.where(eq(participants.id, actualParticipantId));
 			}
 		} catch {
 			// best-effort; don't block login
@@ -94,14 +149,15 @@ export const actions = {
 
 	resend: async ({ request, cookies }) => {
 		const formData = await request.formData();
-		const participantId = formData.get('participantId')?.toString();
+		const participantId = formData.get('participantId')?.toString() || null;
+		const email = formData.get('email')?.toString() || null;
 
-		if (!participantId) {
+		if (!participantId && !email) {
 			setToastCookie(cookies, 'auth_error');
 			return fail(400, { error: 'Hiányzó adatok.', step: 'resend' });
 		}
 
-		const rateLimitKey = `resend:${participantId}`;
+		const rateLimitKey = participantId ? `resend:${participantId}` : `resend:${email}`;
 		if (!checkRateLimit(rateLimitKey, 3, 15 * 60 * 1000)) {
 			setToastCookie(cookies, 'rate_limited');
 			return fail(429, {
@@ -111,28 +167,62 @@ export const actions = {
 		}
 
 		try {
-			const { db } = await import('$lib/server/db');
-			const { participants } = await import('$lib/server/db/schema');
-			const { eq } = await import('drizzle-orm');
+			let targetEmail: string | null = null;
 
-			const [participant] = await db
-				.select()
-				.from(participants)
-				.where(eq(participants.id, participantId))
-				.limit(1);
+			if (participantId) {
+				const { db } = await import('$lib/server/db');
+				const { participants } = await import('$lib/server/db/schema');
+				const { eq } = await import('drizzle-orm');
 
-			if (!participant) {
+				const [participant] = await db
+					.select({ email: participants.email })
+					.from(participants)
+					.where(eq(participants.id, participantId))
+					.limit(1);
+
+				if (!participant) {
+					setToastCookie(cookies, 'auth_error');
+					return fail(400, { error: 'Nem található ilyen felhasználó.', step: 'resend' });
+				}
+
+				targetEmail = participant.email;
+			} else if (email) {
+				targetEmail = email;
+			}
+
+			if (!targetEmail) {
 				setToastCookie(cookies, 'auth_error');
 				return fail(400, { error: 'Nem található ilyen felhasználó.', step: 'resend' });
 			}
 
-			const code = await createVerificationCode(participantId);
-			await sendVerificationEmail(participant.email, code);
+			let maintenanceMode = false;
+			try {
+				maintenanceMode = await getSetting('maintenanceMode');
+			} catch {
+				// ignore
+			}
+
+			if (maintenanceMode && !isAdminEmail(targetEmail)) {
+				setToastCookie(cookies, 'maintenance_blocked');
+				return fail(403, {
+					error: 'Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.',
+					step: 'resend'
+				});
+			}
+
+			if (participantId) {
+				const code = await createVerificationCode(participantId);
+				await sendVerificationEmail(targetEmail, code);
+			} else {
+				const existing = await findParticipantByEmail(targetEmail);
+				const code = await createVerificationCode(existing?.id ?? null, existing ? undefined : targetEmail);
+				await sendVerificationEmail(targetEmail, code);
+			}
 
 			setToastCookie(cookies, 'resend_success');
 			return { success: true, step: 'resend' };
 		} catch (e) {
-			logger.error('Resend code error', e instanceof Error ? { error: e.message } : undefined);
+			logger.error({ category: 'Authentication', event: 'Resend code error', error: e });
 			setToastCookie(cookies, 'auth_error');
 			return fail(500, { error: 'Valami hiba történt. Próbáld újra.', step: 'resend' });
 		}

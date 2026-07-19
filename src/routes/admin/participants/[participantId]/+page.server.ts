@@ -2,6 +2,7 @@ import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { requireAdmin, deleteParticipantCascade } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
+import { logger } from '$lib/server/services/logging/logger';
 import { participants, couples, sessions } from '$lib/server/db/schema';
 import { eq, desc } from 'drizzle-orm';
 
@@ -46,7 +47,21 @@ export const actions = {
 			return fail(400, { error: 'Érvénytelen szerep.' });
 		}
 
+		const [existing] = await db
+			.select({ role: participants.role })
+			.from(participants)
+			.where(eq(participants.id, params.participantId))
+			.limit(1);
+		const oldRole = existing?.role ?? null;
+
 		await db.update(participants).set({ role }).where(eq(participants.id, params.participantId));
+
+		logger.audit({
+			category: 'Admin',
+			event: 'Participant role changed',
+			userId: locals.participant!.id,
+			metadata: { participantId: params.participantId, oldRole, newRole: role }
+		});
 
 		return { success: true };
 	},
@@ -55,6 +70,14 @@ export const actions = {
 		requireAdmin(locals.isAdmin);
 
 		await deleteParticipantCascade(params.participantId);
+
+		logger.audit({
+			category: 'Admin',
+			event: 'Participant deleted',
+			userId: locals.participant!.id,
+			metadata: { participantId: params.participantId }
+		});
+
 		throw redirect(302, '/admin/participants');
 	}
 } satisfies Actions;

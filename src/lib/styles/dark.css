@@ -1,0 +1,106 @@
+/**
+ * Dark-mode overrides.
+ * Applied when <html> has the `.dark` class (set by the theme store).
+ */
+.dark {
+	/* ── Surface palette ── */
+	--bg: #0f1012;
+	--bg-secondary: #16181d;
+	--surface: #1b1d22;
+	--surface-elevated: #23262d;
+
+	/* ── Border ── */
+	--border: #31343b;
+	--border-muted: #27292f;
+
+	/* ── Text ── */
+	--text-primary: #f5f5f6;
+	--text-secondary: #b6b8bf;
+	--text-muted: #888b92;
+
+	/* ── Accent ── */
+	--accent: #e8749e;
+	--accent-hover: #f088ad;
+	--accent-active: #d95f8f;
+	--accent-glow: rgba(232, 116, 158, 0.25);
+
+	/* ── Semantic ── */
+	--success: #45c47b;
+	--warning: #f2b84b;
+	--danger: #ff6b81;
+	--info: #5ba8ff;
+
+	/* ── Blush scale (dark variants) ── */
+	--color-blush-50: #1e1520;
+	--color-blush-100: #2a1a25;
+	--color-blush-200: #3d2535;
+	--color-blush-300: #5a3550;
+	--color-blush-400: #c06090;
+	--color-blush-500: #e8749e;
+	--color-blush-600: #f088ad;
+	--color-blush-700: #f5a0c0;
+
+	/* ── Mist scale (dark variants) ── */
+	--color-mist-100: #1e2025;
+	--color-mist-200: #27292f;
+	--color-mist-400: #555860;
+
+	/* ── Ink scale (dark variants) ── */
+	--color-ink-900: #f5f5f6;
+	--color-ink-600: #b6b8bf;
+	--color-ink-400: #888b92;
+
+	/* ── Rose gold (dark) ── */
+	--color-rosegold-300: #6d4a52;
+	--color-rosegold-500: #c88a94;
+	--color-rosegold-700: #e0a8b0;
+
+	/* ── Shadows (dark) ── */
+	--shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.35);
+	--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+	--shadow-glow: 0 0 0 1px rgba(232, 116, 158, 0.2), 0 12px 32px rgba(232, 116, 158, 0.18);
+
+	/* ── Body ── */
+	background-color: var(--bg);
+	color: var(--text-primary);
+
+	/* ── Page gradients ── */
+	--page-gradient: linear-gradient(135deg, #0f1012 0%, #16181d 50%, #1b1d22 100%);
+	--page-gradient-subtle: linear-gradient(135deg, #0f1012 0%, #15171b 100%);
+
+	/* ── Selection ── */
+	&::selection {
+		background: var(--color-blush-300);
+		color: var(--text-primary);
+	}
+
+	/* ── Scrollbar ── */
+	&::-webkit-scrollbar-thumb {
+		background: var(--color-blush-300);
+	}
+	&::-webkit-scrollbar-thumb:hover {
+		background: var(--color-blush-400);
+	}
+}
+
+/* ── Body gradient in dark mode ── */
+.dark body {
+	background:
+		radial-gradient(ellipse 80% 60% at 15% -10%, rgba(232, 116, 158, 0.06) 0%, transparent 60%),
+		radial-gradient(ellipse 70% 50% at 100% 0%, rgba(183, 110, 121, 0.04) 0%, transparent 55%),
+		var(--bg);
+}
+
+/* ── Transition for smooth theme switching ── */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+	transition:
+		background-color 0.3s ease,
+		color 0.2s ease,
+		border-color 0.3s ease,
+		box-shadow 0.3s ease,
+		fill 0.2s ease,
+		stroke 0.2s ease !important;
+}

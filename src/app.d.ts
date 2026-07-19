@@ -11,6 +11,7 @@ declare global {
 			participant: ParticipantRecord | null;
 			couple: CoupleRecord | null;
 			isAdmin: boolean;
+			requestId: string;
 		}
 		// interface PageData {}
 		// interface PageState {}

@@ -5,9 +5,9 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import { popIn } from '$lib/motion/transitions';
 	import { toastStore } from '$lib/stores/toast.svelte';
-	import type { ActionData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
-	let { form }: { form: ActionData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let loading = $state(false);
 </script>
 
@@ -26,33 +26,68 @@
 		</div>
 
 		<AnimatedCard padding="lg">
-			<form
-				method="POST"
-				use:enhance={() => {
-					loading = true;
-					return async ({ result, update }) => {
-						loading = false;
-						if (result.type === 'failure') {
-							const msg = (result.data as Record<string, unknown>)?.error;
-							if (typeof msg === 'string') toastStore.push(msg, { variant: 'error' });
-						}
-						await update();
-					};
-				}}
-				class="space-y-4"
-			>
-				<input
-					type="email"
-					name="email"
-					required
-					placeholder="pelda@email.com"
-					class="w-full rounded-2xl border-2 border-blush-200 bg-white px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
-				/>
+			{#if data.maintenanceMode}
+				<div class="space-y-4">
+					<p class="text-sm text-amber-700 bg-amber-50 rounded-xl px-4 py-3">
+						Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.
+					</p>
+					<form
+						method="POST"
+						use:enhance={() => {
+							loading = true;
+							return async ({ result, update }) => {
+								loading = false;
+								if (result.type === 'failure') {
+									const msg = (result.data as Record<string, unknown>)?.error;
+									if (typeof msg === 'string') toastStore.push(msg, { variant: 'error' });
+								}
+								await update();
+							};
+						}}
+						class="space-y-4"
+					>
+						<input
+							type="email"
+							name="email"
+							required
+							placeholder="pelda@email.com"
+class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+					/>
 
-				<AnimatedButton type="submit" variant="primary" size="lg" fullWidth {loading}>
-					Küldjétek a kódot
-				</AnimatedButton>
-			</form>
+						<AnimatedButton type="submit" variant="primary" size="lg" fullWidth {loading}>
+							Bejelentkezés
+						</AnimatedButton>
+					</form>
+				</div>
+			{:else}
+				<form
+					method="POST"
+					use:enhance={() => {
+						loading = true;
+						return async ({ result, update }) => {
+							loading = false;
+							if (result.type === 'failure') {
+								const msg = (result.data as Record<string, unknown>)?.error;
+								if (typeof msg === 'string') toastStore.push(msg, { variant: 'error' });
+							}
+							await update();
+						};
+					}}
+					class="space-y-4"
+				>
+					<input
+						type="email"
+						name="email"
+						required
+						placeholder="pelda@email.com"
+						class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+					/>
+
+					<AnimatedButton type="submit" variant="primary" size="lg" fullWidth {loading}>
+						Küldjétek a kódot
+					</AnimatedButton>
+				</form>
+			{/if}
 		</AnimatedCard>
 
 		<p class="text-xs text-ink-400">

@@ -9,8 +9,12 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let showDeleteDialog = $state(false);
 	let showDeleteDialogConfirm = $state(false);
-	let selectedRating = $state(data.memory.rating ?? 0);
+	let selectedRating = $state(0);
 	let hoveredRating = $state(0);
+
+	$effect(() => {
+		selectedRating = data.memory.rating ?? 0;
+	});
 
 	const ratingOptions = [1, 2, 3, 4, 5];
 </script>

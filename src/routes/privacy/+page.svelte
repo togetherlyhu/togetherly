@@ -176,7 +176,7 @@
 <style>
 	.page {
 		min-height: 100svh;
-		background: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
+		background: var(--page-gradient);
 		padding: 3rem 1.5rem 2rem;
 	}
 
@@ -195,35 +195,35 @@
 		align-items: center;
 		gap: 0.4rem;
 		font-size: 0.85rem;
-		color: #9c939c;
+		color: var(--text-muted);
 		text-decoration: none;
 		transition: color 0.2s;
 		margin-bottom: 1.5rem;
 	}
 
 	.back-link:hover {
-		color: #e8749e;
+		color: var(--accent);
 	}
 
 	.title {
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 2rem;
 		font-weight: 700;
-		color: #2b2230;
+		color: var(--text-primary);
 		margin: 0 0 0.5rem;
 	}
 
 	.updated {
 		font-size: 0.85rem;
-		color: #9c939c;
+		color: var(--text-muted);
 		margin: 0;
 	}
 
 	.content {
-		background: rgba(255, 255, 255, 0.8);
+		background: var(--surface-elevated);
 		backdrop-filter: blur(8px);
 		border-radius: 1.25rem;
-		border: 1px solid #ffe4ec;
+		border: 1px solid var(--border-muted);
 		padding: 2.5rem;
 		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 	}
@@ -232,7 +232,7 @@
 		font-family: 'Instrument Serif', Georgia, serif;
 		font-size: 1.15rem;
 		font-weight: 600;
-		color: #2b2230;
+		color: var(--text-primary);
 		margin: 2rem 0 0.75rem;
 	}
 
@@ -243,7 +243,7 @@
 	.content :global(p) {
 		font-size: 0.95rem;
 		line-height: 1.7;
-		color: #6e6570;
+		color: var(--text-secondary);
 		margin: 0 0 0.75rem;
 	}
 
@@ -255,11 +255,11 @@
 	.content :global(li) {
 		font-size: 0.95rem;
 		line-height: 1.7;
-		color: #6e6570;
+		color: var(--text-secondary);
 		margin-bottom: 0.35rem;
 	}
 
 	.content :global(strong) {
-		color: #2b2230;
+		color: var(--text-primary);
 	}
 </style>

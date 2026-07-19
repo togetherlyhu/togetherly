@@ -75,12 +75,9 @@ export const actions = {
 				notes: notes || null
 			});
 
-			logger.info(`Memory created for date ${date.id}`);
+			logger.info({ category: 'Memory', event: 'Memory created', metadata: { dateId: date.id } });
 		} catch (e) {
-			logger.error(
-				'Failed to create memory',
-				e instanceof Error ? { error: e.message } : undefined
-			);
+			logger.error({ category: 'Memory', event: 'Failed to create memory', error: e });
 			return fail(500, { error: 'Valami hiba történt. Kérjük, próbáld újra.' });
 		}
 

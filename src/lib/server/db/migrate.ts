@@ -38,10 +38,10 @@ async function runSqlMigrations(): Promise<void> {
 			}
 
 			await client.query('INSERT INTO _migrations (tag) VALUES ($1)', [entry.tag]);
-			logger.info(`Migration ${entry.tag} applied`);
+			logger.info({ category: 'Database', event: 'Migration applied', metadata: { tag: entry.tag } });
 		}
 
-		logger.info('All database migrations applied');
+		logger.info({ category: 'Database', event: 'All database migrations applied' });
 	} finally {
 		client.release();
 		await pool.end();
@@ -51,7 +51,7 @@ async function runSqlMigrations(): Promise<void> {
 export function ensureMigrations(): Promise<void> {
 	if (!migrationPromise) {
 		migrationPromise = runSqlMigrations().catch((err) => {
-			logger.error('Migration failed', { error: String(err) });
+			logger.error({ category: 'Database', event: 'Migration failed', error: err });
 			migrationPromise = null;
 			throw err;
 		});

@@ -25,5 +25,14 @@ export const TOAST_MESSAGES: Record<string, ToastConfig> = {
 	date_updated: { message: 'Randi frissítve.', variant: 'success' },
 	date_deleted: { message: 'Randi törölve.', variant: 'success' },
 	setting_updated: { message: 'Beállítások elmentve.', variant: 'success' },
-	admin_action_error: { message: 'Hiba történt az admin művelet során.', variant: 'error' }
+	admin_action_error: { message: 'Hiba történt az admin művelet során.', variant: 'error' },
+	maintenance_blocked: {
+		message: 'Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.',
+		variant: 'error'
+	},
+	changelog_created: { message: 'Naplóbejegyzés létrehozva.', variant: 'success' },
+	changelog_updated: { message: 'Naplóbejegyzés frissítve.', variant: 'success' },
+	changelog_deleted: { message: 'Naplóbejegyzés törölve.', variant: 'success' },
+	changelog_published: { message: 'Naplóbejegyzés publikálva.', variant: 'success' },
+	changelog_duplicated: { message: 'Naplóbejegyzés duplikálva.', variant: 'success' }
 };

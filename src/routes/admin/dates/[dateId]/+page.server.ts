@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { requireAdmin } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
+import { logger } from '$lib/server/services/logging/logger';
 import { dates, couples, participants, memories } from '$lib/server/db/schema';
 import { eq, desc } from 'drizzle-orm';
 
@@ -42,6 +43,14 @@ export const actions = {
 		requireAdmin(locals.isAdmin);
 
 		await db.delete(dates).where(eq(dates.id, params.dateId));
+
+		logger.audit({
+			category: 'Admin',
+			event: 'Date deleted by admin',
+			userId: locals.participant!.id,
+			metadata: { dateId: params.dateId }
+		});
+
 		throw redirect(302, '/admin/dates');
 	}
 } satisfies Actions;
