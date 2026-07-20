@@ -12,13 +12,17 @@
 		Bell,
 		BellRing,
 		ScrollText,
-		LogOut
+		LogOut,
+		Sun,
+		Moon,
+		Monitor
 	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { adminNotificationStore } from '$lib/stores/adminNotifications.svelte';
+	import { theme } from '$lib/stores/theme.svelte';
 	import type { Snippet } from 'svelte';
 
 	let { children, data }: { children: Snippet; data: { unreadCount?: number } } = $props();
@@ -104,12 +108,23 @@
 			{/each}
 		</nav>
 		<div class="sidebar-footer">
-			<form method="POST" action="/auth/logout" use:enhance>
-				<button type="submit" class="logout-btn">
-					<LogOut class="h-4 w-4" />
-					Kijelentkezés
+			<div class="footer-buttons">
+				<form method="POST" action="/auth/logout" use:enhance>
+					<button type="submit" class="logout-btn">
+						<LogOut class="h-4 w-4" />
+						Kijelentkezés
+					</button>
+				</form>
+				<button type="button" class="theme-btn" onclick={() => theme.cycle()} aria-label="Téma váltás">
+					{#if theme.resolved === 'dark'}
+						<Moon class="h-4 w-4" />
+					{:else if theme.mode === 'system'}
+						<Monitor class="h-4 w-4" />
+					{:else}
+						<Sun class="h-4 w-4" />
+					{/if}
 				</button>
-			</form>
+			</div>
 			<p>Admin panel v0.0.1</p>
 		</div>
 	</aside>
@@ -277,8 +292,19 @@
 		line-height: 1.5;
 	}
 
-	.sidebar-footer form {
+	.footer-buttons {
+		display: flex;
+		gap: 0.5rem;
 		margin-bottom: 0.75rem;
+		align-items: stretch;
+	}
+
+	.footer-buttons form {
+		flex: 1;
+	}
+
+	.footer-buttons .logout-btn {
+		width: 100%;
 	}
 
 	.logout-btn {
@@ -299,6 +325,25 @@
 	}
 
 	.logout-btn:hover {
+		background: var(--border-muted);
+		color: var(--text-primary);
+	}
+
+	.theme-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0 0.625rem;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		background: none;
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition: all 0.2s;
+		flex-shrink: 0;
+	}
+
+	.theme-btn:hover {
 		background: var(--border-muted);
 		color: var(--text-primary);
 	}

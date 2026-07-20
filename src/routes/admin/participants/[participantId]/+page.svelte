@@ -48,10 +48,7 @@
 		<AnimatedCard>
 			<h2 class="mb-3 font-serif text-xl text-ink-900">Szerep</h2>
 			<form method="POST" action="?/updateRole" use:enhance class="flex gap-2">
-				<select
-					name="role"
-					class="flex-1 rounded-xl border border-blush-200 bg-white px-4 py-2 text-sm text-ink-900 outline-none focus:border-blush-500"
-				>
+				<select name="role" class="input flex-1">
 					<option value="member" selected={data.participant.role === 'member'}>Tag</option>
 					<option value="admin" selected={data.participant.role === 'admin'}>Admin</option>
 				</select>
@@ -129,3 +126,26 @@
 		</form>
 	</div>
 </Dialog>
+
+<style>
+	.input {
+		padding: 0.5rem 0.75rem;
+		border-radius: 12px;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		font-size: 0.875rem;
+		color: var(--text-primary);
+		outline: none;
+		transition: border-color 0.2s;
+	}
+	.input:focus {
+		border-color: var(--accent);
+	}
+	select.input {
+		appearance: none;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: right 1rem center;
+		padding-right: 2.5rem;
+	}
+</style>

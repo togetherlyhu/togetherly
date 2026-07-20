@@ -23,25 +23,29 @@
 			label: 'Párok',
 			value: data.stats.couples,
 			icon: Heart,
-			color: 'bg-blush-100 text-blush-700'
+			color: 'bg-blush-100 text-blush-700',
+			href: '/admin/couples'
 		},
 		{
 			label: 'Felhasználók',
 			value: data.stats.participants,
 			icon: Users,
-			color: 'bg-blue-100 text-blue-700'
+			color: 'bg-blue-100 text-blue-700',
+			href: '/admin/participants'
 		},
 		{
 			label: 'Randik',
 			value: data.stats.dates,
 			icon: Calendar,
-			color: 'bg-green-100 text-green-700'
+			color: 'bg-green-100 text-green-700',
+			href: '/admin/dates'
 		},
 		{
 			label: 'Emlékek',
 			value: data.stats.memories,
 			icon: BookOpen,
-			color: 'bg-amber-100 text-amber-700'
+			color: 'bg-amber-100 text-amber-700',
+			href: '/admin/memories'
 		}
 	]);
 
@@ -127,19 +131,21 @@
 
 	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 		{#each statCards as stat (stat.label)}
-			<AnimatedCard>
-				<div class="flex items-center gap-4">
-					<div
-						class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full {stat.color}"
-					>
-						<stat.icon class="h-6 w-6" />
+			<a href={stat.href} class="stat-link">
+				<AnimatedCard>
+					<div class="flex items-center gap-4">
+						<div
+							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full {stat.color}"
+						>
+							<stat.icon class="h-6 w-6" />
+						</div>
+						<div class="min-w-0 flex-1">
+							<p class="truncate text-sm text-ink-400">{stat.label}</p>
+							<p class="font-serif text-2xl text-ink-900">{stat.value}</p>
+						</div>
 					</div>
-					<div class="min-w-0 flex-1">
-						<p class="truncate text-sm text-ink-400">{stat.label}</p>
-						<p class="font-serif text-2xl text-ink-900">{stat.value}</p>
-					</div>
-				</div>
-			</AnimatedCard>
+				</AnimatedCard>
+			</a>
 		{/each}
 	</div>
 
@@ -185,7 +191,7 @@
 			{:else}
 				<div class="space-y-2">
 					{#each data.recentLogs as log (log.createdAt)}
-						<a href="/admin/logs?logId={log.event}" class="recent-log-item">
+						<a href="/admin/logs?logId={log.id}" class="recent-log-item">
 							<Badge variant={levelVariant(log.level)} label={log.level} />
 							<span class="flex-1 truncate text-sm text-ink-600">{log.event}</span>
 							<span class="text-xs text-ink-400">{formatTime(log.createdAt)}</span>

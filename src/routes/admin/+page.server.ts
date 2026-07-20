@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	let criticalErrors = 0;
 	let warnings = 0;
 	let unresolvedErrors = 0;
-	let recentLogs: { event: string; level: string; createdAt: Date }[] = [];
+	let recentLogs: { id: string; event: string; level: string; createdAt: Date }[] = [];
 
 	try {
 		const today = new Date();
@@ -64,7 +64,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		unresolvedErrors = Number(unresolvedResult?.value ?? 0);
 
 		recentLogs = await db
-			.select({ event: logs.event, level: logs.level, createdAt: logs.createdAt })
+			.select({ id: logs.id, event: logs.event, level: logs.level, createdAt: logs.createdAt })
 			.from(logs)
 			.orderBy(sql`${logs.createdAt} DESC`)
 			.limit(5);
