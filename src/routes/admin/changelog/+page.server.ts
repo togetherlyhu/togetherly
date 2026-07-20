@@ -1,4 +1,4 @@
-import { redirect, fail } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { requireAdmin } from '$lib/server/services/admin';
 import { setToastCookie } from '$lib/server/services/toast';
@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const search = url.searchParams.get('search') ?? undefined;
 	const category = url.searchParams.get('category') ?? undefined;
 	const status = url.searchParams.get('status') ?? undefined;
-	const cursor = url.searchParams.get('cursor') ?? undefined;
+	const _cursor = url.searchParams.get('cursor') ?? undefined;
 
 	const conditions = [];
 	if (search) {
@@ -67,9 +67,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		})
 	);
 
-	const [totalResult] = await db
-		.select({ value: count() })
-		.from(changelogEntries);
+	const [totalResult] = await db.select({ value: count() }).from(changelogEntries);
 
 	return {
 		entries: enriched,

@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { Copy, Check } from 'lucide-svelte';
 
-	let { code, language = 'text', label }: { code: string; language?: string; label?: string } =
-		$props();
+	let {
+		code,
+		language: _language = 'text',
+		label
+	}: { code: string; language?: string; label?: string } = $props();
 
 	let copied = $state(false);
 

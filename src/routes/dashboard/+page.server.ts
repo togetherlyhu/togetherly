@@ -71,7 +71,11 @@ export const actions = {
 			}));
 
 			sendCoupleNameChangedNotification(actorName, newName, recipients).catch((err) => {
-				logger.error({ category: 'Email', event: 'Failed to send couple name change notification', error: err });
+				logger.error({
+					category: 'Email',
+					event: 'Failed to send couple name change notification',
+					error: err
+				});
 			});
 		}
 

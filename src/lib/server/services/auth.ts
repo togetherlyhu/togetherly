@@ -36,7 +36,11 @@ export async function createVerificationCode(
 		expiresAt
 	});
 
-	logger.info({ category: 'Authentication', event: 'Verification code created', metadata: { participantId: participantId ?? undefined, email: email ?? undefined } });
+	logger.info({
+		category: 'Authentication',
+		event: 'Verification code created',
+		metadata: { participantId: participantId ?? undefined, email: email ?? undefined }
+	});
 	return code;
 }
 
@@ -66,7 +70,11 @@ export async function verifyCode(
 		.limit(1);
 
 	if (!record) {
-		logger.info({ category: 'Authentication', event: 'Failed verification attempt', metadata: { participantId: participantId ?? 'unknown' } });
+		logger.info({
+			category: 'Authentication',
+			event: 'Failed verification attempt',
+			metadata: { participantId: participantId ?? 'unknown' }
+		});
 		return { success: false };
 	}
 
@@ -91,7 +99,11 @@ export async function verifyCode(
 				})
 				.returning({ id: participants.id });
 
-			logger.info({ category: 'Authentication', event: 'Participant created on verification', metadata: { email } });
+			logger.info({
+				category: 'Authentication',
+				event: 'Participant created on verification',
+				metadata: { email }
+			});
 		}
 
 		await db
@@ -104,12 +116,13 @@ export async function verifyCode(
 			.set({ usedAt: now })
 			.where(eq(verificationCodes.id, record.id));
 
-		await db
-			.update(participants)
-			.set({ verifiedAt: now })
-			.where(eq(participants.id, existing.id));
+		await db.update(participants).set({ verifiedAt: now }).where(eq(participants.id, existing.id));
 
-		logger.info({ category: 'Authentication', event: 'Participant verified (deferred)', metadata: { participantId: existing.id } });
+		logger.info({
+			category: 'Authentication',
+			event: 'Participant verified (deferred)',
+			metadata: { participantId: existing.id }
+		});
 		return { success: true, participantId: existing.id };
 	}
 
@@ -124,9 +137,16 @@ export async function verifyCode(
 		.where(eq(verificationCodes.id, record.id));
 
 	// Mark participant as verified
-	await db.update(participants).set({ verifiedAt: now }).where(eq(participants.id, resolvedParticipantId));
+	await db
+		.update(participants)
+		.set({ verifiedAt: now })
+		.where(eq(participants.id, resolvedParticipantId));
 
-	logger.info({ category: 'Authentication', event: 'Participant verified', metadata: { participantId: resolvedParticipantId } });
+	logger.info({
+		category: 'Authentication',
+		event: 'Participant verified',
+		metadata: { participantId: resolvedParticipantId }
+	});
 	return { success: true, participantId: resolvedParticipantId };
 }
 
@@ -170,7 +190,11 @@ export async function createSession(
 		userAgent: userAgent ?? null
 	});
 
-	logger.info({ category: 'Authentication', event: 'Session created', metadata: { participantId } });
+	logger.info({
+		category: 'Authentication',
+		event: 'Session created',
+		metadata: { participantId }
+	});
 	return token;
 }
 

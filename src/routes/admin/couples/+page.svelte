@@ -29,7 +29,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.couples as couple}
+					{#each data.couples as couple (couple.id)}
 						<tr>
 							<td class="font-medium text-ink-900">
 								{couple.displayName || couple.name || '—'}

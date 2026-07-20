@@ -14,11 +14,7 @@
 
 {#if data && Object.keys(data).length > 0}
 	<div class="json-viewer">
-		<button
-			type="button"
-			class="json-toggle"
-			onclick={() => (expanded = !expanded)}
-		>
+		<button type="button" class="json-toggle" onclick={() => (expanded = !expanded)}>
 			<span class="chevron" class:open={expanded}>▶</span>
 			{label ?? 'JSON'}
 		</button>

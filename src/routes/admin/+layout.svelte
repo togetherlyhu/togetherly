@@ -10,19 +10,20 @@
 		ArrowLeft,
 		FileText,
 		Bell,
-		ScrollText
+		BellRing,
+		ScrollText,
+		LogOut
 	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { onMount } from 'svelte';
+	import { enhance } from '$app/forms';
 	import { adminNotificationStore } from '$lib/stores/adminNotifications.svelte';
-	import { sseClient } from '$lib/client/sse';
 	import type { Snippet } from 'svelte';
 
 	let { children, data }: { children: Snippet; data: { unreadCount?: number } } = $props();
 
 	$effect(() => {
-		$page.url.pathname;
 		consumeToast();
 	});
 
@@ -44,7 +45,7 @@
 		{
 			href: '/admin/notifications',
 			label: 'Értesítések',
-			icon: Bell,
+			icon: adminNotificationStore.unreadCount > 0 ? BellRing : Bell,
 			badge: adminNotificationStore.unreadCount
 		},
 		{ href: '/admin/settings', label: 'Beállítások', icon: Settings }
@@ -66,7 +67,11 @@
 		</a>
 		<Logo size="sm" showText />
 		<span class="admin-badge">Admin</span>
-		<button class="hamburger" onclick={() => (sidebarOpen = !sidebarOpen)} aria-label="Menü megnyitása">
+		<button
+			class="hamburger"
+			onclick={() => (sidebarOpen = !sidebarOpen)}
+			aria-label="Menü megnyitása"
+		>
 			<span class="hamburger-line" class:open={sidebarOpen}></span>
 		</button>
 	</header>
@@ -83,30 +88,36 @@
 			</div>
 		</div>
 		<nav class="sidebar-nav">
-		{#each navItems as item}
-			<a
-				href={item.href}
-				class="nav-item"
-				class:active={isActive(item.href, $page.url.pathname)}
-				onclick={() => (sidebarOpen = false)}
-			>
-				<item.icon class="h-4 w-4" />
-				{item.label}
-				{#if item.badge && item.badge > 0}
-					<span class="nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
-				{/if}
-			</a>
-		{/each}
+			{#each navItems as item (item.href)}
+				<a
+					href={item.href}
+					class="nav-item"
+					class:active={isActive(item.href, $page.url.pathname)}
+					onclick={() => (sidebarOpen = false)}
+				>
+					<item.icon class="h-4 w-4" />
+					{item.label}
+					{#if item.badge && item.badge > 0}
+						<span class="nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
+					{/if}
+				</a>
+			{/each}
 		</nav>
 		<div class="sidebar-footer">
-			<p>Admin panel</p>
-			<p>v0.0.1</p>
+			<form method="POST" action="/auth/logout" use:enhance>
+				<button type="submit" class="logout-btn">
+					<LogOut class="h-4 w-4" />
+					Kijelentkezés
+				</button>
+			</form>
+			<p>Admin panel v0.0.1</p>
 		</div>
 	</aside>
 
 	<!-- Overlay for mobile -->
 	{#if sidebarOpen}
-		<button class="sidebar-overlay" onclick={() => (sidebarOpen = false)} aria-label="Menü bezárása"></button>
+		<button class="sidebar-overlay" onclick={() => (sidebarOpen = false)} aria-label="Menü bezárása"
+		></button>
 	{/if}
 
 	<!-- Main content -->
@@ -264,6 +275,32 @@
 		font-size: 0.7rem;
 		color: var(--text-muted);
 		line-height: 1.5;
+	}
+
+	.sidebar-footer form {
+		margin-bottom: 0.75rem;
+	}
+
+	.logout-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		width: 100%;
+		padding: 0.625rem 0.875rem;
+		border: none;
+		border-radius: 10px;
+		background: none;
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+
+	.logout-btn:hover {
+		background: var(--border-muted);
+		color: var(--text-primary);
 	}
 
 	.nav-item {

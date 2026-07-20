@@ -1,14 +1,7 @@
 import { db } from '$lib/server/db';
 import { logs, adminNotifications } from '$lib/server/db/schema';
-import { eq, desc } from 'drizzle-orm';
-import type {
-	CreateLogInput,
-	CreateNotificationInput,
-	LogLevel,
-	LogContext,
-	LogSource,
-	SSEEvent
-} from './types';
+import { eq } from 'drizzle-orm';
+import type { CreateLogInput, LogContext, SSEEvent } from './types';
 import { sanitize, sanitizeError } from './sanitizer';
 
 // ─── SSE Broadcasting ──────────────────────────────────────────────────────
@@ -41,7 +34,7 @@ interface PendingLog {
 	resolvedBy: string | null;
 }
 
-let pendingBuffer: PendingLog[] = [];
+const pendingBuffer: PendingLog[] = [];
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 const BATCH_SIZE = 10;
 const BATCH_INTERVAL_MS = 1000;
@@ -122,9 +115,7 @@ function buildRow(
 	}
 
 	const metadata =
-		input.metadata && Object.keys(input.metadata).length > 0
-			? sanitize(input.metadata)
-			: null;
+		input.metadata && Object.keys(input.metadata).length > 0 ? sanitize(input.metadata) : null;
 
 	return {
 		timestamp: new Date(),
@@ -220,10 +211,7 @@ export function persistLog(input: CreateLogInput, context?: LogContext): void {
 // ─── Query Helpers ─────────────────────────────────────────────────────────
 
 export async function resolveLog(logId: string, resolvedBy: string): Promise<void> {
-	await db
-		.update(logs)
-		.set({ resolved: 'true', resolvedBy })
-		.where(eq(logs.id, logId));
+	await db.update(logs).set({ resolved: 'true', resolvedBy }).where(eq(logs.id, logId));
 
 	broadcastSSE({ type: 'log_resolved', payload: { logId } });
 }

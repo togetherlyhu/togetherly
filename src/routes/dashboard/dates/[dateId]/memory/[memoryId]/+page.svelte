@@ -8,9 +8,12 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
+	// svelte-ignore state_referenced_locally
 	let rating = $state(data.memory.rating ?? 0);
 	let hoverRating = $state(0);
+	// svelte-ignore state_referenced_locally
 	let favoriteMoment = $state(data.memory.favoriteMoment ?? '');
+	// svelte-ignore state_referenced_locally
 	let notes = $state(data.memory.notes ?? '');
 	let submitting = $state(false);
 </script>

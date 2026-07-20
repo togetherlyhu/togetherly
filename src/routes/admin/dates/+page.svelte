@@ -44,7 +44,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.dates as d}
+					{#each data.dates as d (d.id)}
 						<tr>
 							<td class="font-medium text-ink-900">{d.title ?? 'Randi'}</td>
 							<td>

@@ -18,7 +18,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const body = await request.json();
 
-		const { type, message, stack, route, userAgent, url, component, metadata } = body;
+		const { type, message, stack, route, url, component, metadata } = body;
 
 		if (!type || !ALLOWED_TYPES.has(type)) {
 			return json({ ok: false, error: 'Invalid error type' }, { status: 400 });

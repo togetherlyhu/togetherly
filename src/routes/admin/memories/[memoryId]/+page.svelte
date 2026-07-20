@@ -3,18 +3,15 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 	import { Trash2 } from 'lucide-svelte';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showDeleteDialog = $state(false);
 	let showDeleteDialogConfirm = $state(false);
-	let selectedRating = $state(0);
 	let hoveredRating = $state(0);
 
-	$effect(() => {
-		selectedRating = data.memory.rating ?? 0;
-	});
+	let selectedRating = $derived(data.memory.rating ?? 0);
 
 	const ratingOptions = [1, 2, 3, 4, 5];
 </script>
@@ -103,7 +100,7 @@
 							hoveredRating = 0;
 						}}
 					>
-						{#each ratingOptions as r}
+						{#each ratingOptions as r (r)}
 							<button
 								type="button"
 								onclick={() => {
@@ -159,7 +156,7 @@
 		<AnimatedCard>
 			<h2 class="mb-3 font-serif text-xl text-ink-900">Fotók ({data.photos.length})</h2>
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-				{#each data.photos as photo}
+				{#each data.photos as photo (photo.id)}
 					<div class="aspect-square overflow-hidden rounded-xl bg-blush-50">
 						<img src={photo.storageUrl} alt={photo.alt ?? ''} class="h-full w-full object-cover" />
 					</div>

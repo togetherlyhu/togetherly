@@ -2,7 +2,6 @@
 	import { goto } from '$app/navigation';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
-	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import { Shield, Heart } from 'lucide-svelte';
 </script>
 

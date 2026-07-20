@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { goto, invalidateAll } from '$app/navigation';
+	import { invalidateAll } from '$app/navigation';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import {
 		Bell,
+		BellRing,
 		BellOff,
 		Trash2,
 		ExternalLink,
@@ -23,10 +24,14 @@
 
 	function severityVariant(severity: string) {
 		switch (severity) {
-			case 'CRITICAL': return 'critical';
-			case 'ERROR': return 'error';
-			case 'AUDIT': return 'audit';
-			default: return 'info';
+			case 'CRITICAL':
+				return 'critical';
+			case 'ERROR':
+				return 'error';
+			case 'AUDIT':
+				return 'audit';
+			default:
+				return 'info';
 		}
 	}
 
@@ -43,10 +48,6 @@
 		if (diffHours < 24) return `${diffHours} órája`;
 		if (diffDays < 7) return `${diffDays} napja`;
 		return d.toLocaleDateString('hu-HU');
-	}
-
-	function formatDateTime(date: Date | string) {
-		return new Date(date).toLocaleString('hu-HU');
 	}
 
 	async function markRead(id: string) {
@@ -96,22 +97,24 @@
 		</AnimatedCard>
 	{:else}
 		<div class="space-y-3">
-			{#each data.notifications as notification}
-				<div
-					class="notification-card"
-					class:unread={notification.read === 'false'}
-				>
+			{#each data.notifications as notification (notification.id)}
+				<div class="notification-card" class:unread={notification.read === 'false'}>
 					<div class="notification-icon">
 						{#if notification.severity === 'CRITICAL' || notification.severity === 'ERROR'}
 							<AlertTriangle class="h-5 w-5 text-red-500" />
+						{:else if notification.read === 'false'}
+							<BellRing class="h-5 w-5 text-blue-500" />
 						{:else}
-							<Bell class="h-5 w-5 text-blue-500" />
+							<Bell class="h-5 w-5 text-ink-400" />
 						{/if}
 					</div>
 
 					<div class="notification-body">
 						<div class="notification-header">
-							<Badge variant={severityVariant(notification.severity)} label={notification.severity} />
+							<Badge
+								variant={severityVariant(notification.severity)}
+								label={notification.severity}
+							/>
 							<span class="notification-time">
 								<Clock class="inline h-3 w-3" />
 								{formatTime(notification.createdAt)}
@@ -182,9 +185,7 @@
 		>
 			Mégsem
 		</AnimatedButton>
-		<AnimatedButton variant="danger" fullWidth onclick={executeDelete}>
-			Törlés
-		</AnimatedButton>
+		<AnimatedButton variant="danger" fullWidth onclick={executeDelete}>Törlés</AnimatedButton>
 	</div>
 </Dialog>
 
@@ -267,6 +268,7 @@
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
+		line-clamp: 2;
 		overflow: hidden;
 	}
 

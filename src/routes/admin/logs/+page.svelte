@@ -16,7 +16,6 @@
 		Check,
 		ExternalLink,
 		ArrowDown,
-		Filter,
 		Clock,
 		User,
 		Globe,
@@ -30,9 +29,12 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let refreshing = $state(false);
+	// svelte-ignore state_referenced_locally
 	let searchValue = $state(data.filters.search ?? '');
 	let drawerOpen = $state(false);
+	// svelte-ignore state_referenced_locally
 	let selectedLog = $state(data.selectedLog);
+	// svelte-ignore state_referenced_locally
 	let relatedLogs = $state(data.relatedLogs);
 	let copyingJson = $state(false);
 	let copyingStack = $state(false);
@@ -75,13 +77,20 @@
 
 	function levelVariant(level: string) {
 		switch (level) {
-			case 'INFO': return 'info';
-			case 'SUCCESS': return 'success';
-			case 'WARNING': return 'warning';
-			case 'ERROR': return 'error';
-			case 'CRITICAL': return 'critical';
-			case 'AUDIT': return 'audit';
-			default: return 'info';
+			case 'INFO':
+				return 'info';
+			case 'SUCCESS':
+				return 'success';
+			case 'WARNING':
+				return 'warning';
+			case 'ERROR':
+				return 'error';
+			case 'CRITICAL':
+				return 'critical';
+			case 'AUDIT':
+				return 'audit';
+			default:
+				return 'info';
 		}
 	}
 
@@ -160,7 +169,9 @@
 			await navigator.clipboard.writeText(JSON.stringify(selectedLog, null, 2));
 			copyingJson = true;
 			setTimeout(() => (copyingJson = false), 2000);
-		} catch {}
+		} catch {
+			// Ignore
+		}
 	}
 
 	async function copyStackTrace() {
@@ -169,7 +180,9 @@
 			await navigator.clipboard.writeText(selectedLog.stackTrace);
 			copyingStack = true;
 			setTimeout(() => (copyingStack = false), 2000);
-		} catch {}
+		} catch {
+			// Ignore
+		}
 	}
 
 	onMount(() => {
@@ -218,7 +231,11 @@
 	<AnimatedCard>
 		<div class="filters-bar">
 			<div class="search-area">
-				<SearchInput bind:value={searchValue} onsearch={handleSearch} placeholder="Keresés eseményben, üzenetben..." />
+				<SearchInput
+					bind:value={searchValue}
+					onsearch={handleSearch}
+					placeholder="Keresés eseményben, üzenetben..."
+				/>
 			</div>
 			<div class="filter-group">
 				<FilterDropdown
@@ -269,7 +286,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.logs as log}
+					{#each data.logs as log (log.id)}
 						{@const isResolved = String(log.resolved) === 'true'}
 						<tr
 							class="log-row"
@@ -299,7 +316,10 @@
 							<td>
 								<button
 									class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blush-100 hover:text-blush-600"
-									onclick={(e) => { e.stopPropagation(); openLog(log); }}
+									onclick={(e) => {
+										e.stopPropagation();
+										openLog(log);
+									}}
 									aria-label="Részletek"
 								>
 									<ExternalLink class="h-4 w-4" />
@@ -349,10 +369,13 @@
 					<span class="detail-value">{selectedLog.category}</span>
 				</div>
 				{#if canResolve(selectedLog.level)}
-				<div class="detail-item">
-					<span class="detail-label">Státusz</span>
-					<span class="detail-value" class:text-green-600={String(selectedLog.resolved) === 'true'}>
-						{String(selectedLog.resolved) === 'true' ? 'Megoldva' : 'Megoldatlan'}
+					<div class="detail-item">
+						<span class="detail-label">Státusz</span>
+						<span
+							class="detail-value"
+							class:text-green-600={String(selectedLog.resolved) === 'true'}
+						>
+							{String(selectedLog.resolved) === 'true' ? 'Megoldva' : 'Megoldatlan'}
 						</span>
 					</div>
 				{/if}
@@ -427,7 +450,7 @@
 							{:else}
 								<Copy class="h-3.5 w-3.5" />
 							{/if}
-						 Másolás
+							Másolás
 						</button>
 					</div>
 					<CodeBlock code={selectedLog.stackTrace} language="text" />
@@ -455,7 +478,7 @@
 				<div class="detail-section">
 					<h3 class="section-title">Kapcsolódó naplók ({relatedLogs.length})</h3>
 					<div class="space-y-2">
-						{#each relatedLogs as related}
+						{#each relatedLogs as related (related.id)}
 							<button
 								class="related-log-btn"
 								onclick={() => {

@@ -3,10 +3,10 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 	import { Trash2 } from 'lucide-svelte';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showDeleteDialog = $state(false);
 	let showDeleteDialogConfirm = $state(false);
 </script>
@@ -65,7 +65,7 @@
 				<p class="text-sm text-ink-400">Nincsenek aktív munkamenetek.</p>
 			{:else}
 				<div class="space-y-2">
-					{#each data.sessions as s}
+					{#each data.sessions as s (s.id)}
 						<div class="flex items-center justify-between rounded-lg bg-blush-50 px-3 py-2 text-sm">
 							<span class="text-ink-600">{s.ipAddress ?? '—'}</span>
 							<span class="text-xs text-ink-400">

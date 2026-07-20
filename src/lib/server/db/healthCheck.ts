@@ -20,10 +20,20 @@ export async function checkDatabaseConnection(
 			const message = err instanceof Error ? err.message : String(err);
 
 			if (attempt < retries) {
-				logger.warn({ category: 'Database', event: 'Database connection attempt failed', metadata: { attempt, retries, retryIn: delayMs / 1000 }, error: message });
+				logger.warn({
+					category: 'Database',
+					event: 'Database connection attempt failed',
+					metadata: { attempt, retries, retryIn: delayMs / 1000 },
+					error: message
+				});
 				await new Promise((resolve) => setTimeout(resolve, delayMs));
 			} else {
-				logger.error({ category: 'Database', event: 'Database connection failed', metadata: { retries }, error: message });
+				logger.error({
+					category: 'Database',
+					event: 'Database connection failed',
+					metadata: { retries },
+					error: message
+				});
 				throw new Error(`Database unreachable after ${retries} attempts: ${message}`, {
 					cause: err
 				});

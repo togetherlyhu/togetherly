@@ -23,6 +23,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const ip = forwarded?.split(',')[0]?.trim() ?? event.getClientAddress?.() ?? 'unknown';
 	const userAgent = event.request.headers.get('user-agent') ?? 'unknown';
 
+	event.locals.ip = ip;
+	event.locals.userAgent = userAgent;
+
 	setLogContext({
 		requestId,
 		ip,

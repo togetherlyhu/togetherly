@@ -10,20 +10,32 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let loading = $state(false);
+	// svelte-ignore state_referenced_locally
 	let version = $state(data.entry.version);
+	// svelte-ignore state_referenced_locally
 	let title = $state(data.entry.title);
+	// svelte-ignore state_referenced_locally
 	let shortDescription = $state(data.entry.shortDescription);
+	// svelte-ignore state_referenced_locally
 	let content = $state(data.entry.content);
+	// svelte-ignore state_referenced_locally
 	let category = $state(data.entry.category);
+	// svelte-ignore state_referenced_locally
 	let icon = $state(data.entry.icon);
+	// svelte-ignore state_referenced_locally
 	let status = $state(data.entry.status);
+	// svelte-ignore state_referenced_locally
 	let featured = $state(data.entry.featured);
+	// svelte-ignore state_referenced_locally
 	let notifyUsers = $state(data.entry.notifyUsers);
+	// svelte-ignore state_referenced_locally
 	let showPopup = $state(data.entry.showPopup);
 	let previewMode = $state<'edit' | 'preview'>('edit');
 
 	let renderedContent = $derived(
-		content ? (marked.parse(content) as string) : '<p class="text-ink-400">Még nincs tartalom...</p>'
+		content
+			? (marked.parse(content) as string)
+			: '<p class="text-ink-400">Még nincs tartalom...</p>'
 	);
 
 	const CATEGORIES = [
@@ -85,7 +97,7 @@
 				<div class="field">
 					<label for="category" class="label">Kategória</label>
 					<select id="category" name="category" bind:value={category} class="input">
-						{#each CATEGORIES as cat}
+						{#each CATEGORIES as cat (cat.value)}
 							<option value={cat.value}>{cat.label}</option>
 						{/each}
 					</select>
@@ -128,7 +140,7 @@
 					>
 						Nincs
 					</button>
-					{#each ICONS as emoji}
+					{#each ICONS as emoji (emoji)}
 						<button
 							type="button"
 							class="icon-option"
@@ -166,17 +178,16 @@
 						</button>
 					</div>
 				</div>
-			<textarea
-				id="content"
-				name="content"
-				bind:value={content}
-				rows="15"
-				class="input textarea-mono"
-				class:hidden={previewMode === 'preview'}
-			></textarea>
-			<div class="preview-pane" class:hidden={previewMode === 'edit'}>
-				<MarkdownRenderer content={renderedContent} />
-			</div>
+				<textarea
+					id="content"
+					name="content"
+					bind:value={content}
+					rows="15"
+					class="input textarea-mono"
+					class:hidden={previewMode === 'preview'}></textarea>
+				<div class="preview-pane" class:hidden={previewMode === 'edit'}>
+					<MarkdownRenderer content={renderedContent} />
+				</div>
 			</div>
 
 			<div class="field">
@@ -193,11 +204,21 @@
 					<span>Kiemelt bejegyzés</span>
 				</label>
 				<label class="toggle-label">
-					<input type="checkbox" name="notifyUsers" bind:checked={notifyUsers} class="accent-blush-500" />
+					<input
+						type="checkbox"
+						name="notifyUsers"
+						bind:checked={notifyUsers}
+						class="accent-blush-500"
+					/>
 					<span>Értesítés a felhasználóknak</span>
 				</label>
 				<label class="toggle-label">
-					<input type="checkbox" name="showPopup" bind:checked={showPopup} class="accent-blush-500" />
+					<input
+						type="checkbox"
+						name="showPopup"
+						bind:checked={showPopup}
+						class="accent-blush-500"
+					/>
 					<span>Megjelenítés popupként</span>
 				</label>
 			</div>
@@ -234,7 +255,9 @@
 		background: var(--surface);
 		color: var(--text-primary);
 		outline: none;
-		transition: border-color 0.2s, box-shadow 0.2s;
+		transition:
+			border-color 0.2s,
+			box-shadow 0.2s;
 		box-sizing: border-box;
 	}
 

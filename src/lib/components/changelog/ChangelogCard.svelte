@@ -12,12 +12,7 @@
 		showFullLink?: boolean;
 	}
 
-	let {
-		entry,
-		index = 0,
-		expanded = $bindable(false),
-		showFullLink = true
-	}: Props = $props();
+	let { entry, index = 0, expanded = $bindable(false), showFullLink = true }: Props = $props();
 
 	function formatDate(date: Date | null): string {
 		if (!date) return '';
@@ -29,10 +24,7 @@
 	}
 </script>
 
-<article
-	class="changelog-card"
-	style="animation-delay: {index * 0.08}s"
->
+<article class="changelog-card" style="animation-delay: {index * 0.08}s">
 	<div class="card-header">
 		<div class="flex flex-wrap items-center gap-2">
 			<VersionBadge version={entry.version} />
@@ -67,12 +59,10 @@
 
 	{#if showFullLink}
 		<div class="card-actions">
-			{#if entry.slug}
-				<a href="/changelog/{entry.slug}" class="read-more-link">
-					Tovább a teljes cikkhez
-					<ChevronDown class="h-4 w-4" />
-				</a>
-			{/if}
+			<a href="/changelog/{entry.id}" class="read-more-link">
+				Tovább a teljes cikkhez
+				<ChevronDown class="h-4 w-4" />
+			</a>
 		</div>
 	{/if}
 </article>
@@ -144,7 +134,9 @@
 		font-weight: 500;
 		color: var(--accent);
 		text-decoration: none;
-		transition: color 0.2s, gap 0.2s;
+		transition:
+			color 0.2s,
+			gap 0.2s;
 	}
 
 	.read-more-link:hover {

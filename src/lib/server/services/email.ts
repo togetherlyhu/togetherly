@@ -4,6 +4,7 @@ import { config } from '../config/env';
 import { generateGoogleCalendarUrl } from './calendar';
 import { formatBudget } from '$lib/utils/currency';
 import { logger } from './logging/logger';
+import type { DeviceInfo } from './deviceInfo';
 import {
 	DATE_TYPE_OPTIONS,
 	MOOD_OPTIONS,
@@ -111,7 +112,33 @@ function getTransporter(): nodemailer.Transporter {
 
 // ─── Verification Code Email ────────────────────────────────────────────────
 
-export function buildVerificationEmailHtml(code: string): string {
+function deviceInfoBlock(info: DeviceInfo): string {
+	const locationParts = [info.city, info.country].filter(Boolean);
+	const location = locationParts.length > 0 ? locationParts.join(', ') : null;
+
+	return `
+    <div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:12px;padding:16px 20px;margin-bottom:24px;">
+      <p style="margin:0 0 10px;font-size:12px;color:${T.rosegold500};letter-spacing:1px;text-transform:uppercase;font-family:${SANS};">
+        Eszköz információ
+      </p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;color:${T.ink600};font-family:${SANS};">
+        <tr>
+          <td style="padding:3px 0;width:24px;vertical-align:top;">IP:</td>
+          <td style="padding:3px 0;">${info.ip}</td>
+        </tr>
+        <tr>
+          <td style="padding:3px 0;vertical-align:top;">Eszköz:</td>
+          <td style="padding:3px 0;">${info.browser} &middot; ${info.os}</td>
+        </tr>
+        ${location ? `<tr><td style="padding:3px 0;vertical-align:top;">Hely:</td><td style="padding:3px 0;">${location}</td></tr>` : ''}
+      </table>
+    </div>
+  `;
+}
+
+export function buildVerificationEmailHtml(code: string, deviceInfo?: DeviceInfo): string {
+	const deviceBlock = deviceInfo ? deviceInfoBlock(deviceInfo) : '';
+
 	const content = card(
 		`
     <p style="margin:0 0 24px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
@@ -120,6 +147,7 @@ export function buildVerificationEmailHtml(code: string): string {
     <div style="background:${T.blush50};border:1px solid ${T.blush100};border-radius:14px;padding:28px;margin-bottom:24px;text-align:center;">
       <p style="margin:0;font-size:38px;font-weight:bold;letter-spacing:10px;color:${T.ink900};font-family:monospace;">${code}</p>
     </div>
+    ${deviceBlock}
     <p style="margin:0 0 8px;font-size:13px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Ez a kód 10 percig érvényes.
     </p>
@@ -133,22 +161,37 @@ export function buildVerificationEmailHtml(code: string): string {
 	return wrap('Bejelentkezési kód', content);
 }
 
-export function buildVerificationEmailText(code: string): string {
-	return [
-		`Togetherly — Bejelentkezési kód`,
-		``,
-		`A kódod: ${code}`,
-		``,
+export function buildVerificationEmailText(code: string, deviceInfo?: DeviceInfo): string {
+	const lines = [`Togetherly — Bejelentkezési kód`, ``, `A kódod: ${code}`, ``];
+
+	if (deviceInfo) {
+		lines.push(`Eszköz információ:`);
+		lines.push(`  IP: ${deviceInfo.ip}`);
+		lines.push(`  Eszköz: ${deviceInfo.browser} / ${deviceInfo.os}`);
+		const locationParts = [deviceInfo.city, deviceInfo.country].filter(Boolean);
+		if (locationParts.length > 0) {
+			lines.push(`  Hely: ${locationParts.join(', ')}`);
+		}
+		lines.push(``);
+	}
+
+	lines.push(
 		`Ez a kód 10 percig érvényes.`,
 		`Ha nem kérted ezt az emailt, nyugodtan figyelmen kívül hagyhatod.`,
 		``,
 		`— Togetherly (${config.app.baseUrl})`
-	].join('\n');
+	);
+
+	return lines.join('\n');
 }
 
-export async function sendVerificationEmail(recipientEmail: string, code: string): Promise<void> {
-	const html = buildVerificationEmailHtml(code);
-	const text = buildVerificationEmailText(code);
+export async function sendVerificationEmail(
+	recipientEmail: string,
+	code: string,
+	deviceInfo?: DeviceInfo
+): Promise<void> {
+	const html = buildVerificationEmailHtml(code, deviceInfo);
+	const text = buildVerificationEmailText(code, deviceInfo);
 
 	const info = await getTransporter().sendMail({
 		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
@@ -158,7 +201,11 @@ export async function sendVerificationEmail(recipientEmail: string, code: string
 		text
 	});
 
-	logger.info({ category: 'Email', event: 'Verification email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Verification email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
 // ─── Invitation Email ───────────────────────────────────────────────────────
@@ -219,7 +266,11 @@ export async function sendInvitationEmail(
 		text
 	});
 
-	logger.info({ category: 'Email', event: 'Invitation email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Invitation email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
 // ─── Date Plan Email ────────────────────────────────────────────────────────
@@ -369,7 +420,7 @@ export async function sendDateCreatedConfirmation(
 	plan: DatePlanInput,
 	planId: string,
 	recipient: { name: string; email: string },
-	coupleName: string
+	_coupleName: string
 ): Promise<void> {
 	const calUrl = appleCalendarUrl(planId);
 	const gCalUrl = generateGoogleCalendarUrl(plan, planId);
@@ -405,7 +456,11 @@ export async function sendDateCreatedConfirmation(
 		text
 	});
 
-	logger.info({ category: 'Email', event: 'Date created confirmation sent', metadata: { messageId: info.messageId, recipientEmail: recipient.email } });
+	logger.info({
+		category: 'Email',
+		event: 'Date created confirmation sent',
+		metadata: { messageId: info.messageId, recipientEmail: recipient.email }
+	});
 }
 
 /** Notification email sent to the partner when someone plans a date for them. */
@@ -450,7 +505,11 @@ export async function sendDatePlannedNotification(
 		text
 	});
 
-	logger.info({ category: 'Email', event: 'Date planned notification sent', metadata: { messageId: info.messageId, recipientEmail: recipient.email } });
+	logger.info({
+		category: 'Email',
+		event: 'Date planned notification sent',
+		metadata: { messageId: info.messageId, recipientEmail: recipient.email }
+	});
 }
 
 // ─── Date Change Notification ────────────────────────────────────────────────
@@ -461,7 +520,6 @@ function buildDateChangeEmailHtml(
 	actorName: string,
 	dateUrl: string
 ): string {
-	const actionText = action === 'updated' ? 'frissített' : 'törölt';
 	const actionLabel = action === 'updated' ? 'Frissítve' : 'Törölve';
 
 	const body =
@@ -528,7 +586,15 @@ export async function sendDateChangeNotification(
 		text
 	});
 
-	logger.info({ category: 'Email', event: 'Date change notification sent', metadata: { action, messageId: info.messageId, recipients: recipients.map((r) => r.email).join(', ') } });
+	logger.info({
+		category: 'Email',
+		event: 'Date change notification sent',
+		metadata: {
+			action,
+			messageId: info.messageId,
+			recipients: recipients.map((r) => r.email).join(', ')
+		}
+	});
 }
 
 // ─── Couple Name Changed Notification ────────────────────────────────────────
@@ -573,5 +639,9 @@ export async function sendCoupleNameChangedNotification(
 		text
 	});
 
-	logger.info({ category: 'Email', event: 'Couple name changed notification sent', metadata: { messageId: info.messageId, recipients: recipients.map((r) => r.email).join(', ') } });
+	logger.info({
+		category: 'Email',
+		event: 'Couple name changed notification sent',
+		metadata: { messageId: info.messageId, recipients: recipients.map((r) => r.email).join(', ') }
+	});
 }

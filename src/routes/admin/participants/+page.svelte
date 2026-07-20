@@ -31,7 +31,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.participants as p}
+					{#each data.participants as p (p.id)}
 						<tr>
 							<td class="font-medium text-ink-900">{p.name}</td>
 							<td>{p.email}</td>

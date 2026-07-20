@@ -3,11 +3,11 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 	import { Trash2, Pencil } from 'lucide-svelte';
 	import { formatBudget } from '$lib/utils/currency';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showDeleteDialog = $state(false);
 	let showDeleteDialogConfirm = $state(false);
 
@@ -92,7 +92,7 @@
 		<AnimatedCard>
 			<h2 class="mb-3 font-serif text-xl text-ink-900">Emlékek ({data.memories.length})</h2>
 			<div class="space-y-2">
-				{#each data.memories as m}
+				{#each data.memories as m (m.id)}
 					<a
 						href="/admin/memories/{m.id}"
 						class="block rounded-lg bg-blush-50 px-3 py-2 text-sm transition-colors hover:bg-blush-100"

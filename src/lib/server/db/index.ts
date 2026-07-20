@@ -12,7 +12,11 @@ const pool = new Pool({
 });
 
 pool.on('error', (err) => {
-	logger.error({ category: 'Database', event: 'Unexpected database pool error', error: err.message });
+	logger.error({
+		category: 'Database',
+		event: 'Unexpected database pool error',
+		error: err.message
+	});
 });
 
 export const db = drizzle(pool, { schema });

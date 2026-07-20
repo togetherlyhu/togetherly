@@ -5,11 +5,13 @@
 	}
 
 	let { content, class: className = '' }: Props = $props();
+
+	function renderHTML(node: HTMLElement) {
+		node.innerHTML = content;
+	}
 </script>
 
-<div class="changelog-markdown {className}">
-	{@html content}
-</div>
+<div use:renderHTML class="changelog-markdown {className}"></div>
 
 <style>
 	.changelog-markdown :global(h1) {

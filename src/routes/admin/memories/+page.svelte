@@ -36,7 +36,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.memories as m}
+					{#each data.memories as m (m.id)}
 						<tr>
 							<td>
 								<a
@@ -59,16 +59,16 @@
 							<td class="text-ink-400">
 								{m.createdAt ? new Date(m.createdAt).toLocaleDateString('hu-HU') : '—'}
 							</td>
-						<td class="text-right">
-							<a
-								href="/admin/memories/{m.id}"
-								class="inline-flex rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blush-100 hover:text-blush-600"
-								aria-label="Szerkesztés"
-							>
-								<Pencil class="h-4 w-4" />
-							</a>
-							<button
-								aria-label="Törlés"
+							<td class="text-right">
+								<a
+									href="/admin/memories/{m.id}"
+									class="inline-flex rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blush-100 hover:text-blush-600"
+									aria-label="Szerkesztés"
+								>
+									<Pencil class="h-4 w-4" />
+								</a>
+								<button
+									aria-label="Törlés"
 									class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-red-50 hover:text-red-600"
 									onclick={() => {
 										memoryToDelete = m.id;

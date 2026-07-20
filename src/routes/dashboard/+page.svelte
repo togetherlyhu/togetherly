@@ -6,7 +6,6 @@
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { todayIsoDate } from '$lib/utils/date';
-	import { getDateStatus } from '$lib/config/dateStatus';
 	import {
 		Calendar,
 		Plus,
@@ -24,7 +23,8 @@
 	let { data }: { data: PageData } = $props();
 
 	let editingName = $state(false);
-	let spaceNameValue = $state('');
+	// svelte-ignore state_referenced_locally
+	let spaceNameValue = $state(data.couple.displayName || '');
 	let hour = $state(new Date().getHours());
 
 	function getGreeting(h: number): string {
@@ -34,9 +34,6 @@
 		return 'Szép álmokat';
 	}
 
-	$effect(() => {
-		spaceNameValue = data.couple.displayName || '';
-	});
 	let nameInput: HTMLInputElement | undefined = $state();
 	let searchQuery = $state('');
 	let statusFilter = $state<string | null>(null);
@@ -46,9 +43,12 @@
 
 	onMount(() => {
 		consumeToast();
-		const interval = setInterval(() => {
-			hour = new Date().getHours();
-		}, 5 * 60 * 1000);
+		const interval = setInterval(
+			() => {
+				hour = new Date().getHours();
+			},
+			5 * 60 * 1000
+		);
 		return () => clearInterval(interval);
 	});
 

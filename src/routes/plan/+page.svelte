@@ -287,7 +287,7 @@
 												planner.setField('budgetCurrency', (e.target as HTMLSelectElement).value)}
 											class="w-36 rounded-2xl border border-blush-200 bg-surface px-3 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
 										>
-											{#each CURRENCY_OPTIONS as opt}
+											{#each CURRENCY_OPTIONS as opt (opt.value)}
 												<option value={opt.value}>{opt.label}</option>
 											{/each}
 										</select>

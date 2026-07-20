@@ -1,8 +1,13 @@
-import { redirect, fail } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import type { RequestEvent } from '@sveltejs/kit';
 import { requireAdmin } from '$lib/server/services/admin';
-import { queryLogs, getLogById, getRelatedLogs, type LogRow } from '$lib/server/services/logging/queries';
+import {
+	queryLogs,
+	getLogById,
+	getRelatedLogs,
+	type LogRow
+} from '$lib/server/services/logging/queries';
 import { resolveLog } from '$lib/server/services/logging/dispatcher';
 import { logger } from '$lib/server/services/logging/logger';
 

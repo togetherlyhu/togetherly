@@ -23,7 +23,9 @@ class ChangelogNotificationStore {
 			} else {
 				this.showPopup = data.shouldShowPopup ?? false;
 			}
-		} catch {}
+		} catch {
+			// Ignore
+		}
 	}
 
 	async markAsRead(entryId: string) {
@@ -34,21 +36,27 @@ class ChangelogNotificationStore {
 				body: JSON.stringify({ entryId })
 			});
 			this.unreadCount = Math.max(0, this.unreadCount - 1);
-		} catch {}
+		} catch {
+			// Ignore
+		}
 	}
 
 	dismissPopup() {
 		this.showPopup = false;
 		try {
 			localStorage.setItem('togetherly:changelog-popup-dismissed', 'true');
-		} catch {}
+		} catch {
+			// Ignore
+		}
 	}
 
 	permanentlyDismissPopup() {
 		this.showPopup = false;
 		try {
 			localStorage.setItem('togetherly:changelog-popup-dismissed', 'permanent');
-		} catch {}
+		} catch {
+			// Ignore
+		}
 	}
 }
 

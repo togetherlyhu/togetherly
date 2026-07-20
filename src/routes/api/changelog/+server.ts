@@ -33,10 +33,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			.limit(limit)
 			.offset(offset);
 
-		const [totalResult] = await db
-			.select({ value: count() })
-			.from(changelogEntries)
-			.where(where);
+		const [totalResult] = await db.select({ value: count() }).from(changelogEntries).where(where);
 
 		const total = Number(totalResult?.value ?? 0);
 
@@ -56,7 +53,11 @@ export const GET: RequestHandler = async ({ url }) => {
 		});
 	} catch {
 		return json(
-			{ error: 'Szerver hiba', entries: [], pagination: { page: 1, limit: 20, total: 0, hasMore: false } },
+			{
+				error: 'Szerver hiba',
+				entries: [],
+				pagination: { page: 1, limit: 20, total: 0, hasMore: false }
+			},
 			{ status: 500 }
 		);
 	}

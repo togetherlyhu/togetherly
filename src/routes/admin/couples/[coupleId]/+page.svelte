@@ -3,10 +3,10 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 	import { Trash2 } from 'lucide-svelte';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showDeleteDialog = $state(false);
 	let showDeleteDialogConfirm = $state(false);
 </script>
@@ -56,7 +56,7 @@
 			<p class="text-sm text-ink-400">Nincsenek felhasználók.</p>
 		{:else}
 			<div class="space-y-2">
-				{#each data.participants as p}
+				{#each data.participants as p (p.id)}
 					<a href="/admin/participants/{p.id}" class="admin-link">
 						<span class="font-medium text-ink-900">{p.name}</span>
 						<span class="text-ink-400">{p.email}</span>
@@ -73,7 +73,7 @@
 			<p class="text-sm text-ink-400">Nincsenek randik.</p>
 		{:else}
 			<div class="space-y-2">
-				{#each data.dates as d}
+				{#each data.dates as d (d.id)}
 					<a href="/admin/dates/{d.id}" class="admin-link">
 						<span class="font-medium text-ink-900">{d.title ?? 'Randi'}</span>
 						<span class="text-ink-400">{d.status}</span>

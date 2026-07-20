@@ -22,7 +22,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		}));
 
 		return json({ entries: entriesWithContent });
-	} catch (e) {
+	} catch {
 		return json({ error: 'Szerver hiba', entries: [] }, { status: 500 });
 	}
 };

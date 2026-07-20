@@ -6,10 +6,10 @@
 	import VersionBadge from '$lib/components/changelog/VersionBadge.svelte';
 	import CategoryBadge from '$lib/components/changelog/CategoryBadge.svelte';
 	import MarkdownRenderer from '$lib/components/changelog/MarkdownRenderer.svelte';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 	import { Trash2, Pencil, Globe, FileEdit } from 'lucide-svelte';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let showDeleteDialog = $state(false);
 	let showDeleteDialogConfirm = $state(false);
 
@@ -38,16 +38,22 @@
 		<VersionBadge version={data.entry.version} size="lg" />
 		<CategoryBadge category={data.entry.category} icon={data.entry.icon} />
 		{#if data.entry.status === 'published'}
-			<span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
+			<span
+				class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700"
+			>
 				Publikus
 			</span>
 		{:else}
-			<span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+			<span
+				class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600"
+			>
 				Piszkozat
 			</span>
 		{/if}
 		{#if data.entry.featured}
-			<span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700">
+			<span
+				class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700"
+			>
 				⭐ Kiemelt
 			</span>
 		{/if}
@@ -124,17 +130,17 @@
 						<Pencil class="h-4 w-4" />
 						Szerkesztés
 					</AnimatedButton>
-				{#if data.entry.slug}
-					<a
-						href="/changelog/{data.entry.slug}"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="inline-flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium rounded-2xl bg-[var(--surface)] text-ink-900 shadow-card hover:shadow-glow border border-blush-200 transition-[transform,box-shadow,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97]"
-					>
-						<Globe class="h-4 w-4" />
-						Megtekintés élőben
-					</a>
-				{/if}
+					{#if data.entry.status === 'published'}
+						<a
+							href="/changelog/{data.entry.id}"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium rounded-2xl bg-[var(--surface)] text-ink-900 shadow-card hover:shadow-glow border border-blush-200 transition-[transform,box-shadow,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97]"
+						>
+							<Globe class="h-4 w-4" />
+							Megtekintés élőben
+						</a>
+					{/if}
 					<form method="POST" action="?/togglePublish" use:enhance class="contents">
 						<AnimatedButton type="submit" variant="secondary" fullWidth>
 							<FileEdit class="h-4 w-4" />

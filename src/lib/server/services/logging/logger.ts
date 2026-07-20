@@ -46,11 +46,7 @@ function consoleWrite(level: LogLevel, input: CreateLogInput): void {
 		const color = LEVEL_COLORS[level];
 		const prefix = `${color}[${timestamp}] [${level}]${RESET} [${category}] ${event}`;
 		const method =
-			level === 'ERROR' || level === 'CRITICAL'
-				? 'error'
-				: level === 'WARNING'
-					? 'warn'
-					: 'log';
+			level === 'ERROR' || level === 'CRITICAL' ? 'error' : level === 'WARNING' ? 'warn' : 'log';
 
 		if (input.message) {
 			console[method](`${prefix}: ${input.message}`);

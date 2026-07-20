@@ -8,15 +8,6 @@ import { dates } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
 import { generateCalendarEvent } from '$lib/server/services/calendar';
 import type { DatePlanInput } from '$lib/types/datePlan';
-import {
-	DATE_TYPE_OPTIONS,
-	MOOD_OPTIONS,
-	FOOD_OPTIONS,
-	WEATHER_OPTIONS,
-	TRAVEL_DISTANCE_OPTIONS,
-	DRESS_CODE_OPTIONS,
-	TIME_SLOT_OPTIONS
-} from '$lib/data/questions';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	requireAdmin(locals.isAdmin);
@@ -143,7 +134,12 @@ export const actions = {
 			})
 			.where(eq(dates.id, params.dateId));
 
-		logger.audit({ category: 'Admin', event: 'Date updated by admin', userId: locals.participant!.id, metadata: { dateId: params.dateId } });
+		logger.audit({
+			category: 'Admin',
+			event: 'Date updated by admin',
+			userId: locals.participant!.id,
+			metadata: { dateId: params.dateId }
+		});
 
 		setToastCookie(cookies, 'date_updated');
 		throw redirect(302, `/admin/dates/${params.dateId}`);

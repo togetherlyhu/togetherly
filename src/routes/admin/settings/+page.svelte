@@ -2,9 +2,9 @@
 	import { enhance } from '$app/forms';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 
 	let selectedCoupleId = $state('');
 	let overrideValues = $state<Record<string, string>>({});
@@ -96,7 +96,7 @@
 				onchange={(e) => loadCoupleSettings((e.target as HTMLSelectElement).value)}
 			>
 				<option value="">— Válassz —</option>
-				{#each data.couples as c}
+				{#each data.couples as c (c.id)}
 					<option value={c.id}>{c.displayName || c.name || c.id} ({c.participantNames})</option>
 				{/each}
 			</select>

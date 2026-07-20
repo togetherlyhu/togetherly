@@ -17,9 +17,13 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let loading = $state(false);
+	// svelte-ignore state_referenced_locally
 	let surpriseLevel = $state(data.date.surpriseLevel);
+	// svelte-ignore state_referenced_locally
 	let dateType = $state(data.date.dateType);
+	// svelte-ignore state_referenced_locally
 	let food = $state(data.date.food);
+	// svelte-ignore state_referenced_locally
 	let budgetCurrency = $state(data.date.budgetCurrency || 'EUR');
 </script>
 
@@ -79,7 +83,7 @@
 			<div class="field">
 				<label for="dateType" class="label">Milyen randi?</label>
 				<select id="dateType" name="dateType" bind:value={dateType} class="input">
-					{#each DATE_TYPE_OPTIONS as opt}
+					{#each DATE_TYPE_OPTIONS as opt (opt.value)}
 						<option value={opt.value} selected={data.date.dateType === opt.value}
 							>{opt.label}</option
 						>
@@ -104,7 +108,7 @@
 			<div class="field">
 				<label for="mood" class="label">Hangulat</label>
 				<select id="mood" name="mood" class="input">
-					{#each MOOD_OPTIONS as opt}
+					{#each MOOD_OPTIONS as opt (opt.value)}
 						<option value={opt.value} selected={data.date.mood === opt.value}>{opt.label}</option>
 					{/each}
 				</select>
@@ -126,7 +130,7 @@
 				<div class="field">
 					<label for="preferredTimeSlot" class="label">Időpont</label>
 					<select id="preferredTimeSlot" name="preferredTimeSlot" required class="input">
-						{#each TIME_SLOT_OPTIONS as opt}
+						{#each TIME_SLOT_OPTIONS as opt (opt.value)}
 							<option value={opt.value} selected={data.date.preferredTimeSlot === opt.value}
 								>{opt.label}</option
 							>
@@ -147,7 +151,7 @@
 			</div>
 
 			<div class="field">
-				<label class="label">Költségvetés</label>
+				<label for="budget" class="label">Költségvetés</label>
 				<div class="grid grid-cols-[1fr_auto] gap-2">
 					<input
 						type="number"
@@ -166,7 +170,7 @@
 						bind:value={budgetCurrency}
 						class="input w-auto"
 					>
-						{#each CURRENCY_OPTIONS as opt}
+						{#each CURRENCY_OPTIONS as opt (opt.value)}
 							<option value={opt.value}>{opt.label}</option>
 						{/each}
 					</select>
@@ -186,7 +190,7 @@
 			<div class="field">
 				<label for="food" class="label">Étel</label>
 				<select id="food" name="food" bind:value={food} class="input">
-					{#each FOOD_OPTIONS as opt}
+					{#each FOOD_OPTIONS as opt (opt.value)}
 						<option value={opt.value} selected={data.date.food === opt.value}>{opt.label}</option>
 					{/each}
 				</select>
@@ -209,7 +213,7 @@
 			<div class="field">
 				<label for="weather" class="label">Időjárás</label>
 				<select id="weather" name="weather" class="input">
-					{#each WEATHER_OPTIONS as opt}
+					{#each WEATHER_OPTIONS as opt (opt.value)}
 						<option value={opt.value} selected={data.date.weather === opt.value}>{opt.label}</option
 						>
 					{/each}
@@ -219,7 +223,7 @@
 			<div class="field">
 				<label for="travelDistance" class="label">Utazási idő</label>
 				<select id="travelDistance" name="travelDistance" class="input">
-					{#each TRAVEL_DISTANCE_OPTIONS as opt}
+					{#each TRAVEL_DISTANCE_OPTIONS as opt (opt.value)}
 						<option value={opt.value} selected={data.date.travelDistance === opt.value}
 							>{opt.label}</option
 						>
@@ -230,7 +234,7 @@
 			<div class="field">
 				<label for="dressCode" class="label">Öltözék</label>
 				<select id="dressCode" name="dressCode" class="input">
-					{#each DRESS_CODE_OPTIONS as opt}
+					{#each DRESS_CODE_OPTIONS as opt (opt.value)}
 						<option value={opt.value} selected={data.date.dressCode === opt.value}
 							>{opt.label}</option
 						>

@@ -111,18 +111,28 @@ export const actions = {
 			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
 			const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
 
-		sendDateChangeNotification(
-			date.title || 'Randi',
-			'updated',
-			actorName,
-			recipients,
-			date.id,
-			coupleName
-		).catch((e) =>
-			logger.error({ category: 'Email', event: 'Failed to send status change notification', error: e })
-		);
+			sendDateChangeNotification(
+				date.title || 'Randi',
+				'updated',
+				actorName,
+				recipients,
+				date.id,
+				coupleName
+			).catch((e) =>
+				logger.error({
+					category: 'Email',
+					event: 'Failed to send status change notification',
+					error: e
+				})
+			);
 
-		logger.audit({ category: 'Date', event: 'Date status changed', userId: locals.participant.id, spaceId: locals.couple.id, metadata: { dateId: params.dateId, newStatus: status } });
+			logger.audit({
+				category: 'Date',
+				event: 'Date status changed',
+				userId: locals.participant.id,
+				spaceId: locals.couple.id,
+				metadata: { dateId: params.dateId, newStatus: status }
+			});
 		} catch (e) {
 			logger.error({ category: 'Date', event: 'Failed to update date status', error: e });
 			return fail(500, { error: 'Nem sikerült frissíteni a státuszt.' });
@@ -151,7 +161,11 @@ export const actions = {
 			await db.delete(photos).where(eq(photos.memoryId, memory.id));
 			await db.delete(memories).where(eq(memories.id, memory.id));
 
-			logger.info({ category: 'Memory', event: 'Memory deleted', metadata: { memoryId: memory.id, dateId: params.dateId } });
+			logger.info({
+				category: 'Memory',
+				event: 'Memory deleted',
+				metadata: { memoryId: memory.id, dateId: params.dateId }
+			});
 		} catch (e) {
 			logger.error({ category: 'Memory', event: 'Failed to delete memory', error: e });
 			return fail(500, { error: 'Nem sikerült törölni az emléket.' });
@@ -185,18 +199,28 @@ export const actions = {
 			const actorName = locals.participant.name || 'Valaki';
 			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
 
-		sendDateChangeNotification(
-			dateTitle,
-			'deleted',
-			actorName,
-			recipients,
-			date.id,
-			coupleName
-		).catch((e) =>
-			logger.error({ category: 'Email', event: 'Failed to send date delete notification', error: e })
-		);
+			sendDateChangeNotification(
+				dateTitle,
+				'deleted',
+				actorName,
+				recipients,
+				date.id,
+				coupleName
+			).catch((e) =>
+				logger.error({
+					category: 'Email',
+					event: 'Failed to send date delete notification',
+					error: e
+				})
+			);
 
-			logger.audit({ category: 'Date', event: 'Date deleted', userId: locals.participant.id, spaceId: locals.couple.id, metadata: { dateId: date.id } });
+			logger.audit({
+				category: 'Date',
+				event: 'Date deleted',
+				userId: locals.participant.id,
+				spaceId: locals.couple.id,
+				metadata: { dateId: date.id }
+			});
 		} catch (e) {
 			logger.error({ category: 'Date', event: 'Failed to delete date', error: e });
 			return fail(500, { error: 'Nem sikerült törölni a randit.' });

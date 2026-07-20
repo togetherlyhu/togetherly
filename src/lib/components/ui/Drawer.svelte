@@ -38,22 +38,12 @@
 
 {#if open}
 	<div class="drawer-overlay" transition:fade={{ duration: 200 }}>
-		<button
-			type="button"
-			aria-label="Bezárás"
-			class="drawer-backdrop"
-			onclick={close}
-		></button>
+		<button type="button" aria-label="Bezárás" class="drawer-backdrop" onclick={close}></button>
 
 		<aside class="drawer-panel">
 			<div class="drawer-header">
 				<h2 class="font-serif text-xl text-ink-900">{title}</h2>
-				<button
-					type="button"
-					aria-label="Bezárás"
-					class="close-btn"
-					onclick={close}
-				>
+				<button type="button" aria-label="Bezárás" class="close-btn" onclick={close}>
 					<X class="h-5 w-5" />
 				</button>
 			</div>

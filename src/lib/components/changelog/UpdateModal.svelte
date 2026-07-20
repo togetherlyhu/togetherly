@@ -10,7 +10,7 @@
 		open: boolean;
 		entry: (ChangelogEntryRecord & { renderedContent?: string | null }) | null;
 		onDismiss: () => void;
-		onReadMore: (slug: string) => void;
+		onReadMore: (id: string) => void;
 	}
 
 	let { open, entry, onDismiss, onReadMore }: Props = $props();
@@ -37,14 +37,8 @@
 		</div>
 
 		<div class="flex gap-3 mt-4">
-			<AnimatedButton variant="secondary" onclick={onDismiss} fullWidth>
-				Elutasítás
-			</AnimatedButton>
-			<AnimatedButton
-				variant="primary"
-				fullWidth
-				onclick={() => entry?.slug && onReadMore(entry.slug)}
-			>
+			<AnimatedButton variant="secondary" onclick={onDismiss} fullWidth>Elutasítás</AnimatedButton>
+			<AnimatedButton variant="primary" fullWidth onclick={() => entry && onReadMore(entry.id)}>
 				Részletek
 			</AnimatedButton>
 		</div>

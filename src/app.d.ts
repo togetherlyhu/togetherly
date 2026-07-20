@@ -12,6 +12,8 @@ declare global {
 			couple: CoupleRecord | null;
 			isAdmin: boolean;
 			requestId: string;
+			ip: string;
+			userAgent: string;
 		}
 		// interface PageData {}
 		// interface PageState {}

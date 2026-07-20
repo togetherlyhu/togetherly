@@ -31,8 +31,8 @@ export const GET: RequestHandler = async () => {
 
 			return `    <item>
       <title>${escapeXml(entry.title)}</title>
-      <link>https://togetherly.app/changelog/${escapeXml(entry.slug)}</link>
-      <guid>https://togetherly.app/changelog/${escapeXml(entry.slug)}</guid>
+      <link>https://togetherly.app/changelog/${entry.id}</link>
+      <guid>https://togetherly.app/changelog/${entry.id}</guid>
       <pubDate>${pubDate}</pubDate>
       <category>${escapeXml(entry.category)}</category>
       <description>${escapeXml(description)}</description>

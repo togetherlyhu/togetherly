@@ -32,7 +32,9 @@ class ThemeStore {
 			if (saved === 'light' || saved === 'dark' || saved === 'system') {
 				this.mode = saved;
 			}
-		} catch {}
+		} catch {
+			// Ignore
+		}
 
 		// Listen for system preference changes
 		this.#mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -46,7 +48,9 @@ class ThemeStore {
 		this.mode = mode;
 		try {
 			localStorage.setItem(STORAGE_KEY, mode);
-		} catch {}
+		} catch {
+			// Ignore
+		}
 		this.#apply();
 	}
 
@@ -57,9 +61,7 @@ class ThemeStore {
 	}
 
 	#apply() {
-		const dark =
-			this.mode === 'dark' ||
-			(this.mode === 'system' && this.#mediaQuery?.matches);
+		const dark = this.mode === 'dark' || (this.mode === 'system' && this.#mediaQuery?.matches);
 
 		this.resolved = dark ? 'dark' : 'light';
 

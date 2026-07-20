@@ -93,7 +93,11 @@ export async function setCoupleSettingOverride(
 		.set({ settings: updated, updatedAt: new Date() })
 		.where(eq(couples.id, coupleId));
 
-	logger.info({ category: 'Admin', event: 'Couple setting override', metadata: { coupleId, settingKey: key } });
+	logger.info({
+		category: 'Admin',
+		event: 'Couple setting override',
+		metadata: { coupleId, settingKey: key }
+	});
 }
 
 export async function clearCoupleSettingOverride(coupleId: string, key: string): Promise<void> {
@@ -111,5 +115,9 @@ export async function clearCoupleSettingOverride(coupleId: string, key: string):
 		.set({ settings: Object.keys(current).length > 0 ? current : null, updatedAt: new Date() })
 		.where(eq(couples.id, coupleId));
 
-	logger.info({ category: 'Admin', event: 'Couple setting override cleared', metadata: { coupleId, settingKey: key } });
+	logger.info({
+		category: 'Admin',
+		event: 'Couple setting override cleared',
+		metadata: { coupleId, settingKey: key }
+	});
 }

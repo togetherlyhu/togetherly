@@ -25,7 +25,6 @@ export const actions = {
 
 		const formData = await request.formData();
 		const ownerName = formData.get('ownerName')?.toString().trim();
-		const ownerEmail = locals.participant.email;
 		const partnerName = formData.get('partnerName')?.toString().trim();
 		const partnerEmail = formData.get('partnerEmail')?.toString().toLowerCase().trim();
 
@@ -117,7 +116,11 @@ export const actions = {
 			const inviteCode = await createVerificationCode(partner.id);
 			await sendInvitationEmail(partnerEmail, partnerName, ownerName, inviteCode);
 
-			logger.info({ category: 'Space', event: 'Couple created', metadata: { coupleId: couple.id, ownerName, partnerName } });
+			logger.info({
+				category: 'Space',
+				event: 'Couple created',
+				metadata: { coupleId: couple.id, ownerName, partnerName }
+			});
 
 			setToastCookie(cookies, 'couple_created');
 			throw redirect(302, '/dashboard');

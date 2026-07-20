@@ -1,4 +1,4 @@
-import { redirect, fail } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { requireAdmin, deleteCoupleCascade } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';

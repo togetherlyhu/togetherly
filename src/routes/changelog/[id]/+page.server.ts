@@ -9,12 +9,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	const [entry] = await db
 		.select()
 		.from(changelogEntries)
-		.where(
-			and(
-				eq(changelogEntries.slug, params.slug),
-				eq(changelogEntries.status, 'published')
-			)
-		)
+		.where(and(eq(changelogEntries.id, params.id), eq(changelogEntries.status, 'published')))
 		.limit(1);
 
 	if (!entry) {
@@ -29,7 +24,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		seo: {
 			title: `${entry.title} — Változásnapló — Togetherly`,
 			description: entry.shortDescription || `Változásnapló bejegyzés: ${entry.title}`,
-			url: `/changelog/${entry.slug}`,
+			url: `/changelog/${entry.id}`,
 			publishedTime: entry.publishedAt?.toISOString(),
 			modifiedTime: entry.updatedAt?.toISOString()
 		}

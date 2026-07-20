@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import VersionBadge from '$lib/components/changelog/VersionBadge.svelte';
 	import CategoryBadge from '$lib/components/changelog/CategoryBadge.svelte';
@@ -19,7 +18,9 @@
 				const data = await res.json();
 				entries = data.entries ?? [];
 			}
-		} catch {}
+		} catch {
+			// Ignore
+		}
 		loaded = true;
 	});
 
@@ -35,7 +36,9 @@
 {#if loaded && entries.length > 0}
 	<section class="relative mx-auto max-w-5xl px-6 pb-20">
 		<div class="mb-8 text-center">
-			<div class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blush-50 to-rosegold-300/30 px-3 py-1 text-xs font-medium text-blush-600 mb-3">
+			<div
+				class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blush-50 to-rosegold-300/30 px-3 py-1 text-xs font-medium text-blush-600 mb-3"
+			>
 				<Sparkles class="h-3.5 w-3.5" />
 				Frissítések
 			</div>
@@ -45,7 +48,11 @@
 
 		<div class="grid gap-5 sm:grid-cols-3">
 			{#each entries as entry, index (entry.id)}
-				<a href="/changelog/{entry.slug}" class="changelog-preview-card" style="animation-delay: {index * 0.1}s">
+				<a
+					href="/changelog/{entry.id}"
+					class="changelog-preview-card"
+					style="animation-delay: {index * 0.1}s"
+				>
 					<div class="flex flex-wrap items-center gap-1.5">
 						<VersionBadge version={entry.version} size="sm" />
 						<CategoryBadge category={entry.category} icon={entry.icon} size="sm" />
@@ -105,6 +112,7 @@
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
+		line-clamp: 2;
 		overflow: hidden;
 	}
 

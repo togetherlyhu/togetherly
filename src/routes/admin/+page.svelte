@@ -9,9 +9,7 @@
 		AlertTriangle,
 		AlertCircle,
 		Shield,
-		FileWarning,
-		Clock,
-		Activity
+		FileWarning
 	} from 'lucide-svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
@@ -80,13 +78,20 @@
 
 	function levelVariant(level: string) {
 		switch (level) {
-			case 'INFO': return 'info';
-			case 'SUCCESS': return 'success';
-			case 'WARNING': return 'warning';
-			case 'ERROR': return 'error';
-			case 'CRITICAL': return 'critical';
-			case 'AUDIT': return 'audit';
-			default: return 'info';
+			case 'INFO':
+				return 'info';
+			case 'SUCCESS':
+				return 'success';
+			case 'WARNING':
+				return 'warning';
+			case 'ERROR':
+				return 'error';
+			case 'CRITICAL':
+				return 'critical';
+			case 'AUDIT':
+				return 'audit';
+			default:
+				return 'info';
 		}
 	}
 
@@ -121,7 +126,7 @@
 	</div>
 
 	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-		{#each statCards as stat}
+		{#each statCards as stat (stat.label)}
 			<AnimatedCard>
 				<div class="flex items-center gap-4">
 					<div
@@ -141,7 +146,7 @@
 	<h2 class="font-serif text-xl text-ink-900">Naplózás</h2>
 
 	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-		{#each logWidgets as widget}
+		{#each logWidgets as widget (widget.label)}
 			<a href={widget.href} class="stat-link">
 				<AnimatedCard>
 					<div class="flex items-center gap-4">
@@ -173,13 +178,13 @@
 			</div>
 		</AnimatedCard>
 
-	<AnimatedCard>
+		<AnimatedCard>
 			<h2 class="mb-3 font-serif text-xl text-ink-900">Legutóbbi tevékenység</h2>
 			{#if data.recentLogs.length === 0}
 				<p class="text-sm text-ink-400">Még nincs naplóbejegyzés.</p>
 			{:else}
 				<div class="space-y-2">
-					{#each data.recentLogs as log}
+					{#each data.recentLogs as log (log.createdAt)}
 						<a href="/admin/logs?logId={log.event}" class="recent-log-item">
 							<Badge variant={levelVariant(log.level)} label={log.level} />
 							<span class="flex-1 truncate text-sm text-ink-600">{log.event}</span>

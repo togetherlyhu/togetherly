@@ -1,8 +1,5 @@
 import { addSSEListener } from '$lib/server/services/logging/dispatcher';
 import { validateSession, SESSION_COOKIE_NAME } from '$lib/server/services/auth';
-import { db } from '$lib/server/db';
-import { participants } from '$lib/server/db/schema';
-import { eq } from 'drizzle-orm';
 import type { RequestHandler } from '@sveltejs/kit';
 
 const clients = new Set<ReadableStreamDefaultController>();
@@ -66,7 +63,7 @@ export const GET: RequestHandler = async ({ cookies }) => {
 		headers: {
 			'Content-Type': 'text/event-stream',
 			'Cache-Control': 'no-cache',
-			'Connection': 'keep-alive',
+			Connection: 'keep-alive',
 			'X-Accel-Buffering': 'no'
 		}
 	});

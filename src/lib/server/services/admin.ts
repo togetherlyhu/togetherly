@@ -47,7 +47,7 @@ const DEFAULTS: AppSettings = {
 
 export async function getAppSettings(): Promise<AppSettings> {
 	const { rows } = await pool.query('SELECT key, value FROM app_settings');
-	const map = new Map(rows.map((r: any) => [r.key, r.value]));
+	const map = new Map(rows.map((r: Record<string, unknown>) => [r.key, r.value]));
 	return {
 		maxMemoriesPerDate: Number(map.get('maxMemoriesPerDate') ?? DEFAULTS.maxMemoriesPerDate),
 		maintenanceMode: map.get('maintenanceMode') === 'true',
@@ -66,9 +66,15 @@ export async function updateAppSetting(key: string, value: unknown): Promise<voi
 			now,
 			key
 		]);
-	} catch (err: any) {
-		logger.error({ category: 'Admin', event: 'updateAppSetting failed', metadata: { settingKey: key }, error: err });
-		throw err;
+	} catch (err: unknown) {
+		const error = err instanceof Error ? err : new Error(String(err));
+		logger.error({
+			category: 'Admin',
+			event: 'updateAppSetting failed',
+			metadata: { settingKey: key },
+			error
+		});
+		throw error;
 	}
 
 	logger.info({ category: 'Admin', event: 'App setting updated', metadata: { settingKey: key } });
@@ -158,5 +164,9 @@ export async function deleteParticipantCascade(participantId: string): Promise<v
 		await deleteCoupleCascade(participant.coupleId);
 	}
 
-	logger.info({ category: 'Admin', event: 'Participant cascade-deleted', metadata: { participantId } });
+	logger.info({
+		category: 'Admin',
+		event: 'Participant cascade-deleted',
+		metadata: { participantId }
+	});
 }

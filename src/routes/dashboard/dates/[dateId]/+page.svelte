@@ -227,11 +227,11 @@
 							<div class="memory-header">
 								<h3 class="font-serif text-xl text-ink-900">Emlék</h3>
 								<div class="memory-actions">
-								<a
-									href="/dashboard/dates/{data.date.id}/memory/{memory.id}"
-									class="memory-action-btn"
-									aria-label="Emlék szerkesztése"
-								>
+									<a
+										href="/dashboard/dates/{data.date.id}/memory/{memory.id}"
+										class="memory-action-btn"
+										aria-label="Emlék szerkesztése"
+									>
 										<svg
 											class="h-4 w-4"
 											xmlns="http://www.w3.org/2000/svg"
@@ -248,11 +248,11 @@
 									</a>
 									<form method="POST" action="?/deleteMemory" use:enhance>
 										<input type="hidden" name="memoryId" value={memory.id} />
-									<button
-										type="submit"
-										class="memory-action-btn text-red-400 hover:text-red-600"
-										aria-label="Emlék törlése"
-										onclick={(e) => {
+										<button
+											type="submit"
+											class="memory-action-btn text-red-400 hover:text-red-600"
+											aria-label="Emlék törlése"
+											onclick={(e) => {
 												e.preventDefault();
 												memoryToDelete = memory.id;
 												showMemoryDeleteDialog = true;

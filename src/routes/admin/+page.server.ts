@@ -1,9 +1,8 @@
-import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { requireAdmin } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
 import { couples, participants, dates, memories, logs } from '$lib/server/db/schema';
-import { count, eq, sql, type Table } from 'drizzle-orm';
+import { count, sql, type Table } from 'drizzle-orm';
 
 async function safeCount(table: Table) {
 	try {
@@ -35,7 +34,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const [errorsTodayResult] = await db
 			.select({ value: count() })
 			.from(logs)
-			.where(sql`${logs.timestamp} >= ${today} AND (${logs.level} = 'ERROR' OR ${logs.level} = 'CRITICAL')`);
+			.where(
+				sql`${logs.timestamp} >= ${today} AND (${logs.level} = 'ERROR' OR ${logs.level} = 'CRITICAL')`
+			);
 
 		errorsToday = Number(errorsTodayResult?.value ?? 0);
 
@@ -56,7 +57,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const [unresolvedResult] = await db
 			.select({ value: count() })
 			.from(logs)
-			.where(sql`(${logs.level} = 'ERROR' OR ${logs.level} = 'CRITICAL') AND ${logs.resolved} = 'false'`);
+			.where(
+				sql`(${logs.level} = 'ERROR' OR ${logs.level} = 'CRITICAL') AND ${logs.resolved} = 'false'`
+			);
 
 		unresolvedErrors = Number(unresolvedResult?.value ?? 0);
 

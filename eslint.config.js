@@ -17,7 +17,7 @@ export default defineConfig(
 	svelte.configs.prettier,
 	{
 		languageOptions: { globals: { ...globals.browser, ...globals.node } },
-		rules: {		
+		rules: {
 			'no-undef': 'off'
 		}
 	},
@@ -32,8 +32,6 @@ export default defineConfig(
 		}
 	},
 	{
-		
-		
 		rules: {
 			'@typescript-eslint/no-unused-vars': [
 				'error',

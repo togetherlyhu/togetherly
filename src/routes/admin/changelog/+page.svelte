@@ -8,13 +8,16 @@
 	import FilterDropdown from '$lib/components/ui/FilterDropdown.svelte';
 	import VersionBadge from '$lib/components/changelog/VersionBadge.svelte';
 	import CategoryBadge from '$lib/components/changelog/CategoryBadge.svelte';
-	import { Plus, Trash2, Pencil, Eye, Copy, ArrowDown } from 'lucide-svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { Plus, Pencil, Eye, ArrowDown } from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
+	// svelte-ignore state_referenced_locally
 	let searchValue = $state(data.filters.search ?? '');
-	let selectedIds = $state<Set<string>>(new Set());
+	// eslint-disable-next-line svelte/no-unnecessary-state-wrap
+	let selectedIds = $state(new SvelteSet<string>());
 	let showBulkActions = $derived(selectedIds.size > 0);
 
 	const categoryOptions = [
@@ -51,18 +54,18 @@
 	function toggleSelect(id: string) {
 		if (selectedIds.has(id)) {
 			selectedIds.delete(id);
-			selectedIds = new Set(selectedIds);
+			selectedIds = new SvelteSet(selectedIds);
 		} else {
 			selectedIds.add(id);
-			selectedIds = new Set(selectedIds);
+			selectedIds = new SvelteSet(selectedIds);
 		}
 	}
 
 	function toggleSelectAll() {
 		if (selectedIds.size === data.entries.length) {
-			selectedIds = new Set();
+			selectedIds = new SvelteSet();
 		} else {
-			selectedIds = new Set(data.entries.map((e) => e.id));
+			selectedIds = new SvelteSet(data.entries.map((e) => e.id));
 		}
 	}
 
@@ -81,7 +84,7 @@
 
 	$effect(() => {
 		if (form?.success) {
-			selectedIds = new Set();
+			selectedIds = new SvelteSet();
 			invalidateAll();
 		}
 	});
@@ -103,7 +106,11 @@
 	<AnimatedCard>
 		<div class="filters-bar">
 			<div class="search-area">
-				<SearchInput bind:value={searchValue} onsearch={handleSearch} placeholder="Keresés cím vagy verzió szerint..." />
+				<SearchInput
+					bind:value={searchValue}
+					onsearch={handleSearch}
+					placeholder="Keresés cím vagy verzió szerint..."
+				/>
 			</div>
 			<div class="filter-group">
 				<FilterDropdown
@@ -182,7 +189,9 @@
 								<div class="flex flex-col">
 									<span class="font-medium text-ink-900">{entry.title}</span>
 									{#if entry.shortDescription}
-										<span class="max-w-xs truncate text-xs text-ink-400">{entry.shortDescription}</span>
+										<span class="max-w-xs truncate text-xs text-ink-400"
+											>{entry.shortDescription}</span
+										>
 									{/if}
 								</div>
 							</td>
@@ -191,11 +200,15 @@
 							</td>
 							<td>
 								{#if entry.status === 'published'}
-									<span class="inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+									<span
+										class="inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700"
+									>
 										Publikus
 									</span>
 								{:else}
-									<span class="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+									<span
+										class="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"
+									>
 										Piszkozat
 									</span>
 								{/if}
@@ -208,9 +221,9 @@
 							</td>
 							<td>
 								<div class="flex items-center gap-1">
-									{#if entry.slug}
+									{#if entry.status === 'published'}
 										<a
-											href="/changelog/{entry.slug}"
+											href="/changelog/{entry.id}"
 											target="_blank"
 											class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
 											aria-label="Megtekintés"

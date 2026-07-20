@@ -66,8 +66,7 @@ export function initErrorCapture(): void {
 		const reason = event.reason;
 		report({
 			type: 'unhandled_rejection',
-			message:
-				reason instanceof Error ? reason.message : String(reason ?? 'Unhandled rejection'),
+			message: reason instanceof Error ? reason.message : String(reason ?? 'Unhandled rejection'),
 			stack: reason instanceof Error ? reason.stack : undefined,
 			route: window.location.pathname
 		});

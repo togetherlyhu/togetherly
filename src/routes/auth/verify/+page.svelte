@@ -6,15 +6,15 @@
 	import { popIn } from '$lib/motion/transitions';
 	import { consumeToast } from '$lib/utils/toast';
 	import { toastStore } from '$lib/stores/toast.svelte';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 	import { onMount, onDestroy } from 'svelte';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let code = $state('');
 	let loading = $state(false);
 	let resending = $state(false);
 	let cooldown = $state(0);
-	let inputEl: HTMLInputElement;
+	let inputEl: HTMLInputElement | undefined = $state();
 	let timer: ReturnType<typeof setInterval> | undefined;
 
 	function startCooldown() {
@@ -38,7 +38,7 @@
 		const val = (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 6);
 		code = val;
 		if (val.length === 6) {
-			inputEl.closest('form')?.requestSubmit();
+			inputEl?.closest('form')?.requestSubmit();
 		}
 	}
 
@@ -102,11 +102,11 @@
 						class="space-y-4"
 					>
 						{#if data.participantId}
-						<input type="hidden" name="participantId" value={data.participantId} />
-					{/if}
-					{#if data.email}
-						<input type="hidden" name="email" value={data.email} />
-					{/if}
+							<input type="hidden" name="participantId" value={data.participantId} />
+						{/if}
+						{#if data.email}
+							<input type="hidden" name="email" value={data.email} />
+						{/if}
 
 						<input
 							bind:this={inputEl}
@@ -163,20 +163,20 @@
 						<input type="hidden" name="email" value={data.email} />
 					{/if}
 
-				<input
-					bind:this={inputEl}
-					type="text"
-					name="code"
-					inputmode="numeric"
-					pattern="[0-9]*"
-					maxlength="6"
-					placeholder="123456"
-					value={code}
-					onkeydown={handleKeydown}
-					oninput={handleInput}
-					required
-					class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
-				/>
+					<input
+						bind:this={inputEl}
+						type="text"
+						name="code"
+						inputmode="numeric"
+						pattern="[0-9]*"
+						maxlength="6"
+						placeholder="123456"
+						value={code}
+						onkeydown={handleKeydown}
+						oninput={handleInput}
+						required
+						class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
+					/>
 
 					<AnimatedButton
 						type="submit"

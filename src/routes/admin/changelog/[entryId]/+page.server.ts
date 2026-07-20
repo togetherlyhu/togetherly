@@ -85,7 +85,10 @@ export const actions = {
 			metadata: { entryId: params.entryId }
 		});
 
-		setToastCookie(cookies, newStatus === 'published' ? 'changelog_published' : 'changelog_updated');
+		setToastCookie(
+			cookies,
+			newStatus === 'published' ? 'changelog_published' : 'changelog_updated'
+		);
 		return { success: true };
 	}
 } satisfies Actions;

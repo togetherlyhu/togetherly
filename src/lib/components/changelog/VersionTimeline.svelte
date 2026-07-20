@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SvelteMap } from 'svelte/reactivity';
 	import VersionBadge from './VersionBadge.svelte';
 	import CategoryBadge from './CategoryBadge.svelte';
 	import type { ChangelogEntryRecord } from '$lib/server/db/schema';
@@ -19,7 +20,7 @@
 	}
 
 	function groupByVersion(items: typeof entries) {
-		const groups = new Map<string, typeof entries>();
+		const groups = new SvelteMap<string, typeof entries>();
 		for (const item of items) {
 			const existing = groups.get(item.version) ?? [];
 			existing.push(item);
@@ -40,7 +41,7 @@
 			</div>
 			<div class="timeline-content">
 				<div class="version-header">
-					<VersionBadge version={version} size="lg" />
+					<VersionBadge {version} size="lg" />
 					{#if items[0]?.publishedAt}
 						<span class="version-date">{formatDate(items[0].publishedAt)}</span>
 					{/if}

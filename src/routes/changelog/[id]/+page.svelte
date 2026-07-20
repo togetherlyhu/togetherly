@@ -1,5 +1,4 @@
 <script lang="ts">
-	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import VersionBadge from '$lib/components/changelog/VersionBadge.svelte';
 	import CategoryBadge from '$lib/components/changelog/CategoryBadge.svelte';
 	import MarkdownRenderer from '$lib/components/changelog/MarkdownRenderer.svelte';
@@ -7,6 +6,25 @@
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		const existing = document.querySelector('script[type="application/ld+json"]');
+		if (existing) existing.remove();
+		const script = document.createElement('script');
+		script.type = 'application/ld+json';
+		script.textContent = JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'Article',
+			headline: data.entry.title,
+			description: data.seo.description,
+			datePublished: data.seo.publishedTime,
+			dateModified: data.seo.modifiedTime,
+			author: { '@type': 'Organization', name: 'Togetherly' },
+			publisher: { '@type': 'Organization', name: 'Togetherly' }
+		});
+		document.head.appendChild(script);
+	});
 
 	function formatDate(date: Date | null): string {
 		if (!date) return '';
@@ -35,17 +53,6 @@
 		<meta property="article:modified_time" content={data.seo.modifiedTime} />
 	{/if}
 	<link rel="canonical" href={data.seo.url} />
-
-	{@html `<script type="application/ld+json">${JSON.stringify({
-		'@context': 'https://schema.org',
-		'@type': 'Article',
-		headline: data.entry.title,
-		description: data.seo.description,
-		datePublished: data.seo.publishedTime,
-		dateModified: data.seo.modifiedTime,
-		author: { '@type': 'Organization', name: 'Togetherly' },
-		publisher: { '@type': 'Organization', name: 'Togetherly' }
-	})}</script>`}
 </svelte:head>
 
 <div class="changelog-detail-page">

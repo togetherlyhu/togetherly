@@ -5,9 +5,9 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import { popIn } from '$lib/motion/transitions';
 	import { toastStore } from '$lib/stores/toast.svelte';
-	import type { ActionData, PageData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let loading = $state(false);
 </script>
 
@@ -51,8 +51,8 @@
 							name="email"
 							required
 							placeholder="pelda@email.com"
-class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
-					/>
+							class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+						/>
 
 						<AnimatedButton type="submit" variant="primary" size="lg" fullWidth {loading}>
 							Bejelentkezés

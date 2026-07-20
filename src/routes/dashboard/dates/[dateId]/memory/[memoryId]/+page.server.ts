@@ -76,7 +76,11 @@ export const actions = {
 				})
 				.where(eq(memories.id, existing.id));
 
-			logger.info({ category: 'Memory', event: 'Memory updated', metadata: { memoryId: existing.id, dateId: date.id } });
+			logger.info({
+				category: 'Memory',
+				event: 'Memory updated',
+				metadata: { memoryId: existing.id, dateId: date.id }
+			});
 		} catch (e) {
 			logger.error({ category: 'Memory', event: 'Failed to update memory', error: e });
 			return fail(500, { error: 'Valami hiba történt. Kérjük, próbáld újra.' });

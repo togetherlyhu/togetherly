@@ -1,30 +1,19 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import ChangelogCard from '$lib/components/changelog/ChangelogCard.svelte';
 	import VersionTimeline from '$lib/components/changelog/VersionTimeline.svelte';
-	import { ArrowDown, Sparkles, List, Clock } from 'lucide-svelte';
+	import { ArrowDown, ArrowLeft, Sparkles, List, Clock } from 'lucide-svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	let viewMode = $state<'list' | 'timeline'>('list');
 
-	function selectCategory(cat: string | null) {
-		const url = new URL($page.url);
-		if (cat) {
-			url.searchParams.set('category', cat);
-		} else {
-			url.searchParams.delete('category');
-		}
-		url.searchParams.delete('cursor');
-		goto(url.toString());
-	}
-
 	function loadMore() {
 		if (data.nextCursor) {
-			const url = new URL($page.url);
+			const url = new URL(page.url);
 			url.searchParams.set('cursor', data.nextCursor);
 			goto(url.toString());
 		}
@@ -41,39 +30,19 @@
 
 <div class="changelog-page">
 	<div class="changelog-hero">
+		<a href={data.isLoggedIn ? '/dashboard' : '/'} class="back-link">
+			<ArrowLeft class="h-4 w-4" />
+			{data.isLoggedIn ? 'Vissza a kezdőlapra' : 'Vissza a főoldalra'}
+		</a>
 		<div class="hero-badge">
 			<Sparkles class="h-4 w-4" />
 			<span>Frissítések</span>
 		</div>
 		<h1 class="hero-title">Változásnapló</h1>
-		<p class="hero-subtitle">
-			Kövesd nyomon a Togetherly legújabb fejlesztéseit és javításait.
-		</p>
+		<p class="hero-subtitle">Kövesd nyomon a Togetherly legújabb fejlesztéseit és javításait.</p>
 	</div>
 
 	<div class="changelog-container">
-		{#if data.categories.length > 0}
-			<div class="category-filters">
-				<button
-					class="category-chip"
-					class:active={data.currentCategory === null}
-					onclick={() => selectCategory(null)}
-				>
-					Összes
-				</button>
-				{#each data.categories as cat}
-					<button
-						class="category-chip"
-						class:active={data.currentCategory === cat.value}
-						onclick={() => selectCategory(cat.value)}
-					>
-						<span aria-hidden="true">{cat.icon}</span>
-						{cat.label}
-					</button>
-				{/each}
-			</div>
-		{/if}
-
 		{#if data.entries.length === 0}
 			<AnimatedCard>
 				<div class="empty-state">
@@ -165,46 +134,26 @@
 		line-height: 1.6;
 	}
 
+	.back-link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.375rem;
+		font-size: 0.85rem;
+		color: var(--text-muted);
+		text-decoration: none;
+		margin-bottom: 2.5rem;
+		transition: color 0.2s;
+	}
+
+	.back-link:hover {
+		color: var(--accent);
+	}
+
 	.changelog-container {
 		max-width: 720px;
 		margin: 0 auto;
 		padding: 0 1.5rem 4rem;
-	}
-
-	.category-filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		justify-content: center;
-		margin-bottom: 2rem;
-	}
-
-	.category-chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		padding: 0.5rem 1rem;
-		border: 1.5px solid var(--border);
-		border-radius: 999px;
-		background: var(--surface);
-		color: var(--text-secondary);
-		font-size: 0.85rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition: all 0.2s;
-	}
-
-	.category-chip:hover {
-		border-color: var(--color-blush-300);
-		color: var(--color-blush-600);
-		background: var(--color-blush-50);
-	}
-
-	.category-chip.active {
-		background: linear-gradient(135deg, var(--color-blush-500), var(--color-rosegold-500));
-		color: white;
-		border-color: transparent;
-		box-shadow: var(--shadow-glow);
 	}
 
 	.entries-list {
@@ -248,11 +197,5 @@
 		background: var(--color-blush-50);
 		border-color: var(--color-blush-400);
 		color: var(--color-blush-600);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.category-chip {
-			transition: none;
-		}
 	}
 </style>

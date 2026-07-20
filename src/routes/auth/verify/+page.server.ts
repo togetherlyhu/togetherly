@@ -8,6 +8,7 @@ import {
 	findParticipantByEmail
 } from '$lib/server/services/auth';
 import { sendVerificationEmail } from '$lib/server/services/email';
+import { getDeviceInfo } from '$lib/server/services/deviceInfo';
 import { checkRateLimit } from '$lib/server/services/rateLimit';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
@@ -34,7 +35,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 };
 
 export const actions = {
-	verify: async ({ request, cookies }) => {
+	verify: async ({ request, cookies, locals }) => {
 		const formData = await request.formData();
 		const participantId = formData.get('participantId')?.toString() || null;
 		const email = formData.get('email')?.toString() || null;
@@ -91,7 +92,11 @@ export const actions = {
 			}
 		} catch (e) {
 			if (e && typeof e === 'object' && 'status' in e) throw e;
-			logger.error({ category: 'Authentication', event: 'Maintenance check error in verify', error: e });
+			logger.error({
+				category: 'Authentication',
+				event: 'Maintenance check error in verify',
+				error: e
+			});
 		}
 
 		const result = await verifyCode(participantId, code, email ?? undefined);
@@ -106,7 +111,7 @@ export const actions = {
 
 		const actualParticipantId = result.participantId!;
 
-		const sessionToken = await createSession(actualParticipantId);
+		const sessionToken = await createSession(actualParticipantId, locals.ip, locals.userAgent);
 
 		cookies.set(SESSION_COOKIE_NAME, sessionToken, {
 			path: '/',
@@ -147,7 +152,7 @@ export const actions = {
 		throw redirect(302, '/dashboard');
 	},
 
-	resend: async ({ request, cookies }) => {
+	resend: async ({ request, cookies, locals }) => {
 		const formData = await request.formData();
 		const participantId = formData.get('participantId')?.toString() || null;
 		const email = formData.get('email')?.toString() || null;
@@ -212,11 +217,16 @@ export const actions = {
 
 			if (participantId) {
 				const code = await createVerificationCode(participantId);
-				await sendVerificationEmail(targetEmail, code);
+				const deviceInfo = await getDeviceInfo(locals.ip, locals.userAgent);
+				await sendVerificationEmail(targetEmail, code, deviceInfo);
 			} else {
 				const existing = await findParticipantByEmail(targetEmail);
-				const code = await createVerificationCode(existing?.id ?? null, existing ? undefined : targetEmail);
-				await sendVerificationEmail(targetEmail, code);
+				const code = await createVerificationCode(
+					existing?.id ?? null,
+					existing ? undefined : targetEmail
+				);
+				const deviceInfo = await getDeviceInfo(locals.ip, locals.userAgent);
+				await sendVerificationEmail(targetEmail, code, deviceInfo);
 			}
 
 			setToastCookie(cookies, 'resend_success');

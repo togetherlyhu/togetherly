@@ -1,10 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import {
-	findParticipantByEmail,
-	createVerificationCode
-} from '$lib/server/services/auth';
+import { findParticipantByEmail, createVerificationCode } from '$lib/server/services/auth';
 import { sendVerificationEmail } from '$lib/server/services/email';
+import { getDeviceInfo } from '$lib/server/services/deviceInfo';
 import { checkRateLimit } from '$lib/server/services/rateLimit';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
@@ -25,7 +23,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions = {
-	default: async ({ request, cookies }) => {
+	default: async ({ request, cookies, locals }) => {
 		const formData = await request.formData();
 		const email = formData.get('email')?.toString().toLowerCase().trim();
 
@@ -61,7 +59,8 @@ export const actions = {
 			const participantId = existingParticipant?.id ?? null;
 
 			const code = await createVerificationCode(participantId, participantId ? undefined : email);
-			await sendVerificationEmail(email, code);
+			const deviceInfo = await getDeviceInfo(locals.ip, locals.userAgent);
+			await sendVerificationEmail(email, code, deviceInfo);
 
 			if (existingParticipant) {
 				throw redirect(302, `/auth/verify?participantId=${existingParticipant.id}`);

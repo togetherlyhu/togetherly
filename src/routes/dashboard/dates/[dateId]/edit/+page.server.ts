@@ -8,16 +8,6 @@ import { sendDateChangeNotification } from '$lib/server/services/email';
 import { generateCalendarEvent } from '$lib/server/services/calendar';
 import type { DatePlanInput } from '$lib/types/datePlan';
 import { logger } from '$lib/server/services/logging/logger';
-import {
-	DATE_TYPE_OPTIONS,
-	MOOD_OPTIONS,
-	FOOD_OPTIONS,
-	WEATHER_OPTIONS,
-	TRAVEL_DISTANCE_OPTIONS,
-	DRESS_CODE_OPTIONS,
-	TIME_SLOT_OPTIONS,
-	findOptionLabel
-} from '$lib/data/questions';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
@@ -156,18 +146,28 @@ export const actions = {
 			const recipients = coupleParticipants.map((p) => ({ name: p.name, email: p.email }));
 			const coupleName = locals.couple.displayName || locals.couple.name || 'Ti ketten';
 
-		sendDateChangeNotification(
-			title,
-			'updated',
-			actorName,
-			recipients,
-			params.dateId,
-			coupleName
-		).catch((e) =>
-			logger.error({ category: 'Email', event: 'Failed to send date update notification', error: e })
-		);
+			sendDateChangeNotification(
+				title,
+				'updated',
+				actorName,
+				recipients,
+				params.dateId,
+				coupleName
+			).catch((e) =>
+				logger.error({
+					category: 'Email',
+					event: 'Failed to send date update notification',
+					error: e
+				})
+			);
 
-			logger.audit({ category: 'Date', event: 'Date updated', userId: locals.participant.id, spaceId: locals.couple.id, metadata: { dateId: params.dateId } });
+			logger.audit({
+				category: 'Date',
+				event: 'Date updated',
+				userId: locals.participant.id,
+				spaceId: locals.couple.id,
+				metadata: { dateId: params.dateId }
+			});
 		} catch (e) {
 			logger.error({ category: 'Date', event: 'Failed to update date', error: e });
 			return fail(500, { error: 'Nem sikerült frissíteni a randit.' });

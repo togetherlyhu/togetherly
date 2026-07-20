@@ -10,12 +10,7 @@ export const GET: RequestHandler = async ({ params }) => {
 		const [entry] = await db
 			.select()
 			.from(changelogEntries)
-			.where(
-				and(
-					eq(changelogEntries.slug, params.slug),
-					eq(changelogEntries.status, 'published')
-				)
-			)
+			.where(and(eq(changelogEntries.id, params.id), eq(changelogEntries.status, 'published')))
 			.limit(1);
 
 		if (!entry) {
@@ -25,7 +20,7 @@ export const GET: RequestHandler = async ({ params }) => {
 		const renderedContent = entry.content ? (marked.parse(entry.content) as string) : null;
 
 		return json({ entry: { ...entry, renderedContent } });
-	} catch (e) {
+	} catch {
 		return json({ error: 'Szerver hiba' }, { status: 500 });
 	}
 };

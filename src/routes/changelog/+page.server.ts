@@ -1,26 +1,16 @@
 import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { changelogEntries } from '$lib/server/db/schema';
-import { desc, eq, and, sql } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { marked } from 'marked';
 
 const PAGE_SIZE = 10;
 
-export const load: PageServerLoad = async ({ url }) => {
-	const category = url.searchParams.get('category') ?? undefined;
-	const cursor = url.searchParams.get('cursor') ?? undefined;
-
-	const conditions = [eq(changelogEntries.status, 'published')];
-	if (category) {
-		conditions.push(eq(changelogEntries.category, category));
-	}
-
-	const baseWhere = and(...conditions);
-
+export const load: PageServerLoad = async ({ url: _url, locals }) => {
 	const entries = await db
 		.select()
 		.from(changelogEntries)
-		.where(baseWhere)
+		.where(eq(changelogEntries.status, 'published'))
 		.orderBy(desc(changelogEntries.publishedAt))
 		.limit(PAGE_SIZE + 1);
 
@@ -32,22 +22,10 @@ export const load: PageServerLoad = async ({ url }) => {
 		renderedContent: entry.content ? (marked.parse(entry.content) as string) : null
 	}));
 
-	const CATEGORIES = [
-		{ value: 'feature', label: 'Jellemző', icon: '✨' },
-		{ value: 'improvement', label: 'Fejlesztés', icon: '🚀' },
-		{ value: 'fix', label: 'Javítás', icon: '🐛' },
-		{ value: 'security', label: 'Biztonság', icon: '🔒' },
-		{ value: 'performance', label: 'Teljesítmény', icon: '⚡' },
-		{ value: 'ui', label: 'Felület', icon: '🎨' },
-		{ value: 'mobile', label: 'Mobil', icon: '📱' },
-		{ value: 'infrastructure', label: 'Infrastruktúra', icon: '🏗️' }
-	];
-
 	return {
 		entries: entriesWithContent,
 		hasMore,
 		nextCursor: hasMore ? items[items.length - 1].id : null,
-		categories: CATEGORIES,
-		currentCategory: category ?? null
+		isLoggedIn: !!locals.participant
 	};
 };

@@ -43,7 +43,14 @@ export const actions = {
 		}
 
 		const VALID_CATEGORIES = [
-			'feature', 'improvement', 'fix', 'security', 'performance', 'ui', 'mobile', 'infrastructure'
+			'feature',
+			'improvement',
+			'fix',
+			'security',
+			'performance',
+			'ui',
+			'mobile',
+			'infrastructure'
 		];
 		if (!VALID_CATEGORIES.includes(category)) {
 			return fail(400, { error: 'Érvénytelen kategória.' });

@@ -16,7 +16,7 @@
 	let hasError = $state(false);
 	let error = $state<Error | null>(null);
 
-	function handleError(event: Event): void {
+	function _handleError(event: Event): void {
 		const errorEvent = event as ErrorEvent;
 		hasError = true;
 		error = errorEvent.error ?? new Error(errorEvent.message ?? 'Component error');

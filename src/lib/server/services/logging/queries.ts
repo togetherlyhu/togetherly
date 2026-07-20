@@ -80,7 +80,9 @@ export async function queryLogs(filters: LogFilters): Promise<{
 		);
 	}
 	if (filters.cursor) {
-		conditions.push(sql`${logs.createdAt} < (SELECT created_at FROM logs WHERE id = ${filters.cursor})`);
+		conditions.push(
+			sql`${logs.createdAt} < (SELECT created_at FROM logs WHERE id = ${filters.cursor})`
+		);
 	}
 
 	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -120,13 +122,13 @@ export async function queryLogs(filters: LogFilters): Promise<{
 
 	const hasMore = rows.length > limit;
 	const items = hasMore ? rows.slice(0, limit) : rows;
-	const nextCursor = hasMore ? items[items.length - 1]?.id ?? null : null;
+	const nextCursor = hasMore ? (items[items.length - 1]?.id ?? null) : null;
 
 	return { logs: items as LogRow[], hasMore, nextCursor };
 }
 
 export async function getLogById(logId: string): Promise<LogRow | null> {
-		const [row] = await db
+	const [row] = await db
 		.select({
 			id: logs.id,
 			timestamp: logs.timestamp,

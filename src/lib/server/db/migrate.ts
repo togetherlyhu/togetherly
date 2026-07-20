@@ -38,7 +38,11 @@ async function runSqlMigrations(): Promise<void> {
 			}
 
 			await client.query('INSERT INTO _migrations (tag) VALUES ($1)', [entry.tag]);
-			logger.info({ category: 'Database', event: 'Migration applied', metadata: { tag: entry.tag } });
+			logger.info({
+				category: 'Database',
+				event: 'Migration applied',
+				metadata: { tag: entry.tag }
+			});
 		}
 
 		logger.info({ category: 'Database', event: 'All database migrations applied' });
