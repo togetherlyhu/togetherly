@@ -9,6 +9,7 @@
 		Settings,
 		ArrowLeft,
 		FileText,
+		FolderOpen,
 		Bell,
 		BellRing,
 		ScrollText,
@@ -27,11 +28,8 @@
 
 	let { children, data }: { children: Snippet; data: { unreadCount?: number } } = $props();
 
-	$effect(() => {
-		consumeToast();
-	});
-
 	onMount(() => {
+		consumeToast();
 		adminNotificationStore.init();
 		if (data.unreadCount !== undefined) {
 			adminNotificationStore.unreadCount = data.unreadCount;
@@ -44,6 +42,7 @@
 		{ href: '/admin/participants', label: 'Felhasználók', icon: Users },
 		{ href: '/admin/dates', label: 'Randik', icon: Calendar },
 		{ href: '/admin/memories', label: 'Emlékek', icon: BookOpen },
+		{ href: '/admin/files', label: 'Fájlok', icon: FolderOpen },
 		{ href: '/admin/logs', label: 'Naplók', icon: FileText },
 		{ href: '/admin/changelog', label: 'Változásnapló', icon: ScrollText },
 		{

@@ -64,9 +64,13 @@ export function initErrorCapture(): void {
 
 	window.addEventListener('unhandledrejection', (event) => {
 		const reason = event.reason;
+		const name = reason?.name ?? '';
+		const raw = reason instanceof Error ? reason.message : String(reason ?? '');
+		const msg = raw.toLowerCase();
+		if (name === 'AbortError' || msg.includes('navigation') || msg.includes('abort') || msg.includes('load canceled')) return;
 		report({
 			type: 'unhandled_rejection',
-			message: reason instanceof Error ? reason.message : String(reason ?? 'Unhandled rejection'),
+			message: raw,
 			stack: reason instanceof Error ? reason.stack : undefined,
 			route: window.location.pathname
 		});

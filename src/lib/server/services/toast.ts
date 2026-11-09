@@ -29,7 +29,10 @@ export type ToastKey =
 	| 'changelog_updated'
 	| 'changelog_deleted'
 	| 'changelog_published'
-	| 'changelog_duplicated';
+	| 'changelog_duplicated'
+	| 'couple_name_updated'
+	| 'avatar_updated'
+	| 'banner_updated';
 
 export const TOAST_COOKIE = 'togetherly_toast';
 

@@ -44,6 +44,31 @@ export const config = {
 	},
 	admin: {
 		email: env.ADMIN_EMAIL?.trim().toLowerCase() || null
+	},
+	r2: {
+		accountId: env.R2_ACCOUNT_ID?.trim() || undefined,
+		endpoint: required('R2_ENDPOINT', env.R2_ENDPOINT),
+		bucket: required('R2_BUCKET', env.R2_BUCKET),
+		accessKeyId: required('R2_ACCESS_KEY_ID', env.R2_ACCESS_KEY_ID),
+		secretAccessKey: required('R2_SECRET_ACCESS_KEY', env.R2_SECRET_ACCESS_KEY),
+		region: env.R2_REGION?.trim() || 'auto'
+	},
+	upload: {
+		presignedUploadUrlExpiry: Number(env.PRESIGNED_UPLOAD_URL_EXPIRY ?? 900),
+		presignedDownloadUrlExpiry: Number(env.PRESIGNED_DOWNLOAD_URL_EXPIRY ?? 300),
+		sessionExpiryHours: Number(env.UPLOAD_SESSION_EXPIRY_HOURS ?? 24),
+		multipartPartSizeMb: Number(env.MULTIPART_PART_SIZE_MB ?? 5),
+		maxImageSizeMb: Number(env.MAX_IMAGE_SIZE_MB ?? 10),
+		maxVideoSizeMb: Number(env.MAX_VIDEO_SIZE_MB ?? 100),
+		maxCoupleStorageGb: Number(env.MAX_COUPLE_STORAGE_GB ?? 5),
+		rateLimitPerMinute: Number(env.UPLOAD_RATE_LIMIT ?? 10),
+		cdnBaseUrl: env.CDN_BASE_URL?.trim() || null
+	},
+	processing: {
+		imageConcurrency: Number(env.IMAGE_PROCESSING_CONCURRENCY ?? 2),
+		videoConcurrency: Number(env.VIDEO_PROCESSING_CONCURRENCY ?? 1),
+		transcodePreset: env.TRANSCODE_PRESET?.trim() || 'fast',
+		transcodeCrf: Number(env.TRANSCODE_CRF ?? 23)
 	}
 };
 

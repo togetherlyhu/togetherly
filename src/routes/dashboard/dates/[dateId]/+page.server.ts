@@ -2,7 +2,7 @@ import { error, redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { dates, memories, photos, participants } from '$lib/server/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, inArray } from 'drizzle-orm';
 import { formatBudget } from '$lib/utils/currency';
 import { formatHungarianDateLong } from '$lib/utils/date';
 import {
@@ -38,6 +38,24 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		.where(eq(memories.dateId, date.id))
 		.orderBy(desc(memories.createdAt));
 
+	const memoryIds = dateMemories.map((m) => m.id);
+	const memoryPhotos = memoryIds.length > 0
+		? await db
+				.select()
+				.from(photos)
+				.where(inArray(photos.memoryId, memoryIds))
+				.orderBy(photos.sortOrder)
+		: [];
+
+	const { getPublicUrl } = await import('$lib/server/services/r2');
+
+	const photosByMemory = new Map<string, typeof memoryPhotos>();
+	for (const photo of memoryPhotos) {
+		const list = photosByMemory.get(photo.memoryId) ?? [];
+		list.push({ ...photo, storageUrl: getPublicUrl(photo.storageUrl) });
+		photosByMemory.set(photo.memoryId, list);
+	}
+
 	const maxPerDate = config.memories.maxPerDate;
 
 	const creator = await db
@@ -72,7 +90,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			surpriseLevelLabel: describeSurpriseLevel(date.surpriseLevel),
 			creatorName: creator[0]?.name ?? 'Ismeretlen'
 		},
-		memories: dateMemories,
+		memories: dateMemories.map((m) => ({
+			...m,
+			photos: photosByMemory.get(m.id) ?? []
+		})),
 		canAddMemory: maxPerDate === 0 || dateMemories.length < maxPerDate
 	};
 };

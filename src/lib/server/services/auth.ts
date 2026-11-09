@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { db } from '$lib/server/db';
+import { db, pool } from '$lib/server/db';
 import { participants, verificationCodes, sessions } from '$lib/server/db/schema';
 import { eq, and, gt, isNull } from 'drizzle-orm';
 import { logger } from './logging/logger';
@@ -202,22 +202,28 @@ export async function validateSession(token: string) {
 	const tokenHash = hashValue(token);
 	const now = new Date();
 
-	const [session] = await db
-		.select({
-			id: sessions.id,
-			participantId: sessions.participantId,
-			expiresAt: sessions.expiresAt
-		})
-		.from(sessions)
-		.where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, now)))
-		.limit(1);
+	let result: { rows: { id: string; participant_id: string; expires_at: Date }[] };
 
+	try {
+		result = await pool.query(
+			'SELECT id, participant_id, expires_at FROM sessions WHERE token_hash = $1 AND expires_at > $2 LIMIT 1',
+			[tokenHash, now]
+		);
+	} catch (err) {
+		logger.warn({ category: 'Authentication', event: 'Session query retry', error: err });
+		result = await pool.query(
+			'SELECT id, participant_id, expires_at FROM sessions WHERE token_hash = $1 AND expires_at > $2 LIMIT 1',
+			[tokenHash, now]
+		);
+	}
+
+	const session = result.rows[0];
 	if (!session) return null;
 
 	const [participant] = await db
 		.select()
 		.from(participants)
-		.where(eq(participants.id, session.participantId))
+		.where(eq(participants.id, session.participant_id))
 		.limit(1);
 
 	if (!participant) return null;

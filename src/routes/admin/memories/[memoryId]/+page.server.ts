@@ -32,7 +32,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		coupleName = couple?.displayName || couple?.name || null;
 	}
 
-	const memoryPhotos = await db.select().from(photos).where(eq(photos.memoryId, params.memoryId));
+	const rawPhotos = await db.select().from(photos).where(eq(photos.memoryId, params.memoryId));
+	const { getPublicUrl } = await import('$lib/server/services/r2');
+	const memoryPhotos = rawPhotos.map((p) => ({ ...p, storageUrl: getPublicUrl(p.storageUrl) }));
 
 	return {
 		memory,

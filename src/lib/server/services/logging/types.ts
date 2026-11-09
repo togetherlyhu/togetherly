@@ -8,6 +8,7 @@ export type LogCategory =
 	| 'Date'
 	| 'Memory'
 	| 'Upload'
+	| 'Processing'
 	| 'Invitation'
 	| 'Email'
 	| 'Notification'
@@ -78,6 +79,6 @@ export interface CreateNotificationInput {
 }
 
 export interface SSEEvent {
-	type: 'log' | 'notification' | 'notification_read' | 'log_resolved';
+	type: 'log' | 'notification' | 'notification_read' | 'notification_read_all' | 'log_resolved';
 	payload: unknown;
 }

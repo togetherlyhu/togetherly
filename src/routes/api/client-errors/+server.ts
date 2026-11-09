@@ -28,6 +28,11 @@ export const POST: RequestHandler = async ({ request }) => {
 			return json({ ok: false, error: 'Missing message' }, { status: 400 });
 		}
 
+		const lowerMsg = message.toLowerCase();
+		if (lowerMsg.includes('navigation aborted') || lowerMsg.includes('abort')) {
+			return json({ ok: true });
+		}
+
 		logger.error({
 			category: 'API',
 			event: `Client ${type}`,

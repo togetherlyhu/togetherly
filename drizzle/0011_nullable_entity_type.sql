@@ -1,0 +1,2 @@
+-- Entity type now defaults to empty string instead of requiring a value.
+-- No data migration needed: existing rows already have explicit entity_type values.

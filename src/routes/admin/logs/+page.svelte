@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, invalidateAll, beforeNavigate } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/stores';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
@@ -38,6 +38,11 @@
 	let relatedLogs = $state(data.relatedLogs);
 	let copyingJson = $state(false);
 	let copyingStack = $state(false);
+	let navigating = $state(false);
+
+	beforeNavigate(() => {
+		navigating = true;
+	});
 
 	const levelOptions = [
 		{ value: 'INFO', label: 'Info' },
@@ -187,7 +192,7 @@
 
 	onMount(() => {
 		const unsubLog = sseClient.on('log', () => {
-			invalidateAll();
+			if (!navigating) invalidateAll().catch(() => {});
 		});
 
 		if (data.selectedLog) {
@@ -201,7 +206,7 @@
 
 	$effect(() => {
 		if (form?.success) {
-			invalidateAll();
+			invalidateAll().catch(() => {});
 		}
 	});
 

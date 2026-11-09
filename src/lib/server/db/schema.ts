@@ -1,4 +1,14 @@
-import { integer, pgTable, text, timestamp, uuid, jsonb, boolean } from 'drizzle-orm/pg-core';
+import {
+	integer,
+	pgTable,
+	text,
+	timestamp,
+	uuid,
+	jsonb,
+	boolean,
+	bigint,
+	real
+} from 'drizzle-orm/pg-core';
 
 // ─── Couples ────────────────────────────────────────────────────────────────
 
@@ -157,6 +167,8 @@ export const photos = pgTable('photos', {
 		.references(() => memories.id),
 	storageUrl: text('storage_url').notNull(),
 	alt: text('alt'),
+	fileId: uuid('file_id').references(() => files.id),
+	sortOrder: integer('sort_order').default(0),
 	uploadedAt: timestamp('uploaded_at', { mode: 'date' })
 		.notNull()
 		.$defaultFn(() => new Date())
@@ -300,3 +312,111 @@ export const changelogReads = pgTable('changelog_reads', {
 
 export type ChangelogReadRecord = typeof changelogReads.$inferSelect;
 export type NewChangelogReadRecord = typeof changelogReads.$inferInsert;
+
+// ─── Files ─────────────────────────────────────────────────────────────────
+
+export const files = pgTable('files', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	coupleId: uuid('couple_id')
+		.notNull()
+		.references(() => couples.id),
+	uploaderId: uuid('uploader_id')
+		.notNull()
+		.references(() => participants.id),
+
+	// Entity associations
+	memoryId: uuid('memory_id').references(() => memories.id),
+	dateId: uuid('date_id').references(() => dates.id),
+	avatarOf: uuid('avatar_of').references(() => participants.id),
+	entityType: text('entity_type').notNull().default(''),
+
+	// File metadata
+	originalName: text('original_name').notNull(),
+	storedKey: text('stored_key').notNull(),
+	bucket: text('bucket').notNull(),
+	extension: text('extension').notNull(),
+	mimeType: text('mime_type').notNull(),
+	fileSize: integer('file_size').notNull(),
+
+	// Media metadata
+	width: integer('width'),
+	height: integer('height'),
+	aspectRatio: real('aspect_ratio'),
+	duration: real('duration'),
+
+	// Upload status
+	uploadStatus: text('upload_status').notNull().default('pending'),
+	uploadCompletedAt: timestamp('upload_completed_at', { mode: 'date' }),
+
+	// Processing
+	processingStatus: text('processing_status').notNull().default('pending'),
+	processingError: text('processing_error'),
+	processedKeys: jsonb('processed_keys'),
+
+	// Storage metadata
+	etag: text('etag'),
+	versionId: text('version_id'),
+	storageProvider: text('storage_provider').notNull().default('r2'),
+
+	// Checksum
+	checksum: text('checksum'),
+
+	// Trash / soft delete
+	deletedAt: timestamp('deleted_at', { mode: 'date' }),
+	deletedBy: uuid('deleted_by').references(() => participants.id),
+	trashExpiresAt: timestamp('trash_expires_at', { mode: 'date' }),
+
+	// Visibility
+	visibility: text('visibility').notNull().default('private'),
+
+	// Access tracking
+	downloadCount: integer('download_count').notNull().default(0),
+	lastAccessedAt: timestamp('last_accessed_at', { mode: 'date' }),
+
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: timestamp('updated_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type FileRecord = typeof files.$inferSelect;
+export type NewFileRecord = typeof files.$inferInsert;
+
+// ─── Upload Sessions ───────────────────────────────────────────────────────
+
+export const uploadSessions = pgTable('upload_sessions', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	fileId: uuid('file_id')
+		.notNull()
+		.references(() => files.id, { onDelete: 'cascade' }),
+	coupleId: uuid('couple_id')
+		.notNull()
+		.references(() => couples.id),
+
+	// R2 multipart upload state
+	r2UploadId: text('r2_upload_id').notNull(),
+	bucket: text('bucket').notNull(),
+	key: text('key').notNull(),
+
+	// Progress tracking
+	status: text('status').notNull().default('active'),
+	partCount: integer('part_count').notNull().default(0),
+	uploadedBytes: bigint('uploaded_bytes', { mode: 'number' }).notNull().default(0),
+	totalBytes: bigint('total_bytes', { mode: 'number' }).notNull(),
+	parts: jsonb('parts').default('[]'),
+
+	// Expiration
+	expiresAt: timestamp('expires_at', { mode: 'date' }).notNull(),
+
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: timestamp('updated_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type UploadSessionRecord = typeof uploadSessions.$inferSelect;
+export type NewUploadSessionRecord = typeof uploadSessions.$inferInsert;

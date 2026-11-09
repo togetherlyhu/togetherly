@@ -55,6 +55,11 @@
 		await invalidateAll();
 	}
 
+	async function markAllRead() {
+		await adminNotificationStore.markAllRead();
+		await invalidateAll();
+	}
+
 	async function confirmDelete(id: string) {
 		deleteTarget = id;
 		deleteDialogOpen = true;
@@ -86,6 +91,11 @@
 				<span class="unread-badge">{data.unreadCount}</span>
 			{/if}
 		</h1>
+		{#if data.unreadCount > 0}
+			<button class="action-btn read-all" onclick={markAllRead} aria-label="Összes elolvasva">
+				Összes elolvasva
+			</button>
+		{/if}
 	</div>
 
 	{#if data.notifications.length === 0}
@@ -307,5 +317,13 @@
 	.action-btn.danger:hover {
 		background: #fef2f2;
 		color: #ef4444;
+	}
+
+	.action-btn.read-all {
+		width: auto;
+		padding: 0 0.75rem;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--text-secondary);
 	}
 </style>

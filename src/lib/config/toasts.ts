@@ -34,5 +34,8 @@ export const TOAST_MESSAGES: Record<string, ToastConfig> = {
 	changelog_updated: { message: 'Naplóbejegyzés frissítve.', variant: 'success' },
 	changelog_deleted: { message: 'Naplóbejegyzés törölve.', variant: 'success' },
 	changelog_published: { message: 'Naplóbejegyzés publikálva.', variant: 'success' },
-	changelog_duplicated: { message: 'Naplóbejegyzés duplikálva.', variant: 'success' }
+	changelog_duplicated: { message: 'Naplóbejegyzés duplikálva.', variant: 'success' },
+	couple_name_updated: { message: 'Pár neve frissítve.', variant: 'success' },
+	avatar_updated: { message: 'Profilkép frissítve.', variant: 'success' },
+	banner_updated: { message: 'Banner frissítve.', variant: 'success' }
 };

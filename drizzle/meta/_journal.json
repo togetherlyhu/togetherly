@@ -71,6 +71,20 @@
       "when": 1783938591000,
       "tag": "0009_add_changelog_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1783938592000,
+      "tag": "0010_add_files_and_upload_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794266257885,
+      "tag": "0012_migrate_to_r2",
+      "breakpoints": true
     }
   ]
 }

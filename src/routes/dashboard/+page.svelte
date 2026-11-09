@@ -123,14 +123,36 @@
 	<FloatingHeart />
 
 	<div class="container">
-		<header class="header">
-			<div class="logo">
-				<Logo size="sm" showText />
-			</div>
-		</header>
+		<div class="hero">
+			{#if data.bannerUrl}
+				<div class="banner">
+					<img src={data.bannerUrl} alt="Borítókép" class="banner-img" />
+					<div class="banner-fade"></div>
+				</div>
+			{/if}
 
-		<div class="welcome">
-			<h1 class="title">{getGreeting(hour)}, {data.participantName || ' kedves'}!</h1>
+			<div class="avatar-row">
+				{#each data.participants as p}
+					<div class="avatar-wrap">
+						{#if p.avatarUrl}
+							<img src={p.avatarUrl} alt={p.name || ''} class="avatar-img" />
+						{:else}
+							<div class="avatar-placeholder">
+								{(p.name || '?')[0].toUpperCase()}
+							</div>
+						{/if}
+					</div>
+				{/each}
+			</div>
+
+			<header class="header">
+				<div class="logo">
+					<Logo size="sm" showText />
+				</div>
+			</header>
+
+			<div class="welcome">
+				<h1 class="title">{getGreeting(hour)}, {data.participantName || ' kedves'}!</h1>
 			<div class="space-name-row">
 				{#if editingName}
 					<form
@@ -176,6 +198,7 @@
 			<p class="subtitle">
 				Tagok: {data.participants.map((p) => p.name).join(' & ')}
 			</p>
+		</div>
 		</div>
 
 		<div class="section">
@@ -326,7 +349,76 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		margin-bottom: 2rem;
+	}
+
+	.hero {
+		position: relative;
+		margin: -2rem -1rem 2rem;
+		padding-top: 0;
+	}
+
+	.banner {
+		position: relative;
+		width: 100%;
+		height: 10rem;
+		overflow: hidden;
+		border-radius: 0 0 1.5rem 1.5rem;
+	}
+
+	.banner-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.banner-fade {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		height: 3rem;
+		background: linear-gradient(transparent, var(--page-gradient, #fdf2f8));
+	}
+
+	.avatar-row {
+		display: flex;
+		justify-content: center;
+		gap: 0;
+		margin-top: -2rem;
+		position: relative;
+		z-index: 11;
+	}
+
+	.avatar-wrap {
+		width: 4.5rem;
+		height: 4.5rem;
+		border-radius: 50%;
+		overflow: hidden;
+		border: 3px solid var(--surface, white);
+		background: var(--surface);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	}
+
+	.avatar-wrap + .avatar-wrap {
+		margin-left: -0.75rem;
+	}
+
+	.avatar-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.avatar-placeholder {
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: var(--text-muted);
+		background: var(--color-mist-100, #f1f5f9);
 	}
 
 	.logo {

@@ -15,7 +15,9 @@
 		"db:push": "drizzle-kit push",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "drizzle-kit migrate",
-		"db:studio": "drizzle-kit studio"
+		"db:studio": "drizzle-kit studio",
+		"r2:wipe": "node --env-file=.env scripts/wipe-r2.mjs",
+		"r2:wipe:force": "node --env-file=.env scripts/wipe-r2.mjs --yes"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -43,11 +45,16 @@
 		"vite": "^8.0.16"
 	},
 	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1091.0",
+		"@aws-sdk/s3-request-presigner": "^3.1091.0",
+		"@rolldown/binding-win32-x64-msvc": "1.1.5",
 		"ical-generator": "^11.0.0",
 		"lucide-svelte": "0.577.0",
 		"marked": "^18.0.6",
 		"motion": "^12.42.2",
 		"nodemailer": "^9.0.3",
-		"pg": "^8.22.0"
+		"p-queue": "^9.3.1",
+		"pg": "^8.22.0",
+		"sharp": "^0.35.3"
 	}
 }

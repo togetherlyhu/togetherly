@@ -1,12 +1,13 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { couples, dates, participants } from '$lib/server/db/schema';
-import { eq, desc } from 'drizzle-orm';
+import { couples, dates, participants, files } from '$lib/server/db/schema';
+import { eq, and, isNull, desc } from 'drizzle-orm';
 import { setToastCookie } from '$lib/server/services/toast';
 import { sendCoupleNameChangedNotification } from '$lib/server/services/email';
 import { logger } from '$lib/server/services/logging/logger';
 import { TIME_SLOT_OPTIONS, findOptionLabel } from '$lib/data/questions';
+import { getDownloadUrl } from '$lib/server/services/upload';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
@@ -19,11 +20,69 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	const coupleParticipants = await db
 		.select({
+			id: participants.id,
 			name: participants.name,
 			email: participants.email
 		})
 		.from(participants)
 		.where(eq(participants.coupleId, locals.couple.id));
+
+	// Fetch all avatars and banner in parallel
+	const coupleId = locals.couple.id;
+	const [avatarResults, bannerUrl] = await Promise.all([
+		Promise.all(
+			coupleParticipants.map(async (p) => {
+				try {
+					const [avatar] = await db
+						.select({ id: files.id })
+						.from(files)
+						.where(
+							and(
+								eq(files.coupleId, coupleId),
+								eq(files.entityType, 'avatar'),
+								eq(files.avatarOf, p.id),
+								eq(files.uploadStatus, 'completed'),
+								isNull(files.deletedAt)
+							)
+						)
+						.orderBy(desc(files.createdAt))
+						.limit(1);
+					if (!avatar) return { participantId: p.id, url: null };
+					const result = await getDownloadUrl(coupleId, avatar.id, 'medium');
+					return { participantId: p.id, url: result.url };
+				} catch {
+					return { participantId: p.id, url: null };
+				}
+			})
+		),
+		(async () => {
+			try {
+				const [bannerFile] = await db
+					.select({ id: files.id })
+					.from(files)
+					.where(
+						and(
+							eq(files.coupleId, coupleId),
+							eq(files.entityType, 'couple_banner'),
+							eq(files.uploadStatus, 'completed'),
+							isNull(files.deletedAt)
+						)
+					)
+					.orderBy(desc(files.createdAt))
+					.limit(1);
+				if (!bannerFile) return null;
+				const result = await getDownloadUrl(coupleId, bannerFile.id, 'medium');
+				return result.url;
+			} catch {
+				return null;
+			}
+		})()
+	]);
+
+	const avatarUrls: Record<string, string> = {};
+	for (const r of avatarResults) {
+		if (r.url) avatarUrls[r.participantId] = r.url;
+	}
 
 	return {
 		couple: locals.couple,
@@ -33,8 +92,12 @@ export const load: PageServerLoad = async ({ locals }) => {
 				? `${findOptionLabel(TIME_SLOT_OPTIONS, d.preferredTimeSlot)} • ${d.preferredTimeExact}`
 				: findOptionLabel(TIME_SLOT_OPTIONS, d.preferredTimeSlot)
 		})),
-		participants: coupleParticipants,
-		participantName: locals.participant.name
+		participants: coupleParticipants.map((p) => ({
+			...p,
+			avatarUrl: avatarUrls[p.id] || null
+		})),
+		participantName: locals.participant.name,
+		bannerUrl
 	};
 };
 

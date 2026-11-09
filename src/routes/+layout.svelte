@@ -2,12 +2,10 @@
 	import '../app.css';
 	import logo from '$lib/assets/logo.png';
 	import { onMount } from 'svelte';
-	import { onNavigate } from '$app/navigation';
-	import { navigating } from '$app/state';
-	import { motionPreference } from '$lib/stores/motionPreference.svelte';
-	import { theme } from '$lib/stores/theme.svelte';
 	import ToastContainer from '$lib/components/ui/ToastContainer.svelte';
 	import { initErrorCapture } from '$lib/client/errorCapture';
+	import { motionPreference } from '$lib/stores/motionPreference.svelte';
+	import { theme } from '$lib/stores/theme.svelte';
 
 	let { children } = $props();
 
@@ -18,17 +16,6 @@
 
 	onMount(() => {
 		initErrorCapture();
-	});
-
-	onNavigate((navigation) => {
-		if (motionPreference.reduced || !document.startViewTransition) return;
-
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-		});
 	});
 </script>
 
@@ -57,16 +44,6 @@
 
 <a href="#main-content" class="skip-link">Ugrás a tartalomhoz</a>
 
-{#if navigating.to}
-	<div class="loading-overlay" aria-live="polite" aria-label="Oldal betöltése">
-		<div class="loading-content">
-			<div class="pump">
-				<img src={logo} alt="" class="h-10 w-10 rounded-lg object-contain" />
-			</div>
-		</div>
-	</div>
-{/if}
-
 <main id="main-content">
 	{@render children()}
 </main>
@@ -90,39 +67,5 @@
 
 	.skip-link:focus {
 		top: 0;
-	}
-
-	.loading-overlay {
-		position: fixed;
-		inset: 0;
-		z-index: 9999;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: var(--surface);
-		opacity: 0.9;
-		backdrop-filter: blur(4px);
-	}
-
-	.loading-content {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.pump {
-		animation: pump 1s ease-in-out infinite;
-		transform-origin: center;
-	}
-
-	@keyframes pump {
-		0%,
-		100% {
-			transform: scale(1);
-		}
-		50% {
-			transform: scale(1.35);
-		}
 	}
 </style>

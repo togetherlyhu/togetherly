@@ -1,8 +1,8 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { dates, memories } from '$lib/server/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { dates, memories, photos, files } from '$lib/server/db/schema';
+import { eq, and, inArray } from 'drizzle-orm';
 import { logger } from '$lib/server/services/logging/logger';
 import { config } from '$lib/server/config/env';
 import { setToastCookie } from '$lib/server/services/toast';
@@ -68,14 +68,46 @@ export const actions = {
 				}
 			}
 
-			await db.insert(memories).values({
-				dateId: date.id,
-				rating: ratingNum,
-				favoriteMoment,
-				notes: notes || null
-			});
+			const [memory] = await db
+				.insert(memories)
+				.values({
+					dateId: date.id,
+					rating: ratingNum,
+					favoriteMoment,
+					notes: notes || null
+				})
+				.returning();
 
-			logger.info({ category: 'Memory', event: 'Memory created', metadata: { dateId: date.id } });
+			const fileIdsRaw = formData.getAll('fileIds');
+			const fileIds = fileIdsRaw
+				.map((v) => v?.toString())
+				.filter((v): v is string => !!v && v.length > 0);
+
+			if (fileIds.length > 0 && memory) {
+				const validFiles = await db
+					.select({ id: files.id, storedKey: files.storedKey })
+					.from(files)
+					.where(
+						and(
+							inArray(files.id, fileIds),
+							eq(files.coupleId, locals.couple.id),
+							eq(files.uploadStatus, 'completed')
+						)
+					);
+
+				if (validFiles.length > 0) {
+					await db.insert(photos).values(
+						validFiles.map((f, i) => ({
+							memoryId: memory.id,
+							storageUrl: f.storedKey,
+							fileId: f.id,
+							sortOrder: i
+						}))
+					);
+				}
+			}
+
+			logger.info({ category: 'Memory', event: 'Memory created', metadata: { dateId: date.id, photoCount: fileIds.length } });
 		} catch (e) {
 			logger.error({ category: 'Memory', event: 'Failed to create memory', error: e });
 			return fail(500, { error: 'Valami hiba történt. Kérjük, próbáld újra.' });

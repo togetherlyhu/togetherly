@@ -5,6 +5,7 @@
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
+	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { toastStore } from '$lib/stores/toast.svelte';
 	import {
@@ -21,7 +22,8 @@
 		Lightbulb,
 		Timer,
 		Pencil,
-		Trash2
+		Trash2,
+		Image as ImageIcon
 	} from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
@@ -289,10 +291,24 @@
 									{memory.favoriteMoment}
 								</p>
 							{/if}
-							{#if memory.notes}
-								<p class="memory-detail">{memory.notes}</p>
-							{/if}
-						</div>
+						{#if memory.notes}
+							<p class="memory-detail">{memory.notes}</p>
+						{/if}
+						{#if memory.photos && memory.photos.length > 0}
+							<div class="memory-photos">
+								{#each memory.photos as photo (photo.id)}
+									{#if photo.fileId}
+										<ImagePreview
+											fileId={photo.fileId}
+											alt={photo.alt ?? ''}
+											variant="small"
+											class="memory-photo"
+										/>
+									{/if}
+								{/each}
+							</div>
+						{/if}
+					</div>
 					</AnimatedCard>
 				</div>
 			{/each}
@@ -613,5 +629,18 @@
 		color: var(--text-secondary);
 		margin: 0.5rem 0;
 		line-height: 1.6;
+	}
+
+	.memory-photos {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+
+	.memory-photo {
+		aspect-ratio: 1;
+		border-radius: 0.5rem;
+		overflow: hidden;
 	}
 </style>

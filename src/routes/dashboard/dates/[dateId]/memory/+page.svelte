@@ -3,7 +3,9 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
-	import { ArrowLeft, Heart } from 'lucide-svelte';
+	import FileDropZone from '$lib/components/upload/FileDropZone.svelte';
+	import { addToQueue, uploadQueue } from '$lib/client/upload';
+	import { ArrowLeft, Heart, Plus, X, Image as ImageIcon } from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -13,6 +15,43 @@
 	let favoriteMoment = $state('');
 	let notes = $state('');
 	let submitting = $state(false);
+
+	let pendingFiles = $state<File[]>([]);
+	let pendingPreviews = $state<string[]>([]);
+	let fileInput: HTMLInputElement;
+
+	function handleDrop(droppedFiles: File[]) {
+		for (const file of droppedFiles) {
+			if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+				pendingFiles = [...pendingFiles, file];
+				if (file.type.startsWith('image/')) {
+					pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
+				} else {
+					pendingPreviews = [...pendingPreviews, ''];
+				}
+			}
+		}
+	}
+
+	function handleFileSelect(e: Event) {
+		const input = e.target as HTMLInputElement;
+		if (!input.files?.length) return;
+		for (const file of Array.from(input.files)) {
+			pendingFiles = [...pendingFiles, file];
+			if (file.type.startsWith('image/')) {
+				pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
+			} else {
+				pendingPreviews = [...pendingPreviews, ''];
+			}
+		}
+		input.value = '';
+	}
+
+	function removePendingFile(index: number) {
+		if (pendingPreviews[index]) URL.revokeObjectURL(pendingPreviews[index]);
+		pendingFiles = pendingFiles.filter((_, i) => i !== index);
+		pendingPreviews = pendingPreviews.filter((_, i) => i !== index);
+	}
 </script>
 
 <svelte:head>
@@ -106,6 +145,59 @@
 							rows={4}
 							class="input textarea"
 							placeholder="Meséld el, mi történt..."></textarea>
+					</div>
+				</AnimatedCard>
+
+				<AnimatedCard>
+					<div class="form-group">
+						<!-- svelte-ignore a11y_label_has_associated_control -->
+						<label class="label">Fotók (opcionális)</label>
+						<input
+							bind:this={fileInput}
+							type="file"
+							multiple
+							accept="image/*,video/*"
+							class="hidden"
+							onchange={handleFileSelect}
+						/>
+
+						{#if pendingPreviews.length > 0}
+							<div class="preview-grid">
+								{#each pendingPreviews as preview, i (i)}
+									<div class="preview-item">
+										{#if preview}
+											<img src={preview} alt="Előnézet" class="preview-img" />
+										{:else}
+											<div class="preview-video">
+												<ImageIcon class="h-5 w-5" />
+											</div>
+										{/if}
+										<button
+											type="button"
+											class="preview-remove"
+											onclick={() => removePendingFile(i)}
+										>
+											<X class="h-3 w-3" />
+										</button>
+									</div>
+								{/each}
+							</div>
+						{/if}
+
+						<FileDropZone ondrop={handleDrop}>
+							<button
+								type="button"
+								class="dropzone-btn"
+								onclick={() => fileInput?.click()}
+							>
+								<Plus class="h-5 w-5" />
+								<span>Fotó hozzáadása</span>
+							</button>
+						</FileDropZone>
+
+						{#each pendingFiles as file, i (i)}
+							<input type="hidden" name="pendingFile" value="{file.name}|{file.size}|{file.type}" />
+						{/each}
 					</div>
 				</AnimatedCard>
 			</div>
@@ -268,5 +360,82 @@
 
 	.actions > :global(*) {
 		flex: 1;
+	}
+
+	.hidden {
+		display: none;
+	}
+
+	.preview-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.preview-item {
+		position: relative;
+		aspect-ratio: 1;
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+
+	.preview-img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.preview-video {
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--bg-secondary, #f1f5f9);
+		color: var(--text-dim, #94a3b8);
+	}
+
+	.preview-remove {
+		position: absolute;
+		top: 4px;
+		right: 4px;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		border: none;
+		background: rgba(0, 0, 0, 0.5);
+		color: white;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		transition: background 0.15s;
+	}
+
+	.preview-remove:hover {
+		background: rgba(239, 68, 68, 0.8);
+	}
+
+	.dropzone-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		width: 100%;
+		padding: 0.75rem;
+		border: 2px dashed var(--border);
+		border-radius: 0.75rem;
+		background: transparent;
+		color: var(--text-secondary);
+		font-size: 0.85rem;
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+
+	.dropzone-btn:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+		background: var(--accent-muted, rgba(232, 135, 158, 0.05));
 	}
 </style>

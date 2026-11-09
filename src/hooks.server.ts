@@ -8,10 +8,12 @@ import { couples } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
 import { logger, setLogContext } from '$lib/server/services/logging/logger';
 import { getSetting } from '$lib/server/config/settings';
+import { startCleanupScheduler } from '$lib/server/services/cleanup';
 
 await checkDatabaseConnection(3, 5000);
 await ensureMigrations();
 await getSetting('baseUrl');
+startCleanupScheduler();
 
 const MAINTENANCE_WHITELIST = ['/auth', '/maintenance', '/api/health', '/admin'];
 
@@ -55,14 +57,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 			} else {
 				event.locals.participant = null;
 				event.locals.couple = null;
+				event.locals.isAdmin = false;
 				event.cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
 			}
 		} catch (err) {
-			logger.error({ category: 'Authentication', event: 'Session validation failed', error: err });
+			logger.warn({ category: 'Authentication', event: 'Session validation error (transient)', error: err });
 			event.locals.participant = null;
 			event.locals.couple = null;
 			event.locals.isAdmin = false;
-			event.cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
 		}
 	} else {
 		event.locals.participant = null;

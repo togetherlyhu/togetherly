@@ -57,6 +57,13 @@ class AdminNotificationStore {
 				this.unreadCount = Math.max(0, this.unreadCount - 1);
 			}
 		});
+
+		sseClient.on('notification_read_all', () => {
+			for (const item of this.notifications) {
+				item.read = true;
+			}
+			this.unreadCount = 0;
+		});
 	}
 
 	async fetchNotifications(): Promise<void> {
@@ -79,6 +86,18 @@ class AdminNotificationStore {
 				item.read = true;
 				this.unreadCount = Math.max(0, this.unreadCount - 1);
 			}
+		} catch {
+			// Ignore
+		}
+	}
+
+	async markAllRead(): Promise<void> {
+		try {
+			await fetch('/api/admin/notifications/read-all', { method: 'POST' });
+			for (const item of this.notifications) {
+				item.read = true;
+			}
+			this.unreadCount = 0;
 		} catch {
 			// Ignore
 		}

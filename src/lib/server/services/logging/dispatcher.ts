@@ -228,6 +228,18 @@ export async function markNotificationRead(notificationId: string): Promise<void
 	});
 }
 
+export async function markAllNotificationsRead(): Promise<void> {
+	await db
+		.update(adminNotifications)
+		.set({ read: 'true', readAt: new Date() })
+		.where(eq(adminNotifications.read, 'false'));
+
+	broadcastSSE({
+		type: 'notification_read_all',
+		payload: {}
+	});
+}
+
 export async function deleteNotification(notificationId: string): Promise<void> {
 	await db.delete(adminNotifications).where(eq(adminNotifications.id, notificationId));
 }
