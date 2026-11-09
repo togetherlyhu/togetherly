@@ -9,6 +9,32 @@
 	--surface: #1b1d22;
 	--surface-elevated: #23262d;
 
+	/* ── Layered surfaces (dark) ── */
+	--surface-0: #0b0c0f;
+	--surface-1: #14161b;
+	--surface-2: #1c1f26;
+	--surface-3: #262a33;
+
+	/* ── Text ── */
+	--text-disabled: #555860;
+
+	/* ── Borders ── */
+	--border-subtle: #27292f;
+	--border-strong: #3a3d45;
+
+	/* ── Accent muted ── */
+	--accent-muted: rgba(232, 116, 158, 0.16);
+
+	/* ── Status (dark) ── */
+	--status-idea: #c88a94;
+	--status-idea-muted: rgba(200, 138, 148, 0.18);
+	--status-planned: #f088ad;
+	--status-planned-muted: rgba(240, 136, 173, 0.18);
+	--status-completed: #8fb8a0;
+	--status-completed-muted: rgba(143, 184, 160, 0.18);
+	--status-cancelled: #ff6b81;
+	--status-cancelled-muted: rgba(255, 107, 129, 0.18);
+
 	/* ── Border ── */
 	--border: #31343b;
 	--border-muted: #27292f;

@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { todayIsoDate } from '$lib/utils/date';
@@ -65,14 +66,14 @@
 
 	const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> =
 		{
-			idea: { label: 'Ötlet', color: 'bg-purple-100 text-purple-700', icon: Lightbulb },
-			planned: { label: 'Tervezve', color: 'bg-blue-100 text-blue-700', icon: CalendarCheck },
+			idea: { label: 'Ötlet', color: 'bg-status-idea-muted text-status-idea', icon: Lightbulb },
+			planned: { label: 'Tervezve', color: 'bg-status-planned-muted text-status-planned', icon: CalendarCheck },
 			completed: {
 				label: 'Megvalósítva',
-				color: 'bg-green-100 text-green-700',
+				color: 'bg-status-completed-muted text-status-completed',
 				icon: CheckCircle2
 			},
-			cancelled: { label: 'Lemondva', color: 'bg-red-100 text-red-700', icon: XCircle }
+			cancelled: { label: 'Lemondva', color: 'bg-status-cancelled-muted text-status-cancelled', icon: XCircle }
 		};
 
 	function getStatus(date: { status: string }) {
@@ -113,6 +114,20 @@
 	const hasFilters = $derived(
 		searchQuery.trim() !== '' || statusFilter !== null || timeFilter !== 'all'
 	);
+
+	const todayDate = $derived(new Date(today + 'T00:00:00'));
+	const upcomingDates = $derived(
+		data.dates
+			.filter((d) => d.preferredDate && d.preferredDate >= today)
+			.sort((a, b) => (a.preferredDate ?? '').localeCompare(b.preferredDate ?? ''))
+	);
+	const nextDate = $derived(upcomingDates[0] ?? null);
+	const daysUntilNext = $derived.by(() => {
+		if (!nextDate?.preferredDate) return null;
+		const target = new Date(nextDate.preferredDate + 'T00:00:00');
+		const diff = Math.round((target.getTime() - todayDate.getTime()) / 86400000);
+		return diff >= 0 ? diff : null;
+	});
 </script>
 
 <svelte:head>
@@ -201,6 +216,29 @@
 		</div>
 		</div>
 
+		{#if nextDate}
+			<a href="/dashboard/dates/{nextDate.id}" class="next-date-card">
+				<div class="next-date-content">
+					<p class="next-date-eyebrow">Következő randi</p>
+					<h2 class="next-date-title">{nextDate.title}</h2>
+					<p class="next-date-meta">
+						{#if nextDate.preferredDate}
+							{new Date(nextDate.preferredDate).toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' })}
+						{/if}
+						{#if nextDate.timeLabel}
+							• {nextDate.timeLabel}
+						{/if}
+					</p>
+					{#if daysUntilNext !== null}
+						<span class="next-date-countdown">
+							{daysUntilNext === 0 ? 'Ma!' : daysUntilNext === 1 ? 'Holnap' : `${daysUntilNext} nap múlva`}
+						</span>
+					{/if}
+				</div>
+				<span class="next-date-arrow">→</span>
+			</a>
+		{/if}
+
 		<div class="section">
 			<div class="section-header">
 				<h2 class="section-title">
@@ -279,14 +317,12 @@
 			{/if}
 
 			{#if data.dates.length === 0}
-				<AnimatedCard>
-					<div class="empty">
-						<p class="empty-text">Még nincsenek tervezett randik.</p>
-						<AnimatedButton href="/plan" variant="primary" size="sm"
-							>Első randi tervezése ♥</AnimatedButton
-						>
-					</div>
-				</AnimatedCard>
+				<EmptyState
+					title="Még nincsenek randik"
+					description="Tervezzétek meg az első közös programotokat, és kezdődjön a kaland."
+				>
+					<AnimatedButton href="/plan" variant="primary" size="sm">Első randi tervezése ♥</AnimatedButton>
+				</EmptyState>
 			{:else}
 				{#if filteredDates.length === 0}
 					<AnimatedCard>
@@ -497,6 +533,86 @@
 		outline: none;
 		border-color: var(--accent);
 		box-shadow: 0 0 0 3px rgba(232, 135, 158, 0.2);
+	}
+
+	.next-date-card {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+		padding: 1.25rem 1.5rem;
+		border-radius: 1.25rem;
+		background: linear-gradient(135deg, var(--status-planned) 0%, var(--status-idea) 100%);
+		color: white;
+		text-decoration: none;
+		box-shadow: var(--shadow-glow);
+		transition:
+			transform 0.2s ease,
+			box-shadow 0.2s ease;
+		overflow: hidden;
+		position: relative;
+	}
+
+	.next-date-card::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.18), transparent 60%);
+		pointer-events: none;
+	}
+
+	.next-date-card:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 0 0 1px rgba(232, 116, 158, 0.25), 0 16px 40px rgba(232, 116, 158, 0.35);
+	}
+
+	.next-date-content {
+		position: relative;
+		z-index: 1;
+		min-width: 0;
+	}
+
+	.next-date-eyebrow {
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		opacity: 0.85;
+		margin: 0 0 0.25rem;
+	}
+
+	.next-date-title {
+		font-family: 'Instrument Serif', Georgia, serif;
+		font-size: 1.5rem;
+		font-weight: 600;
+		margin: 0 0 0.25rem;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.next-date-meta {
+		font-size: 0.85rem;
+		opacity: 0.9;
+		margin: 0;
+	}
+
+	.next-date-countdown {
+		display: inline-block;
+		margin-top: 0.5rem;
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.22);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	.next-date-arrow {
+		position: relative;
+		z-index: 1;
+		font-size: 1.5rem;
+		opacity: 0.9;
 	}
 
 	.section {

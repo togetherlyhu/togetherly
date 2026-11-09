@@ -31,14 +31,14 @@
 
 	const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> =
 		{
-			idea: { label: 'Ötlet', color: 'bg-purple-100 text-purple-700', icon: Lightbulb },
-			planned: { label: 'Tervezve', color: 'bg-blue-100 text-blue-700', icon: Calendar },
+			idea: { label: 'Ötlet', color: 'bg-status-idea-muted text-status-idea', icon: Lightbulb },
+			planned: { label: 'Tervezve', color: 'bg-status-planned-muted text-status-planned', icon: Calendar },
 			completed: {
 				label: 'Megvalósítva',
-				color: 'bg-green-100 text-green-700',
+				color: 'bg-status-completed-muted text-status-completed',
 				icon: CheckCircle2
 			},
-			cancelled: { label: 'Lemondva', color: 'bg-red-100 text-red-700', icon: XCircle }
+			cancelled: { label: 'Lemondva', color: 'bg-status-cancelled-muted text-status-cancelled', icon: XCircle }
 		};
 
 	let updating = $state(false);

@@ -30,6 +30,44 @@
 
 	--page-gradient: linear-gradient(135deg, #fff 0%, #fff5f7 50%, #fce4ec 100%);
 	--page-gradient-subtle: linear-gradient(135deg, #fff 0%, #fff7fa 100%);
+
+	/* ── Layered surfaces ── */
+	--surface-0: #fff7fa;
+	--surface-1: #ffffff;
+	--surface-2: #fff5f7;
+	--surface-3: #fce4ec;
+
+	/* ── Text ── */
+	--text-disabled: #c9c3c6;
+
+	/* ── Borders ── */
+	--border-subtle: #ffe4ec;
+	--border-strong: #f2a6c6;
+
+	/* ── Accent muted ── */
+	--accent-muted: rgba(232, 116, 158, 0.12);
+
+	/* ── Status (date statuses) ── */
+	--status-idea: #b76e79;
+	--status-idea-muted: rgba(183, 110, 121, 0.14);
+	--status-planned: #e8749e;
+	--status-planned-muted: rgba(232, 116, 158, 0.14);
+	--status-completed: #7c9a8a;
+	--status-completed-muted: rgba(124, 154, 138, 0.14);
+	--status-cancelled: #dc2626;
+	--status-cancelled-muted: rgba(220, 38, 38, 0.12);
+
+	/* ── Motion ── */
+	--duration-fast: 0.15s;
+	--duration-base: 0.28s;
+	--duration-slow: 0.45s;
+
+	/* ── Z-index scale ── */
+	--z-base: 0;
+	--z-dropdown: 30;
+	--z-sticky: 40;
+	--z-modal: 200;
+	--z-toast: 300;
 }
 
 @theme {
@@ -76,4 +114,36 @@
 	/* Easing (CSS custom-property mirror of motion/easings.ts) */
 	--ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 	--ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+	/* Layered surfaces */
+	--color-surface-0: var(--surface-0);
+	--color-surface-1: var(--surface-1);
+	--color-surface-2: var(--surface-2);
+	--color-surface-3: var(--surface-3);
+
+	/* Text */
+	--color-text-disabled: var(--text-disabled);
+
+	/* Borders */
+	--color-border-subtle: var(--border-subtle);
+	--color-border-strong: var(--border-strong);
+
+	/* Accent muted */
+	--color-accent-muted: var(--accent-muted);
+
+	/* Status */
+	--color-status-idea: var(--status-idea);
+	--color-status-idea-muted: var(--status-idea-muted);
+	--color-status-planned: var(--status-planned);
+	--color-status-planned-muted: var(--status-planned-muted);
+	--color-status-completed: var(--status-completed);
+	--color-status-completed-muted: var(--status-completed-muted);
+	--color-status-cancelled: var(--status-cancelled);
+	--color-status-cancelled-muted: var(--status-cancelled-muted);
+
+	/* Z-index */
+	--z-index-dropdown: var(--z-dropdown);
+	--z-index-sticky: var(--z-sticky);
+	--z-index-modal: var(--z-modal);
+	--z-index-toast: var(--z-toast);
 }

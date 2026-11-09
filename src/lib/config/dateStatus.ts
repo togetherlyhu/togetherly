@@ -7,23 +7,23 @@ export interface DateStatusConfig {
 export const DATE_STATUS: Record<string, DateStatusConfig> = {
 	idea: {
 		label: 'Ötlet',
-		dotColor: 'bg-purple-500',
-		badgeColor: 'bg-purple-100 text-purple-700'
+		dotColor: 'bg-status-idea',
+		badgeColor: 'bg-status-idea-muted text-status-idea'
 	},
 	planned: {
 		label: 'Tervezve',
-		dotColor: 'bg-blue-500',
-		badgeColor: 'bg-blue-100 text-blue-700'
+		dotColor: 'bg-status-planned',
+		badgeColor: 'bg-status-planned-muted text-status-planned'
 	},
 	completed: {
 		label: 'Megvalósítva',
-		dotColor: 'bg-green-500',
-		badgeColor: 'bg-green-100 text-green-700'
+		dotColor: 'bg-status-completed',
+		badgeColor: 'bg-status-completed-muted text-status-completed'
 	},
 	cancelled: {
 		label: 'Lemondva',
-		dotColor: 'bg-red-500',
-		badgeColor: 'bg-red-100 text-red-700'
+		dotColor: 'bg-status-cancelled',
+		badgeColor: 'bg-status-cancelled-muted text-status-cancelled'
 	}
 };
 
