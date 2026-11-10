@@ -28,12 +28,15 @@
 		return Math.round((target.getTime() - today.getTime()) / 86400000);
 	});
 
-	const text = $derived(
-		diffDays <= 0 ? 'Ma' : diffDays === 1 ? 'Holnap' : `${diffDays} nap`
-	);
+	const text = $derived(diffDays <= 0 ? 'Ma' : diffDays === 1 ? 'Holnap' : `${diffDays} nap`);
 </script>
 
-<div class={cn('inline-flex items-center gap-2 rounded-xl bg-status-planned-muted px-3 py-1.5 text-sm font-semibold text-status-planned', className)}>
+<div
+	class={cn(
+		'inline-flex items-center gap-2 rounded-xl bg-status-planned-muted px-3 py-1.5 text-sm font-semibold text-status-planned',
+		className
+	)}
+>
 	<span>{label}:</span>
 	<span class="font-serif">{text}</span>
 </div>

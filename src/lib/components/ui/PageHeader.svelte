@@ -12,10 +12,19 @@
 		actions?: Snippet;
 	}
 
-	let { title, subtitle, backHref, backLabel = 'Vissza', class: className, actions }: Props = $props();
+	let {
+		title,
+		subtitle,
+		backHref,
+		backLabel = 'Vissza',
+		class: className,
+		actions
+	}: Props = $props();
 </script>
 
-<header class={cn('mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}>
+<header
+	class={cn('mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}
+>
 	<div class="flex items-start gap-3">
 		{#if backHref}
 			<a

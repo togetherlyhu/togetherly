@@ -38,13 +38,21 @@
 	const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> =
 		{
 			idea: { label: 'Ötlet', color: 'bg-status-idea-muted text-status-idea', icon: Lightbulb },
-			planned: { label: 'Tervezve', color: 'bg-status-planned-muted text-status-planned', icon: Calendar },
+			planned: {
+				label: 'Tervezve',
+				color: 'bg-status-planned-muted text-status-planned',
+				icon: Calendar
+			},
 			completed: {
 				label: 'Megvalósítva',
 				color: 'bg-status-completed-muted text-status-completed',
 				icon: CheckCircle2
 			},
-			cancelled: { label: 'Lemondva', color: 'bg-status-cancelled-muted text-status-cancelled', icon: XCircle }
+			cancelled: {
+				label: 'Lemondva',
+				color: 'bg-status-cancelled-muted text-status-cancelled',
+				icon: XCircle
+			}
 		};
 
 	let updating = $state(false);
@@ -301,24 +309,24 @@
 									{memory.favoriteMoment}
 								</p>
 							{/if}
-						{#if memory.notes}
-							<p class="memory-detail">{memory.notes}</p>
-						{/if}
-						{#if memory.photos && memory.photos.length > 0}
-							<div class="memory-photos">
-								{#each memory.photos as photo (photo.id)}
-									{#if photo.fileId}
-										<ImagePreview
-											fileId={photo.fileId}
-											alt={photo.alt ?? ''}
-											variant="small"
-											class="memory-photo"
-										/>
-									{/if}
-								{/each}
-							</div>
-						{/if}
-					</div>
+							{#if memory.notes}
+								<p class="memory-detail">{memory.notes}</p>
+							{/if}
+							{#if memory.photos && memory.photos.length > 0}
+								<div class="memory-photos">
+									{#each memory.photos as photo (photo.id)}
+										{#if photo.fileId}
+											<ImagePreview
+												fileId={photo.fileId}
+												alt={photo.alt ?? ''}
+												variant="small"
+												class="memory-photo"
+											/>
+										{/if}
+									{/each}
+								</div>
+							{/if}
+						</div>
 					</AnimatedCard>
 				</div>
 			{/each}
@@ -338,7 +346,10 @@
 						},
 						...data.memories.map((m) => ({
 							id: m.id,
-							date: new Date(m.createdAt).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' }),
+							date: new Date(m.createdAt).toLocaleDateString('hu-HU', {
+								month: 'short',
+								day: 'numeric'
+							}),
 							title: m.favoriteMoment ?? 'Emlék',
 							description: m.notes ?? undefined,
 							icon: BookHeart,

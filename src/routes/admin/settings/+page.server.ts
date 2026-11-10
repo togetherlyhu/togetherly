@@ -1,13 +1,13 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { requireAdmin, getAppSettings } from '$lib/server/services/admin';
+import { requirePermission, getAppSettings } from '$lib/server/services/admin';
 import { setSetting } from '$lib/server/config/settings';
 import { pool } from '$lib/server/db';
 import { logger } from '$lib/server/services/logging/logger';
 import { setToastCookie } from '$lib/server/services/toast';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'settings.manage');
 
 	const settings = await getAppSettings();
 
@@ -27,7 +27,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions = {
 	updateSettings: async ({ request, locals, cookies }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'settings.manage');
 
 		const formData = await request.formData();
 
@@ -53,7 +53,7 @@ export const actions = {
 	},
 
 	updateCoupleOverride: async ({ request, locals }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'settings.manage');
 
 		const formData = await request.formData();
 		const coupleId = formData.get('coupleId')?.toString();

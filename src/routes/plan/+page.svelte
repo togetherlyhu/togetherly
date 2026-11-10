@@ -224,7 +224,10 @@
 
 				<div class="relative min-h-[640px]">
 					{#key planner.stepIndex}
-						<div class="absolute inset-0 overflow-y-auto pr-1" transition:slideFade={{ direction: planner.direction }}>
+						<div
+							class="absolute inset-0 overflow-y-auto pr-1"
+							transition:slideFade={{ direction: planner.direction }}
+						>
 							{#if planner.currentStepId === 'dateType'}
 								<QuestionCard
 									title={QUESTION_COPY.dateType.title}

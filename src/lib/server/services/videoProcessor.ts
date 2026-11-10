@@ -59,8 +59,10 @@ async function uploadToR2(key: string, filePath: string, contentType: string): P
 
 async function probeVideo(filePath: string): Promise<VideoMetadata> {
 	const { stdout } = await execFileAsync('ffprobe', [
-		'-v', 'quiet',
-		'-print_format', 'json',
+		'-v',
+		'quiet',
+		'-print_format',
+		'json',
 		'-show_format',
 		'-show_streams',
 		filePath
@@ -170,28 +172,37 @@ async function extractThumbnail(
 
 	await execFileAsync('ffmpeg', [
 		'-y',
-		'-ss', String(seekTime),
-		'-i', inputPath,
-		'-vframes', '1',
-		'-vf', 'scale=800:-1',
-		'-q:v', '2',
+		'-ss',
+		String(seekTime),
+		'-i',
+		inputPath,
+		'-vframes',
+		'1',
+		'-vf',
+		'scale=800:-1',
+		'-q:v',
+		'2',
 		outputPath
 	]);
 }
 
-async function transcodeVideo(
-	inputPath: string,
-	outputPath: string
-): Promise<void> {
+async function transcodeVideo(inputPath: string, outputPath: string): Promise<void> {
 	await execFileAsync('ffmpeg', [
 		'-y',
-		'-i', inputPath,
-		'-c:v', 'libx264',
-		'-preset', 'fast',
-		'-crf', '23',
-		'-c:a', 'aac',
-		'-b:a', '128k',
-		'-movflags', '+faststart',
+		'-i',
+		inputPath,
+		'-c:v',
+		'libx264',
+		'-preset',
+		'fast',
+		'-crf',
+		'23',
+		'-c:a',
+		'aac',
+		'-b:a',
+		'128k',
+		'-movflags',
+		'+faststart',
 		outputPath
 	]);
 }

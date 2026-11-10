@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { goto } from '$app/navigation';
 	import {
 		LayoutDashboard,
 		Users,
@@ -13,6 +14,12 @@
 		Bell,
 		BellRing,
 		ScrollText,
+		Activity,
+		BarChart3,
+		Mail,
+		Shield,
+		PanelLeftClose,
+		PanelLeftOpen,
 		LogOut,
 		Sun,
 		Moon,
@@ -20,13 +27,14 @@
 		Search
 	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
+	import CommandPalette from '$lib/components/ui/CommandPalette.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { adminNotificationStore } from '$lib/stores/adminNotifications.svelte';
 	import { theme } from '$lib/stores/theme.svelte';
 	import type { Snippet } from 'svelte';
-	import { cn } from '$lib/utils/cn';
 
 	let { children, data }: { children: Snippet; data: { unreadCount?: number } } = $props();
 
@@ -38,25 +46,113 @@
 		}
 	});
 
-	const navItems = $derived([
-		{ href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-		{ href: '/admin/couples', label: 'Párok', icon: Heart },
-		{ href: '/admin/participants', label: 'Felhasználók', icon: Users },
-		{ href: '/admin/dates', label: 'Randik', icon: Calendar },
-		{ href: '/admin/memories', label: 'Emlékek', icon: BookOpen },
-		{ href: '/admin/files', label: 'Fájlok', icon: FolderOpen },
-		{ href: '/admin/logs', label: 'Naplók', icon: FileText },
-		{ href: '/admin/changelog', label: 'Változásnapló', icon: ScrollText },
+	const navSections = $derived([
 		{
-			href: '/admin/notifications',
-			label: 'Értesítések',
-			icon: adminNotificationStore.unreadCount > 0 ? BellRing : Bell,
-			badge: adminNotificationStore.unreadCount
+			title: 'Áttekintés',
+			items: [
+				{ href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+				{ href: '/admin/analytics', label: 'Analitika', icon: BarChart3 }
+			]
 		},
-		{ href: '/admin/settings', label: 'Beállítások', icon: Settings }
+		{
+			title: 'Kezelés',
+			items: [
+				{ href: '/admin/participants', label: 'Felhasználók', icon: Users },
+				{ href: '/admin/couples', label: 'Párok', icon: Heart },
+				{ href: '/admin/invitations', label: 'Meghívók', icon: Mail },
+				{ href: '/admin/dates', label: 'Randik', icon: Calendar },
+				{ href: '/admin/memories', label: 'Emlékek', icon: BookOpen },
+				{ href: '/admin/files', label: 'Fájlok', icon: FolderOpen }
+			]
+		},
+		{
+			title: 'Kommunikáció',
+			items: [
+				{
+					href: '/admin/notifications',
+					label: 'Értesítések',
+					icon: adminNotificationStore.unreadCount > 0 ? BellRing : Bell,
+					badge: adminNotificationStore.unreadCount
+				},
+				{ href: '/admin/changelog', label: 'Változásnapló', icon: ScrollText }
+			]
+		},
+		{
+			title: 'Adminisztráció',
+			items: [
+				{ href: '/admin/admin-users', label: 'Admin felhasználók', icon: Shield },
+				{ href: '/admin/logs', label: 'Naplók', icon: FileText },
+				{ href: '/admin/system-health', label: 'Rendszerállapot', icon: Activity },
+				{ href: '/admin/settings', label: 'Beállítások', icon: Settings }
+			]
+		}
 	]);
 
+	const navItems = $derived(navSections.flatMap((section) => section.items));
+
 	let sidebarOpen = $state(false);
+	let sidebarCollapsed = $state(false);
+	let commandPaletteOpen = $state(false);
+	let shortcutsOpen = $state(false);
+	let gPressed = false;
+	let gTimer: ReturnType<typeof setTimeout> | null = null;
+
+	onMount(() => {
+		try {
+			const saved = localStorage.getItem('admin-sidebar-collapsed');
+			if (saved !== null) sidebarCollapsed = saved === 'true';
+		} catch {
+			// ignore
+		}
+	});
+
+	$effect(() => {
+		try {
+			localStorage.setItem('admin-sidebar-collapsed', String(sidebarCollapsed));
+		} catch {
+			// ignore
+		}
+	});
+
+	function isTypingTarget(target: EventTarget | null): boolean {
+		const el = target as HTMLElement | null;
+		if (!el) return false;
+		const tag = el.tagName?.toLowerCase();
+		return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+	}
+
+	function handleAdminKeydown(event: KeyboardEvent) {
+		if (isTypingTarget(event.target)) return;
+
+		if ((event.ctrlKey || event.metaKey) && event.key === '/') {
+			event.preventDefault();
+			shortcutsOpen = !shortcutsOpen;
+			return;
+		}
+
+		if (event.key.toLowerCase() === 'g' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+			gPressed = true;
+			if (gTimer) clearTimeout(gTimer);
+			gTimer = setTimeout(() => (gPressed = false), 1200);
+			return;
+		}
+
+		if (gPressed) {
+			gPressed = false;
+			if (gTimer) clearTimeout(gTimer);
+			const key = event.key.toLowerCase();
+			const routes: Record<string, string> = {
+				d: '/admin',
+				u: '/admin/participants',
+				c: '/admin/couples',
+				a: '/admin/analytics'
+			};
+			if (routes[key]) {
+				event.preventDefault();
+				goto(routes[key]);
+			}
+		}
+	}
 
 	function isActive(href: string, pathname: string): boolean {
 		if (href === '/admin') return pathname === '/admin';
@@ -68,14 +164,18 @@
 	);
 </script>
 
-<div class="admin-layout">
+<svelte:window onkeydown={handleAdminKeydown} />
+
+<div class="admin-layout" class:collapsed={sidebarCollapsed}>
 	<!-- Mobile header -->
 	<header class="admin-mobile-header">
 		<a href="/dashboard" class="back-link">
 			<ArrowLeft class="h-5 w-5" />
 		</a>
-		<Logo size="sm" showText />
-		<span class="admin-badge">Admin</span>
+		<div class="mobile-brand">
+			<Logo size="sm" showText />
+			<span class="admin-badge">Admin</span>
+		</div>
 		<button
 			class="hamburger"
 			onclick={() => (sidebarOpen = !sidebarOpen)}
@@ -86,41 +186,72 @@
 	</header>
 
 	<!-- Sidebar -->
-	<aside class="admin-sidebar" class:open={sidebarOpen}>
+	<aside class="admin-sidebar" class:open={sidebarOpen} class:collapsed={sidebarCollapsed}>
 		<div class="sidebar-header">
 			<a href="/dashboard" class="back-link">
 				<ArrowLeft class="h-5 w-5" />
 			</a>
-			<div class="inline-flex items-center gap-2">
-				<Logo size="sm" showText />
-				<span class="admin-badge">Admin</span>
-			</div>
+			{#if !sidebarCollapsed}
+				<div class="inline-flex items-center gap-2">
+					<Logo size="sm" showText />
+					<span class="admin-badge">Admin</span>
+				</div>
+			{/if}
 		</div>
 		<nav class="sidebar-nav">
-			{#each navItems as item (item.href)}
-				<a
-					href={item.href}
-					class="nav-item"
-					class:active={isActive(item.href, $page.url.pathname)}
-					onclick={() => (sidebarOpen = false)}
-				>
-					<item.icon class="h-4 w-4" />
-					{item.label}
-					{#if item.badge && item.badge > 0}
-						<span class="nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
-					{/if}
-				</a>
+			{#each navSections as section (section.title)}
+				{#if !sidebarCollapsed}
+					<div class="nav-section-title">{section.title}</div>
+				{/if}
+				{#each section.items as item (item.href)}
+					<a
+						href={item.href}
+						class="nav-item"
+						class:active={isActive(item.href, $page.url.pathname)}
+						title={sidebarCollapsed ? item.label : undefined}
+						onclick={() => (sidebarOpen = false)}
+					>
+						<item.icon class="h-4 w-4" />
+						{#if !sidebarCollapsed}
+							<span class="nav-label">{item.label}</span>
+						{/if}
+						{#if item.badge && item.badge > 0}
+							<span class="nav-badge">{item.badge > 99 ? '99+' : item.badge}</span>
+						{/if}
+					</a>
+				{/each}
 			{/each}
 		</nav>
 		<div class="sidebar-footer">
 			<div class="footer-buttons">
 				<form method="POST" action="/auth/logout" use:enhance>
-					<button type="submit" class="logout-btn">
+					<button type="submit" class="logout-btn" title={sidebarCollapsed ? 'Kijelentkezés' : undefined}>
 						<LogOut class="h-4 w-4" />
-						Kijelentkezés
+						{#if !sidebarCollapsed}
+							<span>Kijelentkezés</span>
+						{/if}
 					</button>
 				</form>
-				<button type="button" class="theme-btn" onclick={() => theme.cycle()} aria-label="Téma váltás">
+				<button
+					type="button"
+					class="collapse-btn"
+					onclick={() => (sidebarCollapsed = !sidebarCollapsed)}
+					aria-label={sidebarCollapsed ? 'Oldalsáv kinyitása' : 'Oldalsáv összecsukása'}
+					title={sidebarCollapsed ? 'Oldalsáv kinyitása / összecsukása' : undefined}
+				>
+					{#if sidebarCollapsed}
+						<PanelLeftOpen class="h-4 w-4" />
+					{:else}
+						<PanelLeftClose class="h-4 w-4" />
+					{/if}
+				</button>
+				<button
+					type="button"
+					class="theme-btn"
+					onclick={() => theme.cycle()}
+					aria-label="Téma váltás"
+					title={sidebarCollapsed ? 'Téma váltás' : undefined}
+				>
 					{#if theme.resolved === 'dark'}
 						<Moon class="h-4 w-4" />
 					{:else if theme.mode === 'system'}
@@ -130,7 +261,9 @@
 					{/if}
 				</button>
 			</div>
-			<p>Admin panel</p>
+			{#if !sidebarCollapsed}
+				<p>Admin panel</p>
+			{/if}
 		</div>
 	</aside>
 
@@ -150,16 +283,10 @@
 				<button
 					type="button"
 					class="admin-topbar-btn"
-					onclick={() => theme.cycle()}
-					aria-label="Téma váltás"
+					onclick={() => (commandPaletteOpen = true)}
+					aria-label="Parancspaletta"
 				>
-					{#if theme.resolved === 'dark'}
-						<Moon class="h-4 w-4" />
-					{:else if theme.mode === 'system'}
-						<Monitor class="h-4 w-4" />
-					{:else}
-						<Sun class="h-4 w-4" />
-					{/if}
+					<Search class="h-4 w-4" />
 				</button>
 			</div>
 		</header>
@@ -168,6 +295,20 @@
 		</main>
 	</div>
 </div>
+
+<CommandPalette bind:open={commandPaletteOpen} />
+
+<Dialog open={shortcutsOpen} title="Billentyűparancsok" onClose={() => (shortcutsOpen = false)}>
+	<div class="space-y-2 text-sm">
+		<div class="flex justify-between"><span>Parancspaletta</span><kbd>Ctrl/Cmd + K</kbd></div>
+		<div class="flex justify-between"><span>Billentyűparancsok</span><kbd>Ctrl/Cmd + /</kbd></div>
+		<div class="flex justify-between"><span>Kezelőpult</span><kbd>G then D</kbd></div>
+		<div class="flex justify-between"><span>Felhasználók</span><kbd>G then U</kbd></div>
+		<div class="flex justify-between"><span>Párok</span><kbd>G then C</kbd></div>
+		<div class="flex justify-between"><span>Analitika</span><kbd>G then A</kbd></div>
+		<div class="flex justify-between"><span>Bezárás</span><kbd>Esc</kbd></div>
+	</div>
+</Dialog>
 
 <style>
 	.admin-layout {
@@ -273,13 +414,22 @@
 
 	.sidebar-header {
 		display: flex;
+		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem;
 		margin-bottom: 2rem;
+	}
+
+	.mobile-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
 	}
 
 	.admin-badge {
 		display: inline-block;
+		flex-shrink: 0;
+		white-space: nowrap;
 		font-family: var(--font-sans);
 		font-size: 0.65rem;
 		font-weight: 600;
@@ -308,6 +458,17 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+	}
+
+	.nav-section-title {
+		margin-top: 0.75rem;
+		margin-bottom: 0.25rem;
+		padding: 0 0.875rem;
+		font-size: 0.65rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--text-muted);
 	}
 
 	.nav-item {
@@ -441,6 +602,70 @@
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
+		transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.admin-layout.collapsed .admin-main-wrap {
+		margin-left: 72px;
+	}
+
+	.admin-layout.collapsed .admin-sidebar {
+		width: 72px;
+		padding: 1.5rem 0.5rem;
+	}
+
+	.admin-layout.collapsed .footer-buttons {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.5rem;
+	}
+
+	.admin-layout.collapsed .logout-btn,
+	.admin-layout.collapsed .theme-btn,
+	.admin-layout.collapsed .collapse-btn {
+		width: 100%;
+		justify-content: center;
+		padding: 0.625rem;
+	}
+
+	.collapse-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.625rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: 10px;
+		background: none;
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition: all 0.2s;
+		margin-left: 0;
+		align-self: center;
+	}
+
+	.collapse-btn:hover {
+		background: var(--surface-2);
+		color: var(--text-primary);
+	}
+
+	.collapse-btn:hover {
+		background: var(--surface-2);
+		color: var(--text-primary);
+	}
+
+	.nav-label {
+		flex: 1;
+	}
+
+	.admin-sidebar.collapsed .nav-item {
+		justify-content: center;
+		padding: 0.625rem;
+	}
+
+	.admin-sidebar.collapsed .nav-badge {
+		position: absolute;
+		top: 0.25rem;
+		right: 0.25rem;
 	}
 
 	@media (max-width: 768px) {

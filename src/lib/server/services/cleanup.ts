@@ -1,4 +1,8 @@
-import { AbortMultipartUploadCommand, ListObjectsV2Command, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import {
+	AbortMultipartUploadCommand,
+	ListObjectsV2Command,
+	DeleteObjectCommand
+} from '@aws-sdk/client-s3';
 import { r2, BUCKET } from './r2';
 import { db } from '$lib/server/db';
 import { files, uploadSessions } from '$lib/server/db/schema';
@@ -18,12 +22,7 @@ export async function cleanupExpiredSessions(): Promise<number> {
 			r2UploadId: uploadSessions.r2UploadId
 		})
 		.from(uploadSessions)
-		.where(
-			and(
-				eq(uploadSessions.status, 'active'),
-				lt(uploadSessions.expiresAt, now)
-			)
-		);
+		.where(and(eq(uploadSessions.status, 'active'), lt(uploadSessions.expiresAt, now)));
 
 	if (expiredSessions.length === 0) return 0;
 
@@ -95,12 +94,7 @@ export async function cleanupExpiredTrash(): Promise<number> {
 			processedKeys: files.processedKeys
 		})
 		.from(files)
-		.where(
-			and(
-				sql`${files.deletedAt} IS NOT NULL`,
-				lt(files.trashExpiresAt, now)
-			)
-		);
+		.where(and(sql`${files.deletedAt} IS NOT NULL`, lt(files.trashExpiresAt, now)));
 
 	if (expiredFiles.length === 0) return 0;
 
@@ -118,9 +112,7 @@ export async function cleanupExpiredTrash(): Promise<number> {
 
 		await Promise.all(
 			keysToDelete.map((key) =>
-				r2
-					.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }))
-					.catch(() => {})
+				r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch(() => {})
 			)
 		);
 
@@ -147,12 +139,7 @@ export async function cleanupStaleProcessing(): Promise<number> {
 			id: files.id
 		})
 		.from(files)
-		.where(
-			and(
-				eq(files.processingStatus, 'pending'),
-				lt(files.createdAt, oneHourAgo)
-			)
-		);
+		.where(and(eq(files.processingStatus, 'pending'), lt(files.createdAt, oneHourAgo)));
 
 	if (staleFiles.length === 0) return 0;
 

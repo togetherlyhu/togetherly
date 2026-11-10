@@ -21,7 +21,10 @@ export interface ProcessedImageVariants {
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
-const VARIANTS: Record<string, { width: number; height: number; fit: keyof FitEnum; quality: number }> = {
+const VARIANTS: Record<
+	string,
+	{ width: number; height: number; fit: keyof FitEnum; quality: number }
+> = {
 	thumb: { width: 150, height: 150, fit: 'cover', quality: 80 },
 	small: { width: 400, height: 400, fit: 'inside', quality: 80 },
 	medium: { width: 800, height: 800, fit: 'inside', quality: 80 },
@@ -150,7 +153,5 @@ export async function processImage(
 export async function convertHeicToJpeg(sourceKey: string): Promise<Buffer> {
 	const buffer = await downloadFromR2(sourceKey);
 
-	return sharp(buffer)
-		.jpeg({ quality: 90 })
-		.toBuffer();
+	return sharp(buffer).jpeg({ quality: 90 }).toBuffer();
 }

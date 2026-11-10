@@ -122,12 +122,7 @@
 
 <div class="page">
 	<div class="container">
-		<Breadcrumb
-			items={[
-				{ label: 'Kezelőpult', href: '/dashboard' },
-				{ label: 'Beállítások' }
-			]}
-		/>
+		<Breadcrumb items={[{ label: 'Kezelőpult', href: '/dashboard' }, { label: 'Beállítások' }]} />
 		<PageHeader title="Beállítások" subtitle="A közös teretek beállításai" />
 
 		<div class="card-stack">
@@ -175,9 +170,7 @@
 							placeholder="Pár megjelenítési neve"
 						/>
 					</div>
-					<AnimatedButton type="submit" variant="primary" size="sm">
-						Mentés
-					</AnimatedButton>
+					<AnimatedButton type="submit" variant="primary" size="sm">Mentés</AnimatedButton>
 				</form>
 			</AnimatedCard>
 
@@ -196,9 +189,7 @@
 							placeholder="A te neved"
 						/>
 					</div>
-					<AnimatedButton type="submit" variant="primary" size="sm">
-						Mentés
-					</AnimatedButton>
+					<AnimatedButton type="submit" variant="primary" size="sm">Mentés</AnimatedButton>
 				</form>
 			</AnimatedCard>
 
@@ -228,11 +219,7 @@
 					onchange={handleBannerFileSelect}
 				/>
 
-				<button
-					type="button"
-					class="banner-upload-btn"
-					onclick={() => bannerFileInput?.click()}
-				>
+				<button type="button" class="banner-upload-btn" onclick={() => bannerFileInput?.click()}>
 					<Upload class="h-4 w-4" />
 					<span>{data.bannerFileId ? 'Banner cseréje' : 'Banner feltöltése'}</span>
 				</button>
@@ -323,7 +310,9 @@
 		background: var(--surface);
 		color: var(--text-primary);
 		box-sizing: border-box;
-		transition: border-color 0.2s, box-shadow 0.2s;
+		transition:
+			border-color 0.2s,
+			box-shadow 0.2s;
 	}
 
 	.input:focus {

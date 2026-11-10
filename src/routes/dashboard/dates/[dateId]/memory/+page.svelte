@@ -88,10 +88,7 @@
 
 	<div class="container">
 		<Breadcrumb
-			items={[
-				{ label: 'Kezelőpult', href: '/dashboard' },
-				{ label: 'Emlék hozzáadása' }
-			]}
+			items={[{ label: 'Kezelőpult', href: '/dashboard' }, { label: 'Emlék hozzáadása' }]}
 		/>
 		<PageHeader title="Emlék hozzáadása" subtitle={data.dateTitle ?? 'Randi'} />
 
@@ -201,11 +198,7 @@
 						{/if}
 
 						<FileDropZone ondrop={handleDrop}>
-							<button
-								type="button"
-								class="dropzone-btn"
-								onclick={() => fileInput?.click()}
-							>
+							<button type="button" class="dropzone-btn" onclick={() => fileInput?.click()}>
 								<Plus class="h-5 w-5" />
 								<span>Fotó hozzáadása</span>
 							</button>
@@ -219,7 +212,12 @@
 			</div>
 
 			<div class="actions">
-				<AnimatedButton type="submit" variant="primary" loading={submitting} disabled={uploadsActive}>
+				<AnimatedButton
+					type="submit"
+					variant="primary"
+					loading={submitting}
+					disabled={uploadsActive}
+				>
 					{uploadsActive ? 'Feltöltés folyamatban...' : 'Mentés ♥'}
 				</AnimatedButton>
 				<AnimatedButton href="/dashboard/dates/{data.dateId}" variant="secondary">

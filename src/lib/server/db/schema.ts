@@ -7,7 +7,8 @@ import {
 	jsonb,
 	boolean,
 	bigint,
-	real
+	real,
+	primaryKey
 } from 'drizzle-orm/pg-core';
 
 // ─── Couples ────────────────────────────────────────────────────────────────
@@ -420,3 +421,41 @@ export const uploadSessions = pgTable('upload_sessions', {
 
 export type UploadSessionRecord = typeof uploadSessions.$inferSelect;
 export type NewUploadSessionRecord = typeof uploadSessions.$inferInsert;
+
+// ─── Admin Roles & Permissions ───────────────────────────────────────────────
+
+export const adminRoles = pgTable('admin_roles', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	name: text('name').notNull().unique(),
+	permissions: jsonb('permissions').notNull().default('[]'),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: timestamp('updated_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type AdminRoleRecord = typeof adminRoles.$inferSelect;
+export type NewAdminRoleRecord = typeof adminRoles.$inferInsert;
+
+export const participantAdminRoles = pgTable(
+	'participant_admin_roles',
+	{
+		participantId: uuid('participant_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		roleId: uuid('role_id')
+			.notNull()
+			.references(() => adminRoles.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		pk: primaryKey({ columns: [table.participantId, table.roleId] })
+	})
+);
+
+export type ParticipantAdminRoleRecord = typeof participantAdminRoles.$inferSelect;
+export type NewParticipantAdminRoleRecord = typeof participantAdminRoles.$inferInsert;

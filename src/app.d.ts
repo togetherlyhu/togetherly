@@ -11,6 +11,7 @@ declare global {
 			participant: ParticipantRecord | null;
 			couple: CoupleRecord | null;
 			isAdmin: boolean;
+			adminPermissions: string[];
 			requestId: string;
 			ip: string;
 			userAgent: string;

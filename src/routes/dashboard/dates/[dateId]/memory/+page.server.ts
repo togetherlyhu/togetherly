@@ -107,7 +107,11 @@ export const actions = {
 				}
 			}
 
-			logger.info({ category: 'Memory', event: 'Memory created', metadata: { dateId: date.id, photoCount: fileIds.length } });
+			logger.info({
+				category: 'Memory',
+				event: 'Memory created',
+				metadata: { dateId: date.id, photoCount: fileIds.length }
+			});
 		} catch (e) {
 			logger.error({ category: 'Memory', event: 'Failed to create memory', error: e });
 			return fail(500, { error: 'Valami hiba történt. Kérjük, próbáld újra.' });

@@ -33,23 +33,21 @@ function getProcessedPrefix(coupleId: string, fileId: string): string {
 // ─── Job Dispatch ──────────────────────────────────────────────────────────
 
 export function enqueueProcessing(fileId: string): void {
-	processingQueue.add(() => processFile(fileId)).catch((err) => {
-		logger.error({
-			category: 'Processing',
-			event: 'Unhandled processing error',
-			metadata: { fileId, error: String(err) }
+	processingQueue
+		.add(() => processFile(fileId))
+		.catch((err) => {
+			logger.error({
+				category: 'Processing',
+				event: 'Unhandled processing error',
+				metadata: { fileId, error: String(err) }
+			});
 		});
-	});
 }
 
 // ─── File Processing ───────────────────────────────────────────────────────
 
 async function processFile(fileId: string): Promise<void> {
-	const [fileRecord] = await db
-		.select()
-		.from(files)
-		.where(eq(files.id, fileId))
-		.limit(1);
+	const [fileRecord] = await db.select().from(files).where(eq(files.id, fileId)).limit(1);
 
 	if (!fileRecord) {
 		logger.warn({
@@ -110,8 +108,7 @@ async function processImageFile(
 	fileRecord: { id: string; coupleId: string; mimeType: string; storedKey: string },
 	destPrefix: string
 ): Promise<void> {
-	const isHeic =
-		fileRecord.mimeType === 'image/heic' || fileRecord.mimeType === 'image/heif';
+	const isHeic = fileRecord.mimeType === 'image/heic' || fileRecord.mimeType === 'image/heif';
 
 	if (isHeic) {
 		const metadata = await getImageMetadata(fileRecord.storedKey);

@@ -2,12 +2,7 @@ import type { RequestHandler } from './$types';
 
 const BASE = 'https://togetherly.hu';
 
-const routes = [
-	'',
-	'/auth',
-	'/terms',
-	'/privacy'
-];
+const routes = ['', '/auth', '/terms', '/privacy'];
 
 export const GET: RequestHandler = async () => {
 	const body = `<?xml version="1.0" encoding="UTF-8"?>

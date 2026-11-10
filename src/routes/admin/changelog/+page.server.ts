@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { requireAdmin } from '$lib/server/services/admin';
+import { requirePermission } from '$lib/server/services/admin';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
 import { db } from '$lib/server/db';
@@ -10,7 +10,7 @@ import { desc, eq, and, sql, count } from 'drizzle-orm';
 const PAGE_SIZE = 20;
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'content.view');
 
 	const search = url.searchParams.get('search') ?? undefined;
 	const category = url.searchParams.get('category') ?? undefined;
@@ -80,7 +80,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions = {
 	bulkDelete: async ({ request, locals, cookies }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'content.moderate');
 
 		const formData = await request.formData();
 		const ids = formData.get('ids')?.toString();
@@ -105,7 +105,7 @@ export const actions = {
 	},
 
 	bulkPublish: async ({ request, locals, cookies }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'content.moderate');
 
 		const formData = await request.formData();
 		const ids = formData.get('ids')?.toString();

@@ -102,10 +102,7 @@ export const actions = {
 		}
 
 		try {
-			await db
-				.update(participants)
-				.set({ name })
-				.where(eq(participants.id, locals.participant.id));
+			await db.update(participants).set({ name }).where(eq(participants.id, locals.participant.id));
 
 			logger.audit({
 				category: 'Admin',

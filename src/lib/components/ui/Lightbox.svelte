@@ -34,7 +34,11 @@
 			let res = await fetch(`/api/files/${item.id}/url?variant=transcoded`);
 			if (res.ok) {
 				const d = await res.json();
-				if (d.url) { videoUrl = d.url; videoLoading = false; return; }
+				if (d.url) {
+					videoUrl = d.url;
+					videoLoading = false;
+					return;
+				}
 			}
 			res = await fetch(`/api/files/${item.id}/url?variant=original`);
 			if (res.ok) {
@@ -94,20 +98,25 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 	<div
 		class="fixed inset-0 z-modal flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
-		onclick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+		onclick={(e) => {
+			if (e.target === e.currentTarget) onClose();
+		}}
 		transition:fade={{ duration: 200 }}
 		role="dialog"
 		aria-modal="true"
 		aria-label="Kép előnézet"
 		tabindex="-1"
 	>
-			<div
+		<div
 			bind:this={dialogRef}
 			class="relative flex max-h-full max-w-5xl flex-col items-center gap-3"
 			transition:popIn
 		>
 			{#key current.id}
-				<div class="flex max-h-[75vh] w-full items-center justify-center" in:popIn={{ duration: 250 }}>
+				<div
+					class="flex max-h-[75vh] w-full items-center justify-center"
+					in:popIn={{ duration: 250 }}
+				>
 					{#if current.mimeType.startsWith('video/')}
 						{#if videoLoading}
 							<div class="flex h-32 w-32 items-center justify-center text-white">
@@ -138,7 +147,9 @@
 
 			<div class="flex w-full flex-col items-center gap-3 text-white">
 				<div class="flex w-full items-center justify-between gap-3">
-					<span class="shrink-0 text-xs opacity-70 whitespace-nowrap">{index + 1} / {items.length}</span>
+					<span class="shrink-0 text-xs opacity-70 whitespace-nowrap"
+						>{index + 1} / {items.length}</span
+					>
 					<span class="truncate text-sm font-medium">{current.name}</span>
 				</div>
 				<div class="flex items-center gap-2">

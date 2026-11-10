@@ -30,11 +30,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		})
 		.from(files)
 		.where(
-			and(
-				eq(files.coupleId, couple.id),
-				inArray(files.id, limitedIds),
-				isNull(files.deletedAt)
-			)
+			and(eq(files.coupleId, couple.id), inArray(files.id, limitedIds), isNull(files.deletedAt))
 		);
 
 	return json({ files: results });

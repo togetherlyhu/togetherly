@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { page } from '$app/stores';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
@@ -50,6 +51,13 @@
 		return d.toLocaleDateString('hu-HU');
 	}
 
+	function updateFilter(key: string, value: string) {
+		const url = new URL($page.url);
+		if (value) url.searchParams.set(key, value);
+		else url.searchParams.delete(key);
+		goto(url.toString());
+	}
+
 	async function markRead(id: string) {
 		await adminNotificationStore.markRead(id);
 		await invalidateAll();
@@ -97,6 +105,42 @@
 			</button>
 		{/if}
 	</div>
+
+	<AnimatedCard>
+		<div class="flex flex-wrap items-center gap-3">
+			<select
+				class="filter-select"
+				value={data.filters.severity}
+				onchange={(e) => updateFilter('severity', (e.target as HTMLSelectElement).value)}
+			>
+				<option value="">Összes súlyosság</option>
+				<option value="CRITICAL">Kritikus</option>
+				<option value="ERROR">Hiba</option>
+				<option value="WARNING">Figyelmeztetés</option>
+				<option value="INFO">Info</option>
+				<option value="AUDIT">Audit</option>
+			</select>
+			<select
+				class="filter-select"
+				value={data.filters.type}
+				onchange={(e) => updateFilter('type', (e.target as HTMLSelectElement).value)}
+			>
+				<option value="">Összes típus</option>
+				{#each data.types as type (type)}
+					<option value={type}>{type}</option>
+				{/each}
+			</select>
+			<select
+				class="filter-select"
+				value={data.filters.read}
+				onchange={(e) => updateFilter('read', (e.target as HTMLSelectElement).value)}
+			>
+				<option value="">Összes állapot</option>
+				<option value="false">Olvasatlan</option>
+				<option value="true">Olvasott</option>
+			</select>
+		</div>
+	</AnimatedCard>
 
 	{#if data.notifications.length === 0}
 		<AnimatedCard>
@@ -200,6 +244,20 @@
 </Dialog>
 
 <style>
+	.filter-select {
+		padding: 0.5rem 0.75rem;
+		border-radius: 10px;
+		border: 1px solid var(--border-subtle);
+		background: var(--surface-1);
+		font-size: 0.8rem;
+		color: var(--text-primary);
+		cursor: pointer;
+	}
+	.filter-select:focus {
+		border-color: var(--accent);
+		outline: none;
+	}
+
 	.unread-badge {
 		display: inline-flex;
 		align-items: center;
@@ -209,7 +267,7 @@
 		padding: 0 6px;
 		margin-left: 0.5rem;
 		border-radius: 12px;
-		background: #ef4444;
+		background: var(--color-status-cancelled);
 		color: white;
 		font-size: 0.75rem;
 		font-weight: 700;
@@ -315,8 +373,8 @@
 	}
 
 	.action-btn.danger:hover {
-		background: #fef2f2;
-		color: #ef4444;
+		background: var(--color-status-cancelled-muted);
+		color: var(--color-status-cancelled);
 	}
 
 	.action-btn.read-all {
@@ -327,4 +385,3 @@
 		color: var(--text-secondary);
 	}
 </style>
-

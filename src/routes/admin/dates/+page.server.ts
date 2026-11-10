@@ -1,13 +1,13 @@
 import type { PageServerLoad } from './$types';
-import { requireAdmin } from '$lib/server/services/admin';
+import { requirePermission } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
 import { dates, couples, participants } from '$lib/server/db/schema';
 import { desc, eq } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'content.view');
 
-	const allDates = await db
+	const enriched = await db
 		.select({
 			id: dates.id,
 			title: dates.title,
@@ -15,30 +15,27 @@ export const load: PageServerLoad = async ({ locals }) => {
 			preferredDate: dates.preferredDate,
 			createdAt: dates.createdAt,
 			coupleId: dates.coupleId,
-			createdBy: dates.createdBy
+			createdBy: dates.createdBy,
+			coupleName: couples.displayName,
+			coupleFallbackName: couples.name,
+			creatorName: participants.name
 		})
 		.from(dates)
+		.leftJoin(couples, eq(dates.coupleId, couples.id))
+		.leftJoin(participants, eq(dates.createdBy, participants.id))
 		.orderBy(desc(dates.createdAt));
 
-	const enriched = await Promise.all(
-		allDates.map(async (d) => {
-			const [couple] = await db
-				.select({ displayName: couples.displayName, name: couples.name })
-				.from(couples)
-				.where(eq(couples.id, d.coupleId))
-				.limit(1);
-			const [creator] = await db
-				.select({ name: participants.name })
-				.from(participants)
-				.where(eq(participants.id, d.createdBy))
-				.limit(1);
-			return {
-				...d,
-				coupleName: couple?.displayName || couple?.name || null,
-				creatorName: creator?.name ?? null
-			};
-		})
-	);
+	const datesWithNames = enriched.map((d) => ({
+		id: d.id,
+		title: d.title,
+		status: d.status,
+		preferredDate: d.preferredDate,
+		createdAt: d.createdAt,
+		coupleId: d.coupleId,
+		createdBy: d.createdBy,
+		coupleName: d.coupleName || d.coupleFallbackName || null,
+		creatorName: d.creatorName ?? null
+	}));
 
-	return { dates: enriched };
+	return { dates: datesWithNames };
 };

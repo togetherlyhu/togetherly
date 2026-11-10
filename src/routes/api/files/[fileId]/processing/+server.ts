@@ -23,13 +23,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			duration: files.duration
 		})
 		.from(files)
-		.where(
-			and(
-				eq(files.id, params.fileId),
-				eq(files.coupleId, couple.id),
-				isNull(files.deletedAt)
-			)
-		)
+		.where(and(eq(files.id, params.fileId), eq(files.coupleId, couple.id), isNull(files.deletedAt)))
 		.limit(1);
 
 	if (!fileRecord) {

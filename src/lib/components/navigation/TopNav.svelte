@@ -1,6 +1,16 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Home, Calendar, Wand, Image as ImageIcon, Settings, LogOut, Sun, Moon, Monitor } from 'lucide-svelte';
+	import {
+		Home,
+		Calendar,
+		Wand,
+		Image as ImageIcon,
+		Settings,
+		LogOut,
+		Sun,
+		Moon,
+		Monitor
+	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { theme } from '$lib/stores/theme.svelte';
 	import { cn } from '$lib/utils/cn';

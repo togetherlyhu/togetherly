@@ -23,10 +23,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		for (const part of parts) {
 			if (!part.partNumber || !part.etag) {
-				return json(
-					{ error: 'Each part must have partNumber and etag' },
-					{ status: 400 }
-				);
+				return json({ error: 'Each part must have partNumber and etag' }, { status: 400 });
 			}
 		}
 

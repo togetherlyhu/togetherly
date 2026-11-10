@@ -91,7 +91,13 @@ function detectMimeFromBytes(buffer: Buffer): string | null {
 	}
 
 	// Check ftyp box (offset 4)
-	if (buffer.length >= 12 && buffer[4] === 0x66 && buffer[5] === 0x74 && buffer[6] === 0x79 && buffer[7] === 0x70) {
+	if (
+		buffer.length >= 12 &&
+		buffer[4] === 0x66 &&
+		buffer[5] === 0x74 &&
+		buffer[6] === 0x79 &&
+		buffer[7] === 0x70
+	) {
 		const brand = buffer.slice(8, 12).toString('ascii');
 
 		if (HEIC_BRANDS.includes(brand)) return 'image/heic';

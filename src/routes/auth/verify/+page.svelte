@@ -76,7 +76,9 @@
 					Küldtünk egy 6 számjegyű kódot az email címedre.
 				{/if}
 			</p>
-			<p class="text-xs text-text-muted">Nem találod? Nézd meg a spam mappádat, vagy kérj új kódot.</p>
+			<p class="text-xs text-text-muted">
+				Nem találod? Nézd meg a spam mappádat, vagy kérj új kódot.
+			</p>
 		</div>
 
 		<AnimatedCard padding="lg">

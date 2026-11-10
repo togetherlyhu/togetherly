@@ -57,7 +57,10 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/changelog/{data.entry.id}" class="text-sm text-text-muted hover:text-text-secondary">
+	<a
+		href="/admin/changelog/{data.entry.id}"
+		class="text-sm text-text-muted hover:text-text-secondary"
+	>
 		← Vissza a részletekhez
 	</a>
 
@@ -200,7 +203,12 @@
 
 			<div class="toggle-group">
 				<label class="toggle-label">
-					<input type="checkbox" name="featured" bind:checked={featured} class="accent-status-planned" />
+					<input
+						type="checkbox"
+						name="featured"
+						bind:checked={featured}
+						class="accent-status-planned"
+					/>
 					<span>Kiemelt bejegyzés</span>
 				</label>
 				<label class="toggle-label">

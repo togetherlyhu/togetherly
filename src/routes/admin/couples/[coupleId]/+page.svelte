@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import type { PageData } from './$types';
@@ -16,11 +17,12 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/couples" class="text-sm text-text-muted hover:text-text-secondary">← Vissza a listához</a>
-
-	<h1 class="font-serif text-3xl text-text-primary">
-		{data.couple.displayName || data.couple.name || 'Névtelen pár'}
-	</h1>
+	<PageHeader
+		title={data.couple.displayName || data.couple.name || 'Névtelen pár'}
+		subtitle={data.couple.id}
+		backHref="/admin/couples"
+		backLabel="Vissza a párokhoz"
+	/>
 
 	<div class="grid gap-6 lg:grid-cols-2">
 		<AnimatedCard>
@@ -51,7 +53,9 @@
 	</div>
 
 	<AnimatedCard>
-		<h2 class="mb-3 font-serif text-xl text-text-primary">Felhasználók ({data.participants.length})</h2>
+		<h2 class="mb-3 font-serif text-xl text-text-primary">
+			Felhasználók ({data.participants.length})
+		</h2>
 		{#if data.participants.length === 0}
 			<p class="text-sm text-text-muted">Nincsenek felhasználók.</p>
 		{:else}

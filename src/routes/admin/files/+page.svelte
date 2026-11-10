@@ -12,22 +12,17 @@
 	import {
 		RefreshCw,
 		Trash2,
-		RotateCcw,
-		AlertTriangle,
 		HardDrive,
 		Image,
 		Video,
 		FileText,
-		Clock,
 		Loader2,
 		FolderOpen,
-		Search,
-		ExternalLink,
-		CheckCircle,
 		XCircle
 	} from 'lucide-svelte';
 
-	let { data, form }: { data: import('./$types').PageData; form: import('./$types').ActionData } = $props();
+	let { data, form }: { data: import('./$types').PageData; form: import('./$types').ActionData } =
+		$props();
 
 	let refreshing = $state(false);
 	// svelte-ignore state_referenced_locally
@@ -167,7 +162,9 @@
 	<header class="page-header">
 		<div>
 			<h1 class="page-title">Fájlok kezelése</h1>
-			<p class="page-subtitle">{data.storageStats.activeFiles} aktív fájl, {formatBytes(data.storageStats.totalUsed)} használva</p>
+			<p class="page-subtitle">
+				{data.storageStats.activeFiles} aktív fájl, {formatBytes(data.storageStats.totalUsed)} használva
+			</p>
 		</div>
 		<AnimatedButton variant="secondary" onclick={refresh} disabled={refreshing}>
 			<RefreshCw class="h-4 w-4 {refreshing ? 'spin' : ''}" />
@@ -182,7 +179,9 @@
 					<HardDrive class="h-5 w-5" />
 				</div>
 				<div class="stat-content">
-					<span class="stat-value">{formatStoragePercent(data.storageStats.totalUsed, 5 * 1024 * 1024 * 1024)}</span>
+					<span class="stat-value"
+						>{formatStoragePercent(data.storageStats.totalUsed, 5 * 1024 * 1024 * 1024)}</span
+					>
 					<span class="stat-label">Tárhely használat</span>
 					<span class="stat-detail">{formatBytes(data.storageStats.totalUsed)} / 5 GB</span>
 				</div>
@@ -208,9 +207,13 @@
 					<Loader2 class="h-5 w-5" />
 				</div>
 				<div class="stat-content">
-					<span class="stat-value">{data.processingStats.processing + data.processingStats.pending}</span>
+					<span class="stat-value"
+						>{data.processingStats.processing + data.processingStats.pending}</span
+					>
 					<span class="stat-label">Feldolgozás alatt</span>
-					<span class="stat-detail">{data.processingStats.processing} aktív, {data.processingStats.pending} várakozik</span>
+					<span class="stat-detail"
+						>{data.processingStats.processing} aktív, {data.processingStats.pending} várakozik</span
+					>
 				</div>
 			</div>
 		</AnimatedCard>
@@ -231,7 +234,11 @@
 
 	<AnimatedCard>
 		<div class="filters-bar">
-			<SearchInput bind:value={searchValue} onsearch={handleSearch} placeholder="Fájlnév keresése..." />
+			<SearchInput
+				bind:value={searchValue}
+				onsearch={handleSearch}
+				placeholder="Fájlnév keresése..."
+			/>
 
 			<select
 				class="filter-select"
@@ -260,7 +267,8 @@
 				<input
 					type="checkbox"
 					checked={data.filters.trashed}
-					onchange={(e) => updateFilter('trashed', (e.target as HTMLInputElement).checked ? 'true' : null)}
+					onchange={(e) =>
+						updateFilter('trashed', (e.target as HTMLInputElement).checked ? 'true' : null)}
 				/>
 				<span>Lomtár</span>
 			</label>
@@ -283,11 +291,7 @@
 				<tbody>
 					{#each data.files as file (file.id)}
 						{@const mimeIcon = getMimeIcon(file.mimeType)}
-						<tr
-							class="file-row"
-							class:deleted={file.deletedAt}
-							onclick={() => openFile(file)}
-						>
+						<tr class="file-row" class:deleted={file.deletedAt} onclick={() => openFile(file)}>
 							<td>
 								<div class="file-icon">
 									{#if mimeIcon === Image}
@@ -312,7 +316,10 @@
 							</td>
 							<td>
 								{#if file.processingStatus}
-									<Badge variant={getProcessingVariant(file.processingStatus)} label={file.processingStatus} />
+									<Badge
+										variant={getProcessingVariant(file.processingStatus)}
+										label={file.processingStatus}
+									/>
 								{:else}
 									<span class="text-dim">—</span>
 								{/if}
@@ -324,14 +331,24 @@
 										<form method="POST" action="?/deleteFile" use:enhance>
 											<input type="hidden" name="fileId" value={file.id} />
 											<input type="hidden" name="permanent" value="true" />
-											<button type="submit" class="icon-btn danger" title="Végleges törlés" onclick={(e) => e.stopPropagation()}>
+											<button
+												type="submit"
+												class="icon-btn danger"
+												title="Végleges törlés"
+												onclick={(e) => e.stopPropagation()}
+											>
 												<Trash2 class="h-3.5 w-3.5" />
 											</button>
 										</form>
 									{:else}
 										<form method="POST" action="?/deleteFile" use:enhance>
 											<input type="hidden" name="fileId" value={file.id} />
-											<button type="submit" class="icon-btn warning" title="Lomtárba helyezés" onclick={(e) => e.stopPropagation()}>
+											<button
+												type="submit"
+												class="icon-btn warning"
+												title="Lomtárba helyezés"
+												onclick={(e) => e.stopPropagation()}
+											>
 												<Trash2 class="h-3.5 w-3.5" />
 											</button>
 										</form>
@@ -387,12 +404,18 @@
 				</div>
 				<div class="detail-item">
 					<span class="detail-label">Státusz</span>
-					<Badge variant={getStatusVariant(selectedFile.uploadStatus)} label={selectedFile.uploadStatus} />
+					<Badge
+						variant={getStatusVariant(selectedFile.uploadStatus)}
+						label={selectedFile.uploadStatus}
+					/>
 				</div>
 				<div class="detail-item">
 					<span class="detail-label">Feldolgozás</span>
 					{#if selectedFile.processingStatus}
-						<Badge variant={getProcessingVariant(selectedFile.processingStatus)} label={selectedFile.processingStatus} />
+						<Badge
+							variant={getProcessingVariant(selectedFile.processingStatus)}
+							label={selectedFile.processingStatus}
+						/>
 					{:else}
 						<span class="text-dim">—</span>
 					{/if}
@@ -411,7 +434,7 @@
 					<div class="detail-item full-width">
 						<span class="detail-label">Feldolgozott változatok</span>
 						<div class="processed-keys">
-							{#each Object.entries(selectedFile.processedKeys) as [key, value] (key)}
+							{#each Object.entries(selectedFile.processedKeys) as [key] (key)}
 								<span class="key-tag">{key}</span>
 							{/each}
 						</div>
@@ -493,23 +516,23 @@
 	}
 
 	.stat-icon.storage {
-		background: rgba(59, 130, 246, 0.1);
-		color: #3b82f6;
+		background: var(--color-status-planned-muted);
+		color: var(--color-status-planned);
 	}
 
 	.stat-icon.images {
-		background: rgba(34, 197, 94, 0.1);
-		color: #22c55e;
+		background: var(--color-status-completed-muted);
+		color: var(--color-status-completed);
 	}
 
 	.stat-icon.processing {
-		background: rgba(168, 85, 247, 0.1);
-		color: #a855f7;
+		background: var(--color-status-idea-muted);
+		color: var(--color-status-idea);
 	}
 
 	.stat-icon.errors {
-		background: rgba(239, 68, 68, 0.1);
-		color: #ef4444;
+		background: var(--color-status-cancelled-muted);
+		color: var(--color-status-cancelled);
 	}
 
 	.stat-content {
@@ -673,8 +696,8 @@
 	}
 
 	.icon-btn.warning:hover {
-		color: #f59e0b;
-		background: rgba(245, 158, 11, 0.1);
+		color: var(--color-status-idea);
+		background: var(--color-status-idea-muted);
 	}
 
 	.icon-btn.danger {
@@ -682,8 +705,8 @@
 	}
 
 	.icon-btn.danger:hover {
-		color: #ef4444;
-		background: rgba(239, 68, 68, 0.1);
+		color: var(--color-status-cancelled);
+		background: var(--color-status-cancelled-muted);
 	}
 
 	.empty-state {
@@ -776,8 +799,11 @@
 	}
 
 	@keyframes spin {
-		from { transform: rotate(0deg); }
-		to { transform: rotate(360deg); }
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
+		}
 	}
 </style>
-

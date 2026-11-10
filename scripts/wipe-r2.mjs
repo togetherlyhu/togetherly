@@ -110,14 +110,12 @@ async function main() {
 
 	await deleteObjects(objects);
 	await abortUploads(multipart);
-	console.log(`Done. Deleted ${objects.length} object(s) and aborted ${multipart.length} upload(s).`);
+	console.log(
+		`Done. Deleted ${objects.length} object(s) and aborted ${multipart.length} upload(s).`
+	);
 }
 
 main().catch((err) => {
 	console.error(`Failed: ${err.message}`);
 	process.exit(1);
 });
-```
-
-Delete old wipe-s3.mjs.<|end|><|start|>start_tool_calls_section<|message|>xml<|message|><rfl:parameter name="command">
-cd C:\code\togetherly; del scripts/wipe-s3.mjs

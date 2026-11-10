@@ -1,6 +1,6 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { requireAdmin } from '$lib/server/services/admin';
+import { requirePermission } from '$lib/server/services/admin';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
 import { db } from '$lib/server/db';
@@ -9,7 +9,7 @@ import { eq } from 'drizzle-orm';
 import { marked } from 'marked';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'content.view');
 
 	const [entry] = await db
 		.select()
@@ -40,7 +40,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions = {
 	deleteEntry: async ({ locals, params, cookies }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'content.moderate');
 
 		await db.delete(changelogEntries).where(eq(changelogEntries.id, params.entryId));
 
@@ -56,7 +56,7 @@ export const actions = {
 	},
 
 	togglePublish: async ({ locals, params, cookies }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'content.moderate');
 
 		const [entry] = await db
 			.select({ status: changelogEntries.status })

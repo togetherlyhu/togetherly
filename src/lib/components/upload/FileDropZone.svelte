@@ -44,8 +44,8 @@
 
 		if (!e.dataTransfer?.files.length) return;
 
-		const files = Array.from(e.dataTransfer.files).filter((f) =>
-			f.type.startsWith('image/') || f.type.startsWith('video/')
+		const files = Array.from(e.dataTransfer.files).filter(
+			(f) => f.type.startsWith('image/') || f.type.startsWith('video/')
 		);
 
 		if (files.length > 0) {
@@ -74,7 +74,9 @@
 	{/if}
 
 	{#if isDragging}
-		<div class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-status-planned/10 backdrop-blur-sm">
+		<div
+			class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-status-planned/10 backdrop-blur-sm"
+		>
 			<div class="text-center">
 				<p class="text-lg font-medium text-status-planned">Drop files here</p>
 				<p class="mt-1 text-sm text-status-planned/70">Images and videos</p>

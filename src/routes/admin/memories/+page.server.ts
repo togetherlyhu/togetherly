@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { requireAdmin } from '$lib/server/services/admin';
+import { requirePermission } from '$lib/server/services/admin';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
 import { db } from '$lib/server/db';
@@ -8,36 +8,43 @@ import { memories, dates, couples } from '$lib/server/db/schema';
 import { desc, eq } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'content.view');
 
-	const allMemories = await db.select().from(memories).orderBy(desc(memories.createdAt));
-
-	const enriched = await Promise.all(
-		allMemories.map(async (m) => {
-			const [date] = await db
-				.select({ title: dates.title, coupleId: dates.coupleId })
-				.from(dates)
-				.where(eq(dates.id, m.dateId))
-				.limit(1);
-			let coupleName = null;
-			if (date?.coupleId) {
-				const [couple] = await db
-					.select({ displayName: couples.displayName, name: couples.name })
-					.from(couples)
-					.where(eq(couples.id, date.coupleId))
-					.limit(1);
-				coupleName = couple?.displayName || couple?.name || null;
-			}
-			return { ...m, dateTitle: date?.title ?? null, coupleName };
+	const enriched = await db
+		.select({
+			id: memories.id,
+			dateId: memories.dateId,
+			rating: memories.rating,
+			notes: memories.notes,
+			favoriteMoment: memories.favoriteMoment,
+			createdAt: memories.createdAt,
+			dateTitle: dates.title,
+			coupleId: dates.coupleId,
+			coupleName: couples.displayName,
+			coupleFallbackName: couples.name
 		})
-	);
+		.from(memories)
+		.leftJoin(dates, eq(memories.dateId, dates.id))
+		.leftJoin(couples, eq(dates.coupleId, couples.id))
+		.orderBy(desc(memories.createdAt));
 
-	return { memories: enriched };
+	const memoriesWithNames = enriched.map((m) => ({
+		id: m.id,
+		dateId: m.dateId,
+		rating: m.rating,
+		notes: m.notes,
+		favoriteMoment: m.favoriteMoment,
+		createdAt: m.createdAt,
+		dateTitle: m.dateTitle ?? null,
+		coupleName: m.coupleName || m.coupleFallbackName || null
+	}));
+
+	return { memories: memoriesWithNames };
 };
 
 export const actions = {
 	deleteMemory: async ({ request, locals, cookies }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'content.moderate');
 
 		const formData = await request.formData();
 		const memoryId = formData.get('memoryId')?.toString();

@@ -1,6 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Home, Calendar, Shield, LogOut, ScrollText, Settings, Image as ImageIcon, Menu, X } from 'lucide-svelte';
+	import {
+		Home,
+		Calendar,
+		Shield,
+		LogOut,
+		ScrollText,
+		Settings,
+		Image as ImageIcon,
+		Menu,
+		X
+	} from 'lucide-svelte';
 	import { theme } from '$lib/stores/theme.svelte';
 
 	interface Props {
@@ -40,7 +50,7 @@
 	</form>
 </nav>
 
-<button type="button" class="mobile-fab" onclick={() => menuOpen = !menuOpen} aria-label="Menü">
+<button type="button" class="mobile-fab" onclick={() => (menuOpen = !menuOpen)} aria-label="Menü">
 	{#if menuOpen}
 		<X class="h-6 w-6" />
 	{:else}
@@ -50,9 +60,23 @@
 
 {#if menuOpen}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div class="menu-backdrop" onclick={close} role="button" tabindex="0" aria-label="Menü bezárása" onkeydown={(e) => e.key === 'Escape' && close()}>
+	<div
+		class="menu-backdrop"
+		onclick={close}
+		role="button"
+		tabindex="0"
+		aria-label="Menü bezárása"
+		onkeydown={(e) => e.key === 'Escape' && close()}
+	>
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-		<div class="menu-sheet" onclick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Navigációs menü" tabindex="-1">
+		<div
+			class="menu-sheet"
+			onclick={(e) => e.stopPropagation()}
+			role="dialog"
+			aria-modal="true"
+			aria-label="Navigációs menü"
+			tabindex="-1"
+		>
 			<div class="menu-handle"></div>
 			{#each navItems as item}
 				<a href={item.href} class="menu-item" class:active={activeTab === item.tab} onclick={close}>
@@ -62,13 +86,36 @@
 			{/each}
 			<div class="menu-divider"></div>
 			<div class="menu-row">
-				<button type="button" class="menu-item theme-btn" onclick={() => { theme.cycle(); close(); }}>
+				<button
+					type="button"
+					class="menu-item theme-btn"
+					onclick={() => {
+						theme.cycle();
+						close();
+					}}
+				>
 					{#if theme.resolved === 'dark'}
-						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<svg
+							class="h-5 w-5"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
 							<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
 						</svg>
 					{:else}
-						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<svg
+							class="h-5 w-5"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						>
 							<circle cx="12" cy="12" r="5" />
 							<line x1="12" y1="1" x2="12" y2="3" />
 							<line x1="12" y1="21" x2="12" y2="23" />
@@ -93,13 +140,34 @@
 	</div>
 {/if}
 
-<button type="button" class="theme-toggle-desktop" onclick={() => theme.cycle()} aria-label="Téma váltás">
+<button
+	type="button"
+	class="theme-toggle-desktop"
+	onclick={() => theme.cycle()}
+	aria-label="Téma váltás"
+>
 	{#if theme.resolved === 'dark'}
-		<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		<svg
+			class="h-5 w-5"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
 			<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
 		</svg>
 	{:else}
-		<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		<svg
+			class="h-5 w-5"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
 			<circle cx="12" cy="12" r="5" />
 			<line x1="12" y1="1" x2="12" y2="3" />
 			<line x1="12" y1="21" x2="12" y2="23" />
@@ -177,7 +245,7 @@
 		border: none;
 		background: var(--accent);
 		color: white;
-		box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 		cursor: pointer;
 		transition: transform 0.2s;
 	}
@@ -258,7 +326,8 @@
 		flex: 1;
 	}
 
-	.theme-btn, .logout-item {
+	.theme-btn,
+	.logout-item {
 		flex: 1;
 	}
 
@@ -294,13 +363,21 @@
 	}
 
 	@keyframes fadeIn {
-		from { opacity: 0; }
-		to { opacity: 1; }
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
 	}
 
 	@keyframes slideUp {
-		from { transform: translateY(100%); }
-		to { transform: translateY(0); }
+		from {
+			transform: translateY(100%);
+		}
+		to {
+			transform: translateY(0);
+		}
 	}
 
 	@media (min-width: 640px) {

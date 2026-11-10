@@ -3,7 +3,14 @@
 	import Drawer from '$lib/components/ui/Drawer.svelte';
 	import FileDropZone from './FileDropZone.svelte';
 	import UploadItem from './UploadItem.svelte';
-	import { uploadQueue, addToQueue, removeCompleted, uploadingCount, retryAllFailed, cancelAllActive } from '$lib/client/upload';
+	import {
+		uploadQueue,
+		addToQueue,
+		removeCompleted,
+		uploadingCount,
+		retryAllFailed,
+		cancelAllActive
+	} from '$lib/client/upload';
 	import { cn } from '$lib/utils/cn';
 
 	let {
@@ -40,9 +47,7 @@
 		fileInput?.click();
 	}
 
-	const completedCount = $derived(
-		$uploadQueue.filter((u) => u.status === 'completed').length
-	);
+	const completedCount = $derived($uploadQueue.filter((u) => u.status === 'completed').length);
 
 	const totalCount = $derived($uploadQueue.length);
 	const hasActiveUploads = $derived($uploadingCount > 0);
@@ -69,16 +74,16 @@
 				class="flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-0 bg-transparent p-6 text-center"
 				onclick={triggerFileInput}
 			>
-				<div class="flex h-12 w-12 items-center justify-center rounded-full bg-status-planned-muted">
+				<div
+					class="flex h-12 w-12 items-center justify-center rounded-full bg-status-planned-muted"
+				>
 					<Plus class="h-6 w-6 text-status-planned" />
 				</div>
 				<div>
 					<p class="text-sm font-medium text-text-primary">
 						Húzd ide a fájlokat vagy kattints a tallózáshoz
 					</p>
-					<p class="mt-1 text-xs text-text-muted">
-						Képek (JPEG, PNG, HEIC) és videók (MP4, MOV)
-					</p>
+					<p class="mt-1 text-xs text-text-muted">Képek (JPEG, PNG, HEIC) és videók (MP4, MOV)</p>
 				</div>
 			</button>
 		</FileDropZone>

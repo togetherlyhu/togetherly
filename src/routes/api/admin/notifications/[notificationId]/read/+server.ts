@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { validateSession, SESSION_COOKIE_NAME } from '$lib/server/services/auth';
 import { markNotificationRead } from '$lib/server/services/logging/dispatcher';
+import { getAdminPermissions, hasPermission } from '$lib/server/services/admin';
 import type { RequestHandler } from '@sveltejs/kit';
 
 export const POST: RequestHandler = async ({ params, cookies }) => {
@@ -9,6 +10,11 @@ export const POST: RequestHandler = async ({ params, cookies }) => {
 
 	const result = await validateSession(sessionToken);
 	if (!result || result.participant.role !== 'admin') {
+		return json({ error: 'Forbidden' }, { status: 403 });
+	}
+
+	const permissions = await getAdminPermissions(result.participant.id, result.participant.role);
+	if (!hasPermission(permissions, 'notifications.manage')) {
 		return json({ error: 'Forbidden' }, { status: 403 });
 	}
 

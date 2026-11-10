@@ -157,12 +157,7 @@ export const actions = {
 				.select({ id: photos.id, fileId: photos.fileId })
 				.from(photos)
 				.innerJoin(memories, eq(photos.memoryId, memories.id))
-				.where(
-					and(
-						eq(photos.id, photoId),
-						eq(memories.dateId, date.id)
-					)
-				)
+				.where(and(eq(photos.id, photoId), eq(memories.dateId, date.id)))
 				.limit(1);
 
 			if (!photo) return fail(404, { error: 'Fotó nem található.' });
@@ -174,7 +169,11 @@ export const actions = {
 				await softDeleteFile(locals.couple.id, photo.fileId, locals.participant.id);
 			}
 
-			logger.info({ category: 'Memory', event: 'Photo deleted from memory', metadata: { photoId, memoryId: params.memoryId } });
+			logger.info({
+				category: 'Memory',
+				event: 'Photo deleted from memory',
+				metadata: { photoId, memoryId: params.memoryId }
+			});
 		} catch (e) {
 			logger.error({ category: 'Memory', event: 'Failed to delete photo', error: e });
 			return fail(500, { error: 'Nem sikerült törölni a fotót.' });

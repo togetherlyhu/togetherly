@@ -75,7 +75,9 @@
 	<div class="flex flex-col gap-3">
 		{#if loading}
 			<div class="flex items-center justify-center py-8">
-				<div class="h-6 w-6 animate-spin rounded-full border-2 border-blush-300 border-t-blush-600"></div>
+				<div
+					class="h-6 w-6 animate-spin rounded-full border-2 border-blush-300 border-t-blush-600"
+				></div>
 			</div>
 		{:else if trashedFiles.length === 0}
 			<div class="flex flex-col items-center justify-center py-12 text-center">
@@ -83,9 +85,7 @@
 					<Trash2 class="h-5 w-5 text-ink-300" />
 				</div>
 				<p class="text-sm text-ink-500">A kuka üres</p>
-				<p class="mt-1 text-xs text-ink-400">
-					Törölt fájlok 30 napig maradnak itt
-				</p>
+				<p class="mt-1 text-xs text-ink-400">Törölt fájlok 30 napig maradnak itt</p>
 			</div>
 		{:else}
 			<p class="text-xs text-ink-400">

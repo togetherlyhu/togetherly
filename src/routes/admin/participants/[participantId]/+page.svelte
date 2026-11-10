@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import type { PageData } from './$types';
@@ -16,11 +17,12 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/participants" class="text-sm text-text-muted hover:text-text-secondary"
-		>← Vissza a listához</a
-	>
-
-	<h1 class="font-serif text-3xl text-text-primary">{data.participant.name}</h1>
+	<PageHeader
+		title={data.participant.name || 'Névtelen felhasználó'}
+		subtitle={data.participant.email}
+		backHref="/admin/participants"
+		backLabel="Vissza a felhasználókhoz"
+	/>
 
 	<div class="grid gap-6 lg:grid-cols-2">
 		<AnimatedCard>
@@ -57,13 +59,17 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-text-primary">Munkamenetek ({data.sessions.length})</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">
+				Munkamenetek ({data.sessions.length})
+			</h2>
 			{#if data.sessions.length === 0}
 				<p class="text-sm text-text-muted">Nincsenek aktív munkamenetek.</p>
 			{:else}
 				<div class="space-y-2">
 					{#each data.sessions as s (s.id)}
-						<div class="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 text-sm">
+						<div
+							class="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 text-sm"
+						>
 							<span class="text-text-secondary">{s.ipAddress ?? '—'}</span>
 							<span class="text-xs text-text-muted">
 								{s.expiresAt ? new Date(s.expiresAt).toLocaleDateString('hu-HU') : '—'}

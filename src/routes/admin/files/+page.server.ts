@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
-import { requireAdmin } from '$lib/server/services/admin';
+import { requirePermission } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
-import { files, couples, participants } from '$lib/server/db/schema';
+import { files, couples } from '$lib/server/db/schema';
 import { eq, and, isNull, desc, ilike, sql, count } from 'drizzle-orm';
 import type { Actions } from './$types';
 import { fail } from '@sveltejs/kit';
@@ -9,7 +9,7 @@ import { permanentDeleteFile } from '$lib/server/services/upload';
 import { logger } from '$lib/server/services/logging/logger';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'content.view');
 
 	const statusFilter = url.searchParams.get('status');
 	const coupleFilter = url.searchParams.get('coupleId');
@@ -37,10 +37,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const PAGE_SIZE = 50;
 
-	const [totalResult] = await db
-		.select({ value: count() })
-		.from(files)
-		.where(whereClause);
+	const [totalResult] = await db.select({ value: count() }).from(files).where(whereClause);
 
 	const total = Number(totalResult?.value ?? 0);
 
@@ -134,9 +131,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.from(files)
 		.where(and(isNull(files.deletedAt), eq(files.uploadStatus, 'completed')));
 
-	const allCouples = await db
-		.select({ id: couples.id, name: couples.name })
-		.from(couples);
+	const allCouples = await db.select({ id: couples.id, name: couples.name }).from(couples);
 
 	return {
 		files: fileRows,
@@ -168,7 +163,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions = {
 	deleteFile: async ({ request, locals }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'content.moderate');
 
 		const formData = await request.formData();
 		const fileId = formData.get('fileId') as string;
@@ -203,7 +198,7 @@ export const actions = {
 					metadata: { fileId, coupleId, deletedBy: locals.participant?.id }
 				});
 			}
-		} catch (err) {
+		} catch {
 			return fail(500, { error: 'Failed to delete file' });
 		}
 

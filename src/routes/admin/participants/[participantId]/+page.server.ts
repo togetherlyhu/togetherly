@@ -1,13 +1,13 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { requireAdmin, deleteParticipantCascade } from '$lib/server/services/admin';
+import { requirePermission, deleteParticipantCascade } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
 import { logger } from '$lib/server/services/logging/logger';
 import { participants, couples, sessions } from '$lib/server/db/schema';
 import { eq, desc } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'users.view');
 
 	const [participant] = await db
 		.select()
@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions = {
 	updateRole: async ({ request, locals, params }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'users.edit');
 
 		const formData = await request.formData();
 		const role = formData.get('role')?.toString().trim();
@@ -67,7 +67,7 @@ export const actions = {
 	},
 
 	deleteParticipant: async ({ locals, params }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'users.suspend');
 
 		await deleteParticipantCascade(params.participantId);
 

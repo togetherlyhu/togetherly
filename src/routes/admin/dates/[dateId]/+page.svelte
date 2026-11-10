@@ -24,7 +24,9 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/dates" class="text-sm text-text-muted hover:text-text-secondary">← Vissza a listához</a>
+	<a href="/admin/dates" class="text-sm text-text-muted hover:text-text-secondary"
+		>← Vissza a listához</a
+	>
 
 	<h1 class="font-serif text-3xl text-text-primary">{data.date.title ?? 'Randi'}</h1>
 
@@ -62,7 +64,9 @@
 				</div>
 				<div class="flex justify-between">
 					<dt class="text-text-muted">Keret</dt>
-					<dd class="text-text-primary">{formatBudget(data.date.budget, data.date.budgetCurrency)}</dd>
+					<dd class="text-text-primary">
+						{formatBudget(data.date.budget, data.date.budgetCurrency)}
+					</dd>
 				</div>
 				<div class="flex justify-between">
 					<dt class="text-text-muted">Létrehozva</dt>

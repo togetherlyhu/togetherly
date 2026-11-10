@@ -56,7 +56,8 @@
 					<button
 						type="button"
 						class="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-status-cancelled-muted hover:text-status-cancelled"
-						onclick={() => (item.status === 'failed' ? removeFromQueue(item.id) : cancelUpload(item.id))}
+						onclick={() =>
+							item.status === 'failed' ? removeFromQueue(item.id) : cancelUpload(item.id)}
 						title="Törlés"
 						aria-label="Törlés"
 					>

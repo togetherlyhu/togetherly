@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import type { RequestEvent } from '@sveltejs/kit';
-import { requireAdmin } from '$lib/server/services/admin';
+import { requirePermission } from '$lib/server/services/admin';
 import {
 	queryLogs,
 	getLogById,
@@ -12,7 +12,7 @@ import { resolveLog } from '$lib/server/services/logging/dispatcher';
 import { logger } from '$lib/server/services/logging/logger';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'audit.view');
 
 	const level = url.searchParams.get('level') ?? undefined;
 	const category = url.searchParams.get('category') ?? undefined;
@@ -59,7 +59,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions = {
 	resolveLog: async ({ request, locals }: RequestEvent) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'audit.view');
 
 		const formData = await request.formData();
 		const logId = formData.get('logId')?.toString();

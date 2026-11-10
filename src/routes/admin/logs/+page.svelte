@@ -224,6 +224,17 @@
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
 		<h1 class="font-serif text-3xl text-text-primary">Naplók</h1>
+		<a
+			href={`/api/admin/logs/export?${new URLSearchParams(
+				Object.entries(data.filters)
+					.filter(([, value]) => value)
+					.map(([key, value]) => [key, String(value)])
+			).toString()}`}
+			class="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned"
+			aria-label="CSV export"
+		>
+			<ArrowDown class="h-5 w-5" />
+		</a>
 		<button
 			onclick={refresh}
 			disabled={refreshing}
@@ -680,4 +691,3 @@
 		border-color: var(--border);
 	}
 </style>
-

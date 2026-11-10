@@ -20,10 +20,7 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 
 	const includeTrashed = url.searchParams.get('trashed') === 'true';
 
-	const conditions = [
-		eq(files.id, params.fileId),
-		eq(files.coupleId, couple.id)
-	];
+	const conditions = [eq(files.id, params.fileId), eq(files.coupleId, couple.id)];
 
 	if (!includeTrashed) {
 		conditions.push(isNull(files.deletedAt));

@@ -22,7 +22,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.requestId = requestId;
 
 	const forwarded = event.request.headers.get('x-forwarded-for');
-	const ip = forwarded?.split(',')[0]?.trim() ?? event.getClientAddress?.() ?? 'unknown';
+	let ip = forwarded?.split(',')[0]?.trim() ?? 'unknown';
+	if (ip === 'unknown') {
+		try {
+			ip = event.getClientAddress?.() ?? 'unknown';
+		} catch {
+			ip = 'unknown';
+		}
+	}
 	const userAgent = event.request.headers.get('user-agent') ?? 'unknown';
 
 	event.locals.ip = ip;
@@ -46,6 +53,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 				event.locals.participant = result.participant;
 				event.locals.isAdmin = result.participant.role === 'admin';
 
+				if (event.locals.isAdmin) {
+					try {
+						const { getAdminPermissions } = await import('$lib/server/services/admin');
+						event.locals.adminPermissions = await getAdminPermissions(
+							result.participant.id,
+							result.participant.role
+						);
+					} catch {
+						event.locals.adminPermissions = [];
+					}
+				} else {
+					event.locals.adminPermissions = [];
+				}
+
 				if (result.participant.coupleId) {
 					const [couple] = await db
 						.select()
@@ -58,18 +79,26 @@ export const handle: Handle = async ({ event, resolve }) => {
 				event.locals.participant = null;
 				event.locals.couple = null;
 				event.locals.isAdmin = false;
+				event.locals.adminPermissions = [];
+				event.locals.adminPermissions = [];
 				event.cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
 			}
 		} catch (err) {
-			logger.warn({ category: 'Authentication', event: 'Session validation error (transient)', error: err });
+			logger.warn({
+				category: 'Authentication',
+				event: 'Session validation error (transient)',
+				error: err
+			});
 			event.locals.participant = null;
 			event.locals.couple = null;
 			event.locals.isAdmin = false;
+			event.locals.adminPermissions = [];
 		}
 	} else {
 		event.locals.participant = null;
 		event.locals.couple = null;
 		event.locals.isAdmin = false;
+		event.locals.adminPermissions = [];
 	}
 
 	// Maintenance mode — blocks all non-admin, non-whitelisted requests

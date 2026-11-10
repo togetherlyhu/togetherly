@@ -13,7 +13,7 @@ import { checkRateLimit } from '$lib/server/services/rateLimit';
 import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
 import { getSetting } from '$lib/server/config/settings';
-import { isAdminEmail } from '$lib/server/services/admin';
+import { isAdminEmail, assignAdminRole } from '$lib/server/services/admin';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	if (locals.participant) throw redirect(302, '/dashboard');
@@ -136,13 +136,20 @@ export const actions = {
 			if (
 				participant &&
 				config.admin.email &&
-				participant.email.toLowerCase() === config.admin.email &&
-				participant.role !== 'admin'
+				participant.email.toLowerCase() === config.admin.email
 			) {
-				await db
-					.update(participants)
-					.set({ role: 'admin' })
-					.where(eq(participants.id, actualParticipantId));
+				if (participant.role !== 'admin') {
+					await db
+						.update(participants)
+						.set({ role: 'admin' })
+						.where(eq(participants.id, actualParticipantId));
+				}
+
+				try {
+					await assignAdminRole(actualParticipantId, 'super_admin');
+				} catch {
+					// best-effort; don't block login
+				}
 			}
 		} catch {
 			// best-effort; don't block login

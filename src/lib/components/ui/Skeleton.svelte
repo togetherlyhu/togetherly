@@ -21,8 +21,8 @@
 
 <div
 	class={cn('animate-pulse bg-surface-2', roundedClasses[rounded], className)}
-	style:width={width}
-	style:height={height}
+	style:width
+	style:height
 	aria-hidden="true"
 ></div>
 

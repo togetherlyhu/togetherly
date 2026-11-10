@@ -1,10 +1,18 @@
 import type { PageServerLoad } from './$types';
-import { requireAdmin } from '$lib/server/services/admin';
+import { requirePermission } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
-import { couples, participants, dates, memories, logs } from '$lib/server/db/schema';
-import { count, sql, type Table } from 'drizzle-orm';
+import {
+	couples,
+	participants,
+	dates,
+	memories,
+	logs,
+	verificationCodes
+} from '$lib/server/db/schema';
+import { count, sql, desc } from 'drizzle-orm';
 
-async function safeCount(table: Table) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function safeCount(table: any) {
 	try {
 		const result = await db.select({ value: count() }).from(table);
 		return Number(result[0]?.value ?? 0);
@@ -14,12 +22,23 @@ async function safeCount(table: Table) {
 }
 
 export const load: PageServerLoad = async ({ locals }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'system.view');
 
 	const coupleCount = await safeCount(couples);
 	const participantCount = await safeCount(participants);
 	const dateCount = await safeCount(dates);
 	const memoryCount = await safeCount(memories);
+
+	let pendingInvitations = 0;
+	try {
+		const [result] = await db
+			.select({ value: count() })
+			.from(verificationCodes)
+			.where(sql`${verificationCodes.usedAt} IS NULL AND ${verificationCodes.expiresAt} > now()`);
+		pendingInvitations = Number(result?.value ?? 0);
+	} catch {
+		// ignore
+	}
 
 	let errorsToday = 0;
 	let criticalErrors = 0;
@@ -72,17 +91,74 @@ export const load: PageServerLoad = async ({ locals }) => {
 		// Logging tables may not exist yet
 	}
 
+	let recentParticipants: { id: string; name: string; email: string; createdAt: Date }[] = [];
+	try {
+		recentParticipants = await db
+			.select({
+				id: participants.id,
+				name: participants.name,
+				email: participants.email,
+				createdAt: participants.createdAt
+			})
+			.from(participants)
+			.orderBy(desc(participants.createdAt))
+			.limit(5);
+	} catch {
+		// ignore
+	}
+
+	let recentCouples: {
+		id: string;
+		name: string | null;
+		displayName: string | null;
+		createdAt: Date;
+	}[] = [];
+	try {
+		recentCouples = await db
+			.select({
+				id: couples.id,
+				name: couples.name,
+				displayName: couples.displayName,
+				createdAt: couples.createdAt
+			})
+			.from(couples)
+			.orderBy(desc(couples.createdAt))
+			.limit(5);
+	} catch {
+		// ignore
+	}
+
+	let registrationTrend: { day: string; value: number }[] = [];
+	try {
+		const rows = await db
+			.select({
+				day: sql<string>`to_char(date_trunc('day', ${participants.createdAt}), 'YYYY-MM-DD')`,
+				value: count()
+			})
+			.from(participants)
+			.where(sql`${participants.createdAt} >= now() - interval '7 days'`)
+			.groupBy(sql`date_trunc('day', ${participants.createdAt})`)
+			.orderBy(sql`date_trunc('day', ${participants.createdAt})`);
+		registrationTrend = rows.map((r) => ({ day: r.day, value: Number(r.value) }));
+	} catch {
+		// ignore
+	}
+
 	return {
 		stats: {
 			couples: coupleCount,
 			participants: participantCount,
 			dates: dateCount,
 			memories: memoryCount,
+			pendingInvitations,
 			errorsToday,
 			criticalErrors,
 			warnings,
 			unresolvedErrors
 		},
-		recentLogs
+		recentLogs,
+		recentParticipants,
+		recentCouples,
+		registrationTrend
 	};
 };

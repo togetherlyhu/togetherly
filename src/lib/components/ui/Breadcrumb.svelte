@@ -15,7 +15,10 @@
 	let { items, class: className }: Props = $props();
 </script>
 
-<nav aria-label="Breadcrumb" class={cn('mb-4 flex flex-wrap items-center gap-1 text-sm text-text-secondary', className)}>
+<nav
+	aria-label="Breadcrumb"
+	class={cn('mb-4 flex flex-wrap items-center gap-1 text-sm text-text-secondary', className)}
+>
 	{#each items as item, i (i)}
 		{#if i > 0}
 			<ChevronRight class="h-3.5 w-3.5 text-text-disabled" />

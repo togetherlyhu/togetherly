@@ -1,8 +1,27 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import SearchInput from '$lib/components/ui/SearchInput.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	// svelte-ignore state_referenced_locally
+	let searchValue = $state(data.filters.search ?? '');
+
+	function handleSearch() {
+		const url = new URL($page.url);
+		if (searchValue) url.searchParams.set('search', searchValue);
+		else url.searchParams.delete('search');
+		url.searchParams.delete('page');
+		goto(url.toString());
+	}
+
+	function goPage(p: number) {
+		const url = new URL($page.url);
+		url.searchParams.set('page', String(p));
+		goto(url.toString());
+	}
 </script>
 
 <svelte:head>
@@ -11,6 +30,18 @@
 
 <div class="space-y-6">
 	<h1 class="font-serif text-3xl text-text-primary">Párok</h1>
+
+	<AnimatedCard>
+		<div class="flex items-center gap-3">
+			<div class="min-w-[200px] flex-1">
+				<SearchInput
+					bind:value={searchValue}
+					onsearch={handleSearch}
+					placeholder="Pár keresése..."
+				/>
+			</div>
+		</div>
+	</AnimatedCard>
 
 	{#if data.couples.length === 0}
 		<AnimatedCard>
@@ -49,6 +80,27 @@
 				</tbody>
 			</table>
 		</div>
+
+		{#if data.pagination.totalPages > 1}
+			<div class="flex items-center justify-between text-sm text-text-muted">
+				<span
+					>{data.pagination.total} pár · {data.pagination.page}. oldal / {data.pagination
+						.totalPages}</span
+				>
+				<div class="flex gap-2">
+					<button
+						class="rounded-lg border border-border-subtle px-3 py-1.5 disabled:opacity-50"
+						disabled={data.pagination.page <= 1}
+						onclick={() => goPage(data.pagination.page - 1)}>Előző</button
+					>
+					<button
+						class="rounded-lg border border-border-subtle px-3 py-1.5 disabled:opacity-50"
+						disabled={data.pagination.page >= data.pagination.totalPages}
+						onclick={() => goPage(data.pagination.page + 1)}>Következő</button
+					>
+				</div>
+			</div>
+		{/if}
 	{/if}
 </div>
 
@@ -87,4 +139,3 @@
 		background: var(--border-muted);
 	}
 </style>
-

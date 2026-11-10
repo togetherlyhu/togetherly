@@ -67,7 +67,13 @@ export function initErrorCapture(): void {
 		const name = reason?.name ?? '';
 		const raw = reason instanceof Error ? reason.message : String(reason ?? '');
 		const msg = raw.toLowerCase();
-		if (name === 'AbortError' || msg.includes('navigation') || msg.includes('abort') || msg.includes('load canceled')) return;
+		if (
+			name === 'AbortError' ||
+			msg.includes('navigation') ||
+			msg.includes('abort') ||
+			msg.includes('load canceled')
+		)
+			return;
 		report({
 			type: 'unhandled_rejection',
 			message: raw,

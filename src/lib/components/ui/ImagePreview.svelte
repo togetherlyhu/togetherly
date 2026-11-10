@@ -106,11 +106,7 @@
 	}
 </script>
 
-<div
-	bind:this={containerRef}
-	class="image-preview {className}"
-	style="aspect-ratio: {aspectRatio}"
->
+<div bind:this={containerRef} class="image-preview {className}" style="aspect-ratio: {aspectRatio}">
 	{#if blurhash && !loaded}
 		<div class="blur-placeholder" style="background-image: url({placeholderUrl})"></div>
 	{/if}
@@ -131,7 +127,7 @@
 		<img
 			bind:this={imgRef}
 			src={imageUrl}
-			alt={alt}
+			{alt}
 			class="preview-image"
 			class:loaded
 			loading="lazy"

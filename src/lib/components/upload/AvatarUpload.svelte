@@ -83,8 +83,13 @@
 <div class="avatar-container">
 	<div
 		class="avatar-wrapper"
-		ondragover={(e) => { e.preventDefault(); isDragging = true; }}
-		ondragleave={() => { isDragging = false; }}
+		ondragover={(e) => {
+			e.preventDefault();
+			isDragging = true;
+		}}
+		ondragleave={() => {
+			isDragging = false;
+		}}
 		ondrop={handleDrop}
 		role="button"
 		tabindex="0"
@@ -107,7 +112,10 @@
 		<button
 			type="button"
 			class="remove-btn"
-			onclick={(e) => { e.stopPropagation(); removePreview(); }}
+			onclick={(e) => {
+				e.stopPropagation();
+				removePreview();
+			}}
 			title="Eltávolítás"
 		>
 			<X class="h-3 w-3" />

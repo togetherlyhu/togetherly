@@ -9,13 +9,7 @@ export interface UploadItem {
 	entityType: string;
 	entityId?: string;
 	status:
-		| 'queued'
-		| 'initializing'
-		| 'uploading'
-		| 'completing'
-		| 'completed'
-		| 'failed'
-		| 'cancelled';
+		'queued' | 'initializing' | 'uploading' | 'completing' | 'completed' | 'failed' | 'cancelled';
 	progress: number;
 	error?: string;
 	fileId?: string;
@@ -75,10 +69,10 @@ function createUploadId(): string {
 
 export const uploadQueue = writable<UploadItem[]>([]);
 
-export const uploadingCount = derived(uploadQueue, ($queue) =>
-	$queue.filter(
-		(item) => item.status === 'uploading' || item.status === 'initializing'
-	).length
+export const uploadingCount = derived(
+	uploadQueue,
+	($queue) =>
+		$queue.filter((item) => item.status === 'uploading' || item.status === 'initializing').length
 );
 
 export const canStartNext = derived(uploadingCount, ($count) => $count < MAX_CONCURRENT);
@@ -89,10 +83,7 @@ function persistUploads(): void {
 	const queue = get(uploadQueue);
 	const toPersist: PersistedUpload[] = queue
 		.filter(
-			(item) =>
-				item.status !== 'completed' &&
-				item.status !== 'cancelled' &&
-				item.uploadSessionId
+			(item) => item.status !== 'completed' && item.status !== 'cancelled' && item.uploadSessionId
 		)
 		.map((item) => ({
 			id: item.id,
@@ -294,7 +285,11 @@ export function retryAllFailed(): void {
 export function cancelAllActive(): void {
 	uploadQueue.update((queue) => {
 		for (const item of queue) {
-			if (item.status === 'queued' || item.status === 'uploading' || item.status === 'initializing') {
+			if (
+				item.status === 'queued' ||
+				item.status === 'uploading' ||
+				item.status === 'initializing'
+			) {
 				item.status = 'cancelled';
 				if (item.uploadSessionId) {
 					fetch('/api/upload/cancel', {
@@ -326,9 +321,7 @@ export function clearQueue(): void {
 
 function processQueue(): void {
 	const queue = get(uploadQueue);
-	const uploading = queue.filter(
-		(u) => u.status === 'uploading' || u.status === 'initializing'
-	);
+	const uploading = queue.filter((u) => u.status === 'uploading' || u.status === 'initializing');
 	const queued = queue.filter((u) => u.status === 'queued');
 
 	const slotsAvailable = MAX_CONCURRENT - uploading.length;
@@ -399,10 +392,7 @@ async function initUpload(item: UploadItem): Promise<InitResponse> {
 	}
 }
 
-async function uploadParts(
-	uploadId: string,
-	initResponse: InitResponse
-): Promise<void> {
+async function uploadParts(uploadId: string, initResponse: InitResponse): Promise<void> {
 	const queue = get(uploadQueue);
 	const item = queue.find((u) => u.id === uploadId);
 	if (!item || item.status !== 'uploading') return;
@@ -419,7 +409,7 @@ async function uploadParts(
 	let uploadedBytes = 0;
 
 	const concurrentLimit = 3;
-	const partBatches: typeof presignedUrls[] = [];
+	const partBatches: (typeof presignedUrls)[] = [];
 
 	for (let i = 0; i < presignedUrls.length; i += concurrentLimit) {
 		partBatches.push(presignedUrls.slice(i, i + concurrentLimit));
@@ -548,8 +538,7 @@ async function uploadPartWithRetry(
 
 			const queue = get(uploadQueue);
 			const item = queue.find((u) => u.id === uploadId);
-			if (!item || item.status === 'cancelled')
-				throw new Error('Upload cancelled');
+			if (!item || item.status === 'cancelled') throw new Error('Upload cancelled');
 
 			const delay = RETRY_BASE_DELAY * Math.pow(2, attempt);
 			await new Promise((resolve) => setTimeout(resolve, delay));

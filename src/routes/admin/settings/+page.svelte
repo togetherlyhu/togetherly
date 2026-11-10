@@ -77,7 +77,9 @@
 					/>
 					Karbantartási mód
 				</label>
-				<p class="mt-1 text-xs text-text-muted">Bekapcsolva csak az adminok tudnak bejelentkezni.</p>
+				<p class="mt-1 text-xs text-text-muted">
+					Bekapcsolva csak az adminok tudnak bejelentkezni.
+				</p>
 			</div>
 
 			<AnimatedButton type="submit" size="sm">Beállítások mentése</AnimatedButton>
@@ -153,4 +155,3 @@
 		border-color: var(--accent);
 	}
 </style>
-

@@ -12,7 +12,10 @@
 
 <svelte:head>
 	<title>{data.date.title} — Togetherly</title>
-	<meta name="description" content={`Randiterv: ${data.date.title}. Tervezzetek együtt randikat a Togetherly-vel.`} />
+	<meta
+		name="description"
+		content={`Randiterv: ${data.date.title}. Tervezzetek együtt randikat a Togetherly-vel.`}
+	/>
 	<meta property="og:title" content={`${data.date.title} — Togetherly`} />
 	<meta property="og:description" content={`Randiterv: ${data.date.title}.`} />
 	<meta property="og:type" content="website" />
@@ -126,7 +129,8 @@
 			</div>
 
 			<p class="text-center text-xs text-text-muted" in:popIn={{ duration: 600, delay: 450 }}>
-				Készítette ♥ <a href="/" class="text-status-planned underline hover:text-status-idea">Togetherly</a
+				Készítette ♥ <a href="/" class="text-status-planned underline hover:text-status-idea"
+					>Togetherly</a
 				>
 			</p>
 		</div>

@@ -69,13 +69,21 @@
 	const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> =
 		{
 			idea: { label: 'Ötlet', color: 'bg-status-idea-muted text-status-idea', icon: Lightbulb },
-			planned: { label: 'Tervezve', color: 'bg-status-planned-muted text-status-planned', icon: CalendarCheck },
+			planned: {
+				label: 'Tervezve',
+				color: 'bg-status-planned-muted text-status-planned',
+				icon: CalendarCheck
+			},
 			completed: {
 				label: 'Megvalósítva',
 				color: 'bg-status-completed-muted text-status-completed',
 				icon: CheckCircle2
 			},
-			cancelled: { label: 'Lemondva', color: 'bg-status-cancelled-muted text-status-cancelled', icon: XCircle }
+			cancelled: {
+				label: 'Lemondva',
+				color: 'bg-status-cancelled-muted text-status-cancelled',
+				icon: XCircle
+			}
 		};
 
 	function getStatus(date: { status: string }) {
@@ -170,52 +178,52 @@
 
 			<div class="welcome">
 				<h1 class="title">{getGreeting(hour)}, {data.participantName || ' kedves'}!</h1>
-			<div class="space-name-row">
-				{#if editingName}
-					<form
-						method="POST"
-						action="?/updateName"
-						use:enhance={() => {
-							return async ({ update }) => {
-								editingName = false;
-								await update();
-								consumeToast();
-							};
-						}}
-						class="space-name-form"
-					>
-						<input
-							type="text"
-							name="displayName"
-							bind:this={nameInput}
-							bind:value={spaceNameValue}
-							class="space-name-input"
-							placeholder={data.couple.name}
-							maxlength={50}
-						/>
-						<AnimatedButton type="submit" variant="primary" size="sm">Mentés</AnimatedButton>
-						<AnimatedButton type="button" variant="ghost" size="sm" onclick={cancelEditing}
-							>Mégsem</AnimatedButton
+				<div class="space-name-row">
+					{#if editingName}
+						<form
+							method="POST"
+							action="?/updateName"
+							use:enhance={() => {
+								return async ({ update }) => {
+									editingName = false;
+									await update();
+									consumeToast();
+								};
+							}}
+							class="space-name-form"
 						>
-					</form>
-				{:else}
-					<p class="subtitle space-name-display">
-						Ez a közös teretek: <strong>{data.couple.displayName || data.couple.name}</strong>
-						<button
-							type="button"
-							class="edit-name-btn"
-							onclick={startEditing}
-							title="Név szerkesztése"
-						>
-							<Pencil class="h-3.5 w-3.5" />
-						</button>
-					</p>
-				{/if}
+							<input
+								type="text"
+								name="displayName"
+								bind:this={nameInput}
+								bind:value={spaceNameValue}
+								class="space-name-input"
+								placeholder={data.couple.name}
+								maxlength={50}
+							/>
+							<AnimatedButton type="submit" variant="primary" size="sm">Mentés</AnimatedButton>
+							<AnimatedButton type="button" variant="ghost" size="sm" onclick={cancelEditing}
+								>Mégsem</AnimatedButton
+							>
+						</form>
+					{:else}
+						<p class="subtitle space-name-display">
+							Ez a közös teretek: <strong>{data.couple.displayName || data.couple.name}</strong>
+							<button
+								type="button"
+								class="edit-name-btn"
+								onclick={startEditing}
+								title="Név szerkesztése"
+							>
+								<Pencil class="h-3.5 w-3.5" />
+							</button>
+						</p>
+					{/if}
+				</div>
+				<p class="subtitle">
+					Tagok: {data.participants.map((p) => p.name).join(' & ')}
+				</p>
 			</div>
-			<p class="subtitle">
-				Tagok: {data.participants.map((p) => p.name).join(' & ')}
-			</p>
-		</div>
 		</div>
 
 		<ActivityStats
@@ -232,7 +240,11 @@
 					<h2 class="next-date-title">{nextDate.title}</h2>
 					<p class="next-date-meta">
 						{#if nextDate.preferredDate}
-							{new Date(nextDate.preferredDate).toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' })}
+							{new Date(nextDate.preferredDate).toLocaleDateString('hu-HU', {
+								month: 'long',
+								day: 'numeric',
+								weekday: 'long'
+							})}
 						{/if}
 						{#if nextDate.timeLabel}
 							• {nextDate.timeLabel}
@@ -240,7 +252,11 @@
 					</p>
 					{#if daysUntilNext !== null}
 						<span class="next-date-countdown">
-							{daysUntilNext === 0 ? 'Ma!' : daysUntilNext === 1 ? 'Holnap' : `${daysUntilNext} nap múlva`}
+							{daysUntilNext === 0
+								? 'Ma!'
+								: daysUntilNext === 1
+									? 'Holnap'
+									: `${daysUntilNext} nap múlva`}
 						</span>
 					{/if}
 				</div>
@@ -330,7 +346,9 @@
 					title="Még nincsenek randik"
 					description="Tervezzétek meg az első közös programotokat, és kezdődjön a kaland."
 				>
-					<AnimatedButton href="/plan" variant="primary" size="sm">Első randi tervezése ♥</AnimatedButton>
+					<AnimatedButton href="/plan" variant="primary" size="sm"
+						>Első randi tervezése ♥</AnimatedButton
+					>
 				</EmptyState>
 			{:else}
 				{#if filteredDates.length === 0}
@@ -344,7 +362,11 @@
 					</AnimatedCard>
 				{:else}
 					{#each filteredDates as date, i (date.id)}
-						<a href="/dashboard/dates/{date.id}" class="date-link" in:fly={{ y: 12, duration: 300, delay: i * 40 }}>
+						<a
+							href="/dashboard/dates/{date.id}"
+							class="date-link"
+							in:fly={{ y: 12, duration: 300, delay: i * 40 }}
+						>
 							<AnimatedCard>
 								<div class="date-card">
 									<div class="date-header">
@@ -573,7 +595,9 @@
 
 	.next-date-card:hover {
 		transform: translateY(-2px);
-		box-shadow: 0 0 0 1px rgba(232, 116, 158, 0.25), 0 16px 40px rgba(232, 116, 158, 0.35);
+		box-shadow:
+			0 0 0 1px rgba(232, 116, 158, 0.25),
+			0 16px 40px rgba(232, 116, 158, 0.35);
 	}
 
 	.next-date-content {

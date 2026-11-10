@@ -39,13 +39,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		.orderBy(desc(memories.createdAt));
 
 	const memoryIds = dateMemories.map((m) => m.id);
-	const memoryPhotos = memoryIds.length > 0
-		? await db
-				.select()
-				.from(photos)
-				.where(inArray(photos.memoryId, memoryIds))
-				.orderBy(photos.sortOrder)
-		: [];
+	const memoryPhotos =
+		memoryIds.length > 0
+			? await db
+					.select()
+					.from(photos)
+					.where(inArray(photos.memoryId, memoryIds))
+					.orderBy(photos.sortOrder)
+			: [];
 
 	const { getPublicUrl } = await import('$lib/server/services/r2');
 

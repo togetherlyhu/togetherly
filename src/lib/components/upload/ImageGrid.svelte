@@ -45,11 +45,7 @@
 	<div class="grid">
 		{#each files as file (file.id)}
 			<div class="grid-item group">
-				<button
-					type="button"
-					class="image-btn"
-					onclick={() => openLightbox(file)}
-				>
+				<button type="button" class="image-btn" onclick={() => openLightbox(file)}>
 					<ImagePreview
 						fileId={file.id}
 						alt={file.originalName}

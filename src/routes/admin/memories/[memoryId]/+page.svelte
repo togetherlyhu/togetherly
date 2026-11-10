@@ -21,7 +21,9 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/memories" class="text-sm text-text-muted hover:text-text-secondary">← Vissza a listához</a>
+	<a href="/admin/memories" class="text-sm text-text-muted hover:text-text-secondary"
+		>← Vissza a listához</a
+	>
 
 	<h1 class="font-serif text-3xl text-text-primary">Emlék szerkesztése</h1>
 

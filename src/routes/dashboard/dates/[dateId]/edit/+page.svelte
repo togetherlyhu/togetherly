@@ -54,10 +54,7 @@
 
 	<div class="container">
 		<Breadcrumb
-			items={[
-				{ label: 'Kezelőpult', href: '/dashboard' },
-				{ label: 'Randi szerkesztése' }
-			]}
+			items={[{ label: 'Kezelőpult', href: '/dashboard' }, { label: 'Randi szerkesztése' }]}
 		/>
 		<PageHeader title="Randi szerkesztése" subtitle={data.date.title ?? 'Randi'} />
 

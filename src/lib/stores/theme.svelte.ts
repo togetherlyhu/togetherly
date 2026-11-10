@@ -78,7 +78,7 @@ class ThemeStore {
 		// Remove transition class after animation completes
 		setTimeout(() => {
 			document.documentElement.classList.remove('theme-transition');
-		}, 350);
+		}, 100);
 	}
 }
 

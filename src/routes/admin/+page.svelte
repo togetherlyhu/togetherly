@@ -5,6 +5,7 @@
 		Users,
 		Calendar,
 		BookOpen,
+		Mail,
 		RefreshCw,
 		AlertTriangle,
 		AlertCircle,
@@ -46,8 +47,17 @@
 			icon: BookOpen,
 			color: 'bg-status-idea-muted text-status-idea',
 			href: '/admin/memories'
+		},
+		{
+			label: 'Függő meghívók',
+			value: data.stats.pendingInvitations,
+			icon: Mail,
+			color: 'bg-status-idea-muted text-status-idea',
+			href: '/admin/invitations'
 		}
 	]);
+
+	const maxReg = $derived(Math.max(...data.registrationTrend.map((d) => d.value), 1));
 
 	const logWidgets = $derived([
 		{
@@ -149,6 +159,67 @@
 		{/each}
 	</div>
 
+	<div class="grid gap-6 lg:grid-cols-2">
+		<AnimatedCard>
+			<h2 class="mb-4 font-serif text-xl text-text-primary">Regisztrációk (7 nap)</h2>
+			<div class="flex items-end gap-2 h-32">
+				{#each data.registrationTrend as point (point.day)}
+					<div class="flex flex-1 flex-col items-center gap-1">
+						<div
+							class="w-full rounded-t bg-status-planned transition-all"
+							style="height: {(point.value / maxReg) * 100}%"
+						></div>
+						<span class="text-[10px] text-text-muted">{point.day.slice(5)}</span>
+					</div>
+				{/each}
+			</div>
+		</AnimatedCard>
+
+		<AnimatedCard>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Legutóbbi regisztrációk</h2>
+			<div class="space-y-2">
+				{#each data.recentParticipants as p (p.id)}
+					<a href="/admin/participants/{p.id}" class="recent-log-item">
+						<span class="flex-1 truncate text-sm text-text-secondary">{p.name || p.email}</span>
+						<span class="text-xs text-text-muted"
+							>{new Date(p.createdAt).toLocaleDateString('hu-HU')}</span
+						>
+					</a>
+				{/each}
+			</div>
+		</AnimatedCard>
+	</div>
+
+	<div class="grid gap-6 lg:grid-cols-2">
+		<AnimatedCard>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Legutóbbi párok</h2>
+			<div class="space-y-2">
+				{#each data.recentCouples as c (c.id)}
+					<a href="/admin/couples/{c.id}" class="recent-log-item">
+						<span class="flex-1 truncate text-sm text-text-secondary"
+							>{c.displayName || c.name || '—'}</span
+						>
+						<span class="text-xs text-text-muted"
+							>{new Date(c.createdAt).toLocaleDateString('hu-HU')}</span
+						>
+					</a>
+				{/each}
+			</div>
+		</AnimatedCard>
+
+		<AnimatedCard>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Gyors hozzáférés</h2>
+			<div class="flex flex-col gap-2">
+				<a href="/admin/couples" class="admin-link">Párok kezelése →</a>
+				<a href="/admin/participants" class="admin-link">Felhasználók kezelése →</a>
+				<a href="/admin/dates" class="admin-link">Randik kezelése →</a>
+				<a href="/admin/logs" class="admin-link">Naplók →</a>
+				<a href="/admin/notifications" class="admin-link">Értesítések →</a>
+				<a href="/admin/settings" class="admin-link">Beállítások →</a>
+			</div>
+		</AnimatedCard>
+	</div>
+
 	<h2 class="font-serif text-xl text-text-primary">Naplózás</h2>
 
 	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -172,18 +243,6 @@
 	</div>
 
 	<div class="grid gap-6 sm:grid-cols-2">
-		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-text-primary">Gyors hozzáférés</h2>
-			<div class="flex flex-col gap-2">
-				<a href="/admin/couples" class="admin-link">Párok kezelése →</a>
-				<a href="/admin/participants" class="admin-link">Felhasználók kezelése →</a>
-				<a href="/admin/dates" class="admin-link">Randik kezelése →</a>
-				<a href="/admin/logs" class="admin-link">Naplók →</a>
-				<a href="/admin/notifications" class="admin-link">Értesítések →</a>
-				<a href="/admin/settings" class="admin-link">Beállítások →</a>
-			</div>
-		</AnimatedCard>
-
 		<AnimatedCard>
 			<h2 class="mb-3 font-serif text-xl text-text-primary">Legutóbbi tevékenység</h2>
 			{#if data.recentLogs.length === 0}
@@ -256,4 +315,3 @@
 		background: var(--border-muted);
 	}
 </style>
-

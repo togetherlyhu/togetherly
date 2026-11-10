@@ -254,7 +254,9 @@
 					bind:value={surpriseLevel}
 					class="w-full accent-status-planned"
 				/>
-				<p class="mt-1 text-center text-xs text-text-muted">{describeSurpriseLevel(surpriseLevel)}</p>
+				<p class="mt-1 text-center text-xs text-text-muted">
+					{describeSurpriseLevel(surpriseLevel)}
+				</p>
 			</div>
 
 			<div class="field">

@@ -60,7 +60,9 @@
 							<td class="text-text-muted">{d.creatorName ?? '—'}</td>
 							<td class="text-text-muted">{d.preferredDate}</td>
 							<td>
-								<a href="/admin/dates/{d.id}" class="text-status-planned hover:underline">Részletek</a>
+								<a href="/admin/dates/{d.id}" class="text-status-planned hover:underline"
+									>Részletek</a
+								>
 							</td>
 						</tr>
 					{/each}
@@ -105,4 +107,3 @@
 		background: var(--border-muted);
 	}
 </style>
-

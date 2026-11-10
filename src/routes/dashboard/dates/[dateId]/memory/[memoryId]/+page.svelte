@@ -172,7 +172,12 @@
 												<ImageIcon class="h-5 w-5" />
 											</div>
 										{/if}
-										<form method="POST" action="?/deletePhoto" use:enhance class="photo-delete-form">
+										<form
+											method="POST"
+											action="?/deletePhoto"
+											use:enhance
+											class="photo-delete-form"
+										>
 											<input type="hidden" name="photoId" value={photo.id} />
 											<button type="submit" class="photo-delete-btn" title="Fotó törlése">
 												<Trash2 class="h-3 w-3" />
@@ -216,11 +221,7 @@
 						{/if}
 
 						<FileDropZone ondrop={handleDrop}>
-							<button
-								type="button"
-								class="dropzone-btn"
-								onclick={() => fileInput?.click()}
-							>
+							<button type="button" class="dropzone-btn" onclick={() => fileInput?.click()}>
 								<Plus class="h-5 w-5" />
 								<span>Új fotó hozzáadása</span>
 							</button>

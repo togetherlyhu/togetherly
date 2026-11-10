@@ -1,13 +1,13 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { requireAdmin, deleteCoupleCascade } from '$lib/server/services/admin';
+import { requirePermission, deleteCoupleCascade } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
 import { logger } from '$lib/server/services/logging/logger';
 import { couples, participants, dates } from '$lib/server/db/schema';
 import { eq, desc } from 'drizzle-orm';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-	requireAdmin(locals.isAdmin);
+	requirePermission(locals, 'couples.view');
 
 	const [couple] = await db.select().from(couples).where(eq(couples.id, params.coupleId)).limit(1);
 	if (!couple) throw redirect(302, '/admin/couples');
@@ -28,7 +28,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions = {
 	updateName: async ({ request, locals, params }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'couples.manage');
 
 		const formData = await request.formData();
 		const displayName = formData.get('displayName')?.toString().trim() || null;
@@ -49,7 +49,7 @@ export const actions = {
 	},
 
 	deleteCouple: async ({ locals, params }) => {
-		requireAdmin(locals.isAdmin);
+		requirePermission(locals, 'couples.manage');
 
 		await deleteCoupleCascade(params.coupleId);
 

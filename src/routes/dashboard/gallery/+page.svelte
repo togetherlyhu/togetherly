@@ -7,7 +7,16 @@
 	import SkeletonCard from '$lib/components/ui/SkeletonCard.svelte';
 	import Lightbox from '$lib/components/ui/Lightbox.svelte';
 	import MediaGrid from '$lib/components/upload/MediaGrid.svelte';
-	import { Layers, Image as ImageIcon, Video, Download, Trash2, ChevronLeft, ChevronRight, Upload } from 'lucide-svelte';
+	import {
+		Layers,
+		Image as ImageIcon,
+		Video,
+		Download,
+		Trash2,
+		ChevronLeft,
+		ChevronRight,
+		Upload
+	} from 'lucide-svelte';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
 	import { addToQueue } from '$lib/client/upload';
@@ -46,7 +55,9 @@
 		isDragging = false;
 		dragCounter = 0;
 		if (!e.dataTransfer?.files.length) return;
-		const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
+		const files = Array.from(e.dataTransfer.files).filter(
+			(f) => f.type.startsWith('image/') || f.type.startsWith('video/')
+		);
 		if (files.length === 0) return;
 		for (const f of files) addToQueue(f, 'generic');
 	}
@@ -189,20 +200,19 @@
 	aria-label="Galéria feltöltési terület"
 >
 	{#if isDragging}
-		<div class="pointer-events-none fixed inset-0 z-modal flex items-center justify-center bg-status-planned/10 backdrop-blur-sm">
-			<div class="rounded-2xl border-2 border-dashed border-status-planned bg-surface-1/90 px-8 py-6 text-center">
+		<div
+			class="pointer-events-none fixed inset-0 z-modal flex items-center justify-center bg-status-planned/10 backdrop-blur-sm"
+		>
+			<div
+				class="rounded-2xl border-2 border-dashed border-status-planned bg-surface-1/90 px-8 py-6 text-center"
+			>
 				<p class="text-lg font-medium text-status-planned">Húzd ide a fájlokat</p>
 				<p class="mt-1 text-sm text-text-muted">Képek és videók</p>
 			</div>
 		</div>
 	{/if}
 	<div class="container">
-		<Breadcrumb
-			items={[
-				{ label: 'Kezelőpult', href: '/dashboard' },
-				{ label: 'Galéria' }
-			]}
-		/>
+		<Breadcrumb items={[{ label: 'Kezelőpult', href: '/dashboard' }, { label: 'Galéria' }]} />
 		<PageHeader title="Galéria" subtitle={`${data.total} fájl`} backHref="/dashboard">
 			{#snippet actions()}
 				<input
@@ -259,12 +269,23 @@
 		</div>
 
 		{#if selectionMode}
-			<div class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-surface-1 p-3">
+			<div
+				class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-surface-1 p-3"
+			>
 				<span class="text-sm text-text-secondary">{selected.size} kiválasztva</span>
-				<button class="text-xs font-medium text-status-planned hover:text-status-idea" onclick={selectAll}>Összes</button>
-				<button class="text-xs font-medium text-text-muted hover:text-text-primary" onclick={clearSelection}>Törlés</button>
+				<button
+					class="text-xs font-medium text-status-planned hover:text-status-idea"
+					onclick={selectAll}>Összes</button
+				>
+				<button
+					class="text-xs font-medium text-text-muted hover:text-text-primary"
+					onclick={clearSelection}>Törlés</button
+				>
 				{#if selected.size > 0}
-					<button class="ml-auto text-xs font-medium text-status-cancelled hover:text-status-cancelled/80" onclick={bulkDelete}>Törlés</button>
+					<button
+						class="ml-auto text-xs font-medium text-status-cancelled hover:text-status-cancelled/80"
+						onclick={bulkDelete}>Törlés</button
+					>
 				{/if}
 			</div>
 		{/if}
@@ -284,8 +305,8 @@
 							files={group.files}
 							onopen={openLightbox}
 							ondelete={deleteFile}
-							selectionMode={selectionMode}
-							selected={selected}
+							{selectionMode}
+							{selected}
 							onselect={toggleSelect}
 						/>
 					</section>

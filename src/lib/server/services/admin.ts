@@ -10,9 +10,11 @@ import {
 	dateResponses,
 	couplePreferences,
 	sessions,
-	verificationCodes
+	verificationCodes,
+	adminRoles,
+	participantAdminRoles
 } from '$lib/server/db/schema';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, and } from 'drizzle-orm';
 import { config } from '../config/env';
 import { logger } from './logging/logger';
 
@@ -169,4 +171,93 @@ export async function deleteParticipantCascade(participantId: string): Promise<v
 		event: 'Participant cascade-deleted',
 		metadata: { participantId }
 	});
+}
+
+// ─── Roles & Permissions ────────────────────────────────────────────────────
+
+export const ALL_ADMIN_PERMISSIONS = [
+	'users.view',
+	'users.edit',
+	'users.suspend',
+	'couples.view',
+	'couples.manage',
+	'content.view',
+	'content.moderate',
+	'analytics.view',
+	'audit.view',
+	'notifications.manage',
+	'system.view',
+	'settings.manage',
+	'admins.manage'
+] as const;
+
+export type AdminPermission = (typeof ALL_ADMIN_PERMISSIONS)[number];
+
+export async function getAdminPermissions(
+	participantId: string,
+	role: string | null = null
+): Promise<string[]> {
+	const rows = await db
+		.select({ permissions: adminRoles.permissions })
+		.from(participantAdminRoles)
+		.innerJoin(adminRoles, eq(participantAdminRoles.roleId, adminRoles.id))
+		.where(eq(participantAdminRoles.participantId, participantId));
+
+	const permissions = new Set<string>();
+	for (const row of rows) {
+		const list = Array.isArray(row.permissions) ? row.permissions : [];
+		for (const permission of list) permissions.add(String(permission));
+	}
+
+	// Backward compatibility for admins promoted before RBAC existed.
+	if (permissions.size === 0 && role === 'admin') {
+		return [...ALL_ADMIN_PERMISSIONS];
+	}
+
+	return [...permissions];
+}
+
+export function hasPermission(permissions: string[], permission: string): boolean {
+	return permissions.includes(permission) || permissions.includes('*');
+}
+
+export function requirePermission(locals: App.Locals, permission: string): void {
+	if (!locals.isAdmin) throw redirect(302, '/');
+	if (!hasPermission(locals.adminPermissions ?? [], permission)) {
+		throw redirect(302, '/admin');
+	}
+}
+
+export async function assignAdminRole(participantId: string, roleName: string): Promise<void> {
+	const [role] = await db
+		.select({ id: adminRoles.id })
+		.from(adminRoles)
+		.where(eq(adminRoles.name, roleName))
+		.limit(1);
+
+	if (!role) throw new Error(`Unknown admin role: ${roleName}`);
+
+	await db
+		.insert(participantAdminRoles)
+		.values({ participantId, roleId: role.id })
+		.onConflictDoNothing();
+}
+
+export async function removeAdminRole(participantId: string, roleName: string): Promise<void> {
+	const [role] = await db
+		.select({ id: adminRoles.id })
+		.from(adminRoles)
+		.where(eq(adminRoles.name, roleName))
+		.limit(1);
+
+	if (!role) return;
+
+	await db
+		.delete(participantAdminRoles)
+		.where(
+			and(
+				eq(participantAdminRoles.participantId, participantId),
+				eq(participantAdminRoles.roleId, role.id)
+			)
+		);
 }

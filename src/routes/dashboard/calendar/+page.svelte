@@ -167,12 +167,7 @@
 	<FloatingHeart />
 
 	<div class="container">
-		<Breadcrumb
-			items={[
-				{ label: 'Kezelőpult', href: '/dashboard' },
-				{ label: 'Naptár' }
-			]}
-		/>
+		<Breadcrumb items={[{ label: 'Kezelőpult', href: '/dashboard' }, { label: 'Naptár' }]} />
 		<PageHeader title="Naptár" subtitle="A közös randik áttekintése" />
 
 		<div

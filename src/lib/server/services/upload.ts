@@ -124,7 +124,7 @@ export async function initMultipartUpload(
 	if (currentStorage + input.fileSize > maxStorageBytes) {
 		throw new UploadError(
 			'STORAGE_QUOTA_EXCEEDED',
-			`Storage quota exceeded. Used ${Math.round(currentStorage / 1024 / 1024 / 1024 * 100) / 100}GB of ${config.upload.maxCoupleStorageGb}GB`
+			`Storage quota exceeded. Used ${Math.round((currentStorage / 1024 / 1024 / 1024) * 100) / 100}GB of ${config.upload.maxCoupleStorageGb}GB`
 		);
 	}
 
@@ -275,20 +275,14 @@ export async function completeMultipartUpload(
 	});
 	const headResponse = await r2.send(headCommand);
 
-	const [fileRecord] = await db
-		.select()
-		.from(files)
-		.where(eq(files.id, session.fileId))
-		.limit(1);
+	const [fileRecord] = await db.select().from(files).where(eq(files.id, session.fileId)).limit(1);
 
 	if (!fileRecord) {
 		throw new UploadError('FILE_NOT_FOUND', 'File record not found');
 	}
 
 	if (headResponse.ContentLength !== fileRecord.fileSize) {
-		await r2.send(
-			new DeleteObjectCommand({ Bucket: BUCKET, Key: session.key })
-		);
+		await r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: session.key }));
 		throw new UploadError(
 			'SIZE_MISMATCH',
 			`Expected ${fileRecord.fileSize} bytes, got ${headResponse.ContentLength}`
@@ -301,9 +295,7 @@ export async function completeMultipartUpload(
 	]);
 
 	if (!mimeResult.valid) {
-		await r2.send(
-			new DeleteObjectCommand({ Bucket: BUCKET, Key: session.key })
-		);
+		await r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: session.key }));
 		throw new UploadError(
 			'MIME_MISMATCH',
 			mimeResult.message ?? 'File content does not match declared MIME type'
@@ -352,12 +344,7 @@ export async function cancelMultipartUpload(
 	const [session] = await db
 		.select()
 		.from(uploadSessions)
-		.where(
-			and(
-				eq(uploadSessions.id, uploadSessionId),
-				eq(uploadSessions.coupleId, coupleId)
-			)
-		)
+		.where(and(eq(uploadSessions.id, uploadSessionId), eq(uploadSessions.coupleId, coupleId)))
 		.limit(1);
 
 	if (!session) {
@@ -472,11 +459,7 @@ export async function resumeUpload(
 		throw new UploadError('SESSION_EXPIRED', 'Upload session has expired');
 	}
 
-	const [fileRecord] = await db
-		.select()
-		.from(files)
-		.where(eq(files.id, session.fileId))
-		.limit(1);
+	const [fileRecord] = await db.select().from(files).where(eq(files.id, session.fileId)).limit(1);
 
 	if (!fileRecord) {
 		throw new UploadError('FILE_NOT_FOUND', 'File record not found');
@@ -546,13 +529,7 @@ export async function getDownloadUrl(
 	const [fileRecord] = await db
 		.select()
 		.from(files)
-		.where(
-			and(
-				eq(files.id, fileId),
-				eq(files.coupleId, coupleId),
-				isNull(files.deletedAt)
-			)
-		)
+		.where(and(eq(files.id, fileId), eq(files.coupleId, coupleId), isNull(files.deletedAt)))
 		.limit(1);
 
 	if (!fileRecord) {
@@ -588,10 +565,13 @@ export async function getDownloadUrl(
 			Bucket: BUCKET,
 			Key: key,
 			ResponseContentType: headResponse.ContentType ?? contentType,
-			ResponseCacheControl: variant && variant !== 'original'
-				? 'public, max-age=31536000, immutable'
-				: 'private, max-age=300',
-			...(download ? { ResponseContentDisposition: `attachment; filename="${fileRecord.originalName}"` } : {})
+			ResponseCacheControl:
+				variant && variant !== 'original'
+					? 'public, max-age=31536000, immutable'
+					: 'private, max-age=300',
+			...(download
+				? { ResponseContentDisposition: `attachment; filename="${fileRecord.originalName}"` }
+				: {})
 		});
 
 		url = await getSignedUrl(r2, getCommand, {
@@ -627,9 +607,10 @@ export async function getDownloadUrl(
 			? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
 			: new Date(Date.now() + config.upload.presignedDownloadUrlExpiry * 1000),
 		contentType: headResponse.ContentType ?? contentType,
-		cacheControl: variant && variant !== 'original'
-			? 'public, max-age=31536000, immutable'
-			: 'private, max-age=300'
+		cacheControl:
+			variant && variant !== 'original'
+				? 'public, max-age=31536000, immutable'
+				: 'private, max-age=300'
 	};
 }
 
@@ -643,13 +624,7 @@ export async function softDeleteFile(
 	const [fileRecord] = await db
 		.select()
 		.from(files)
-		.where(
-			and(
-				eq(files.id, fileId),
-				eq(files.coupleId, coupleId),
-				isNull(files.deletedAt)
-			)
-		)
+		.where(and(eq(files.id, fileId), eq(files.coupleId, coupleId), isNull(files.deletedAt)))
 		.limit(1);
 
 	if (!fileRecord) {
@@ -762,10 +737,7 @@ export async function listTrashedFiles(coupleId: string) {
 
 // ─── Permanent Delete ──────────────────────────────────────────────────────
 
-export async function permanentDeleteFile(
-	coupleId: string,
-	fileId: string
-): Promise<void> {
+export async function permanentDeleteFile(coupleId: string, fileId: string): Promise<void> {
 	const [fileRecord] = await db
 		.select()
 		.from(files)
@@ -787,15 +759,13 @@ export async function permanentDeleteFile(
 
 	await Promise.all(
 		keysToDelete.map((key) =>
-			r2
-				.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }))
-				.catch((err) =>
-					logger.warn({
-						category: 'Upload',
-						event: 'Failed to delete R2 object during permanent delete',
-						metadata: { key, error: String(err) }
-					})
-				)
+			r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch((err) =>
+				logger.warn({
+					category: 'Upload',
+					event: 'Failed to delete R2 object during permanent delete',
+					metadata: { key, error: String(err) }
+				})
+			)
 		)
 	);
 

@@ -21,11 +21,17 @@
 			<Icon class="h-7 w-7" aria-hidden="true" />
 		</span>
 	{/if}
-	<h2 class="font-serif text-3xl text-text-primary sm:text-4xl" in:fly={{ y: 8, duration: 400, delay: 100 }}>
+	<h2
+		class="font-serif text-3xl text-text-primary sm:text-4xl"
+		in:fly={{ y: 8, duration: 400, delay: 100 }}
+	>
 		{title}
 	</h2>
 	{#if subtitle}
-		<p class="mt-2 max-w-xl text-base text-text-secondary" in:fly={{ y: 8, duration: 400, delay: 140 }}>
+		<p
+			class="mt-2 max-w-xl text-base text-text-secondary"
+			in:fly={{ y: 8, duration: 400, delay: 140 }}
+		>
 			{subtitle}
 		</p>
 	{/if}
