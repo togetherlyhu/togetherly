@@ -91,7 +91,7 @@
 </script>
 
 <div
-	class="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface-1 p-5 shadow-card"
+	class="w-full rounded-2xl border border-border-subtle bg-surface-1 p-5 shadow-card"
 >
 	<div class="mb-4 flex items-center justify-between">
 		<IconButton icon={ChevronLeft} label="Előző hónap" size="sm" onclick={goToPrevMonth} />
@@ -115,7 +115,7 @@
 					disabled={isPast(day)}
 					onclick={() => onSelect(toIso(viewYear, viewMonth, day))}
 					class={cn(
-						'flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium transition-[background-color,color,transform] duration-200',
+						'flex aspect-square w-full items-center justify-center rounded-xl text-sm font-medium transition-[background-color,color,transform] duration-200',
 						'disabled:cursor-not-allowed disabled:text-text-muted/50',
 						isSelected(day)
 							? 'scale-105 bg-gradient-to-b from-status-planned to-status-idea text-white shadow-glow'
