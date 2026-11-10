@@ -63,7 +63,7 @@
 			{:else}
 				<div class="space-y-2">
 					{#each data.sessions as s (s.id)}
-						<div class="flex items-center justify-between rounded-lg bg-blush-50 px-3 py-2 text-sm">
+						<div class="flex items-center justify-between rounded-lg bg-surface-2 px-3 py-2 text-sm">
 							<span class="text-text-secondary">{s.ipAddress ?? '—'}</span>
 							<span class="text-xs text-text-muted">
 								{s.expiresAt ? new Date(s.expiresAt).toLocaleDateString('hu-HU') : '—'}

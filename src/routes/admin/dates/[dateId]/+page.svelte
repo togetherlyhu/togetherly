@@ -95,7 +95,7 @@
 				{#each data.memories as m (m.id)}
 					<a
 						href="/admin/memories/{m.id}"
-						class="block rounded-lg bg-blush-50 px-3 py-2 text-sm transition-colors hover:bg-blush-100"
+						class="block rounded-lg bg-surface-2 px-3 py-2 text-sm transition-colors hover:bg-blush-100"
 					>
 						{#if m.rating}
 							<span class="mr-2 text-amber-500"

@@ -51,7 +51,7 @@
 								<span
 									class="inline-block rounded-full px-2 py-0.5 text-xs font-medium {statusColors[
 										d.status
-									] ?? 'bg-mist-100 text-text-secondary'}"
+									] ?? 'bg-surface-2 text-text-secondary'}"
 								>
 									{statusLabels[d.status] ?? d.status}
 								</span>

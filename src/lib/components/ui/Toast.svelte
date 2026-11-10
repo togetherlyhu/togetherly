@@ -37,7 +37,7 @@
 	<button
 		type="button"
 		aria-label="Értesítés bezárása"
-		class="shrink-0 rounded-full p-1 text-ink-400 transition-colors hover:bg-mist-100 hover:text-ink-900"
+		class="shrink-0 rounded-full p-1 text-text-muted transition-colors hover:bg-surface-2 hover:text-text-primary"
 		onclick={() => toastStore.dismiss(toast.id)}
 	>
 		<X class="h-4 w-4" aria-hidden="true" />

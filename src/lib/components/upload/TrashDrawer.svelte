@@ -79,7 +79,7 @@
 			</div>
 		{:else if trashedFiles.length === 0}
 			<div class="flex flex-col items-center justify-center py-12 text-center">
-				<div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-mist-100">
+				<div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-2">
 					<Trash2 class="h-5 w-5 text-ink-300" />
 				</div>
 				<p class="text-sm text-ink-500">A kuka üres</p>

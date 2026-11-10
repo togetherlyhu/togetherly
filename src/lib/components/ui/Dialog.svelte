@@ -85,7 +85,7 @@
 			<button
 				type="button"
 				aria-label="Bezárás"
-				class="absolute top-4 right-4 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-mist-100 hover:text-ink-900"
+				class="absolute top-4 right-4 rounded-full p-1.5 text-text-muted transition-colors hover:bg-surface-2 hover:text-text-primary"
 				onclick={onClose}
 			>
 				<X class="h-5 w-5" aria-hidden="true" />

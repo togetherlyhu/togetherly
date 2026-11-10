@@ -73,7 +73,7 @@
 				class:w-6={index === currentStep}
 				class:bg-blush-500={index <= currentStep}
 				class:w-2={index !== currentStep}
-				class:bg-mist-200={index > currentStep}
+				class:bg-surface-2={index > currentStep}
 			></span>
 		{/each}
 	</div>
@@ -86,7 +86,7 @@
 			</div>
 		{/if}
 		<div
-			class="h-2 w-full overflow-hidden rounded-full bg-mist-200"
+			class="h-2 w-full overflow-hidden rounded-full bg-surface-2"
 			role="progressbar"
 			aria-valuenow={Math.round(percent)}
 			aria-valuemin={0}

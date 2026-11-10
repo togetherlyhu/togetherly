@@ -41,8 +41,8 @@
 			'bg-gradient-to-b from-blush-500 to-blush-600 text-white shadow-glow hover:brightness-105 active:brightness-95',
 		secondary:
 			'bg-[var(--surface)] text-ink-900 shadow-card hover:shadow-glow border border-blush-200',
-		ghost: 'bg-transparent text-ink-900 hover:bg-blush-100/70',
-		outline: 'bg-transparent text-blush-700 border-2 border-blush-300 hover:bg-blush-50',
+		ghost: 'bg-transparent text-text-primary hover:bg-surface-2',
+		outline: 'bg-transparent text-status-planned border-2 border-border-strong hover:bg-surface-2',
 		danger:
 			'bg-[var(--surface)] text-red-600 shadow-card hover:shadow-glow border border-red-200 hover:bg-red-50'
 	};

@@ -157,7 +157,7 @@
 			<h2 class="mb-3 font-serif text-xl text-text-primary">Fotók ({data.photos.length})</h2>
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
 				{#each data.photos as photo (photo.id)}
-					<div class="aspect-square overflow-hidden rounded-xl bg-blush-50">
+					<div class="aspect-square overflow-hidden rounded-xl bg-surface-2">
 						<img src={photo.storageUrl} alt={photo.alt ?? ''} class="h-full w-full object-cover" />
 					</div>
 				{/each}
