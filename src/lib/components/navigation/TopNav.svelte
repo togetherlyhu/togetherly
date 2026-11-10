@@ -1,16 +1,15 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Home, Calendar, Wand, Image as ImageIcon, Settings, LogOut, Sun, Moon, Monitor, Upload } from 'lucide-svelte';
+	import { Home, Calendar, Wand, Image as ImageIcon, Settings, LogOut, Sun, Moon, Monitor } from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { theme } from '$lib/stores/theme.svelte';
 	import { cn } from '$lib/utils/cn';
 
 	interface Props {
 		isAdmin?: boolean;
-		onupload?: () => void;
 	}
 
-	let { isAdmin = false, onupload }: Props = $props();
+	let { isAdmin = false }: Props = $props();
 
 	const navItems = [
 		{ href: '/dashboard', icon: Home, label: 'Kezdőlap' },
@@ -66,17 +65,6 @@
 		</nav>
 
 		<div class="ml-auto flex items-center gap-2">
-			{#if onupload}
-				<button
-					type="button"
-					class="inline-flex h-9 items-center gap-2 rounded-xl bg-status-planned px-3 text-sm font-medium text-white shadow-glow transition-colors hover:bg-status-idea"
-					onclick={onupload}
-					aria-label="Feltöltés"
-				>
-					<Upload class="h-4 w-4" />
-					<span class="hidden lg:inline">Feltöltés</span>
-				</button>
-			{/if}
 			<button
 				type="button"
 				class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface-1 text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
