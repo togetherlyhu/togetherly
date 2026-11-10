@@ -16,7 +16,7 @@
 	const aggregateProgress = $derived(
 		totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
 	);
-	const visible = $derived(totalCount > 0);
+	const visible = true;
 </script>
 
 {#if visible}
@@ -46,7 +46,9 @@
 			<Upload class="absolute h-3.5 w-3.5 text-status-planned" />
 		</span>
 		<span class="text-sm font-medium text-text-primary">
-			{#if activeCount > 0}
+			{#if totalCount === 0}
+				Feltöltés
+			{:else if activeCount > 0}
 				Feltöltés {completedCount}/{totalCount}
 			{:else}
 				{completedCount} kész
