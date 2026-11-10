@@ -71,6 +71,12 @@
 			.filter((u) => u && u.status === 'completed' && u.fileId)
 			.map((u) => u!.fileId as string)
 	);
+	const uploadsActive = $derived(
+		uploadIds.some((id) => {
+			const u = $uploadQueue.find((x) => x.id === id);
+			return !u || u.status !== 'completed';
+		})
+	);
 </script>
 
 <svelte:head>
@@ -213,8 +219,8 @@
 			</div>
 
 			<div class="actions">
-				<AnimatedButton type="submit" variant="primary" loading={submitting}>
-					Mentés ♥
+				<AnimatedButton type="submit" variant="primary" loading={submitting} disabled={uploadsActive}>
+					{uploadsActive ? 'Feltöltés folyamatban...' : 'Mentés ♥'}
 				</AnimatedButton>
 				<AnimatedButton href="/dashboard/dates/{data.dateId}" variant="secondary">
 					Mégsem

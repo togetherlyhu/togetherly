@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { X, ChevronLeft, ChevronRight, Download } from 'lucide-svelte';
+	import { X, ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-svelte';
 	import { fade } from 'svelte/transition';
 	import { popIn } from '$lib/motion/transitions';
 	import { cn } from '$lib/utils/cn';
@@ -24,6 +24,36 @@
 	let { items, index = $bindable(0), open, onClose, onIndexChange, ondownload }: Props = $props();
 
 	let dialogRef: HTMLDivElement | undefined = $state();
+	let videoUrl = $state<string | null>(null);
+	let videoLoading = $state(false);
+
+	async function loadVideoUrl(item: Item) {
+		videoUrl = null;
+		videoLoading = true;
+		try {
+			let res = await fetch(`/api/files/${item.id}/url?variant=transcoded`);
+			if (res.ok) {
+				const d = await res.json();
+				if (d.url) { videoUrl = d.url; videoLoading = false; return; }
+			}
+			res = await fetch(`/api/files/${item.id}/url?variant=original`);
+			if (res.ok) {
+				const d = await res.json();
+				if (d.url) videoUrl = d.url;
+			}
+		} catch {}
+		videoLoading = false;
+	}
+
+	$effect(() => {
+		if (!open || !current) return;
+		if (current.mimeType.startsWith('video/')) {
+			loadVideoUrl(current);
+		} else {
+			videoUrl = null;
+			videoLoading = false;
+		}
+	});
 
 	function prev() {
 		if (index > 0) {
@@ -79,15 +109,23 @@
 			{#key current.id}
 				<div class="flex max-h-[75vh] w-full items-center justify-center" in:popIn={{ duration: 250 }}>
 					{#if current.mimeType.startsWith('video/')}
-						<video
-							class="max-h-[75vh] max-w-full rounded-lg bg-black"
-							controls
-							autoplay
-							preload="metadata"
-							src={current.url}
-						>
-							<track kind="captions" />
-						</video>
+						{#if videoLoading}
+							<div class="flex h-32 w-32 items-center justify-center text-white">
+								<Loader2 class="h-8 w-8 animate-spin" />
+							</div>
+						{:else if videoUrl}
+							<video
+								class="max-h-[75vh] max-w-full rounded-lg bg-black"
+								controls
+								autoplay
+								preload="metadata"
+								src={videoUrl}
+							>
+								<track kind="captions" />
+							</video>
+						{:else}
+							<p class="text-white">Nem sikerült betölteni a videót.</p>
+						{/if}
 					{:else}
 						<img
 							src={current.url}
