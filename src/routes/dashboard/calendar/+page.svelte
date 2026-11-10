@@ -10,6 +10,8 @@
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
 	import IconButton from '$lib/components/ui/IconButton.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
+	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { todayIsoDate } from '$lib/utils/date';
@@ -165,12 +167,13 @@
 	<FloatingHeart />
 
 	<div class="container">
-		<header class="header">
-			<div class="logo">
-				<CalendarIcon class="h-6 w-6 text-blush-500" />
-				<span class="font-serif text-xl font-bold text-ink-900">Naptár</span>
-			</div>
-		</header>
+		<Breadcrumb
+			items={[
+				{ label: 'Kezelőpult', href: '/dashboard' },
+				{ label: 'Naptár' }
+			]}
+		/>
+		<PageHeader title="Naptár" subtitle="A közös randik áttekintése" />
 
 		<div
 			class="calendar-wrapper"
