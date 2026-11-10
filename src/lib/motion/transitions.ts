@@ -19,13 +19,11 @@ export interface SlideFadeParams {
  * based on navigation intent, so this is a small custom transition.
  */
 export function slideFade(_node: Element, params: SlideFadeParams): TransitionConfig {
-	const { direction, duration = DURATION_MS.slow, distance = 48 } = params;
+	const { direction, duration = DURATION_MS.slow, distance = 32 } = params;
 	return {
 		duration,
 		easing: quintOut,
 		css: (t, u) => `
-			position: absolute;
-			inset: 0;
 			transform: translateX(${direction * distance * u}px);
 			opacity: ${t};
 		`

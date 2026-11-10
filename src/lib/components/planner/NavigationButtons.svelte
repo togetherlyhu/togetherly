@@ -24,7 +24,7 @@
 </script>
 
 <div
-	class="sticky bottom-0 z-sticky border-t border-border-subtle/70 bg-surface-1/80 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] backdrop-blur-lg sm:px-8"
+	class="fixed inset-x-0 bottom-0 z-sticky border-t border-border-subtle/70 bg-surface-1/90 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] backdrop-blur-lg sm:px-8"
 >
 	<div class="mx-auto flex max-w-2xl items-center justify-between gap-4">
 		{#if showPrev}

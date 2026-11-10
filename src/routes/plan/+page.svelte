@@ -168,7 +168,7 @@
 			</div>
 		</header>
 
-		<main class="flex flex-1 items-center justify-center px-4 pt-4 pb-8 sm:px-8">
+		<main class="flex flex-1 items-center justify-center px-4 pt-4 pb-28 sm:px-8">
 			<form
 				bind:this={formEl}
 				method="POST"
@@ -222,9 +222,9 @@
 				<input type="hidden" name="notes" value={planner.answers.notes ?? ''} />
 				<input type="hidden" name="title" value={planner.answers.title ?? ''} />
 
-				<div class="relative min-h-[480px]">
+				<div class="grid min-h-[480px]">
 					{#key planner.stepIndex}
-						<div transition:slideFade={{ direction: planner.direction }}>
+						<div class="col-start-1 row-start-1" transition:slideFade={{ direction: planner.direction }}>
 							{#if planner.currentStepId === 'dateType'}
 								<QuestionCard
 									title={QUESTION_COPY.dateType.title}
