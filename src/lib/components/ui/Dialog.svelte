@@ -16,12 +16,44 @@
 
 	const titleId = `dialog-title-${crypto.randomUUID()}`;
 
+	let dialogRef: HTMLDivElement | undefined = $state();
+
 	$effect(() => {
 		if (!open || typeof document === 'undefined') return;
 		const previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
+
+		// Focus first focusable element
+		setTimeout(() => {
+			const focusable = dialogRef?.querySelector<HTMLElement>(
+				'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+			);
+			focusable?.focus();
+		}, 0);
+
+		function handleTab(e: KeyboardEvent) {
+			if (e.key !== 'Tab' || !dialogRef) return;
+			const focusables = Array.from(
+				dialogRef.querySelectorAll<HTMLElement>(
+					'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+				)
+			).filter((el) => !el.hasAttribute('disabled'));
+			if (focusables.length === 0) return;
+			const first = focusables[0];
+			const last = focusables[focusables.length - 1];
+			if (e.shiftKey && document.activeElement === first) {
+				e.preventDefault();
+				last.focus();
+			} else if (!e.shiftKey && document.activeElement === last) {
+				e.preventDefault();
+				first.focus();
+			}
+		}
+
+		document.addEventListener('keydown', handleTab);
 		return () => {
 			document.body.style.overflow = previousOverflow;
+			document.removeEventListener('keydown', handleTab);
 		};
 	});
 
@@ -43,10 +75,11 @@
 		></button>
 
 		<div
+			bind:this={dialogRef}
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby={titleId}
-			class="relative w-full max-w-md rounded-t-2xl bg-[var(--surface-elevated)] p-6 shadow-card sm:rounded-2xl sm:p-8"
+			class="relative w-full max-w-md rounded-2xl bg-surface-2 p-6 shadow-card sm:p-8"
 			transition:popIn
 		>
 			<button

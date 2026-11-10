@@ -530,7 +530,7 @@
 
 	.stat-detail {
 		font-size: 0.7rem;
-		color: var(--text-dim);
+		color: var(--text-muted);
 		margin-top: 0.125rem;
 	}
 
@@ -589,7 +589,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: var(--text-dim);
+		color: var(--text-muted);
 		border-bottom: 1px solid var(--border);
 	}
 
@@ -637,7 +637,7 @@
 	.file-mime {
 		display: block;
 		font-size: 0.7rem;
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.couple-name {
@@ -646,7 +646,7 @@
 	}
 
 	.text-dim {
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.row-actions {
@@ -669,7 +669,7 @@
 	}
 
 	.icon-btn.warning {
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.icon-btn.warning:hover {
@@ -678,7 +678,7 @@
 	}
 
 	.icon-btn.danger {
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.icon-btn.danger:hover {
@@ -689,7 +689,7 @@
 	.empty-state {
 		text-align: center;
 		padding: 3rem 1rem !important;
-		color: var(--text-dim);
+		color: var(--text-muted);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -730,7 +730,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.detail-value {
