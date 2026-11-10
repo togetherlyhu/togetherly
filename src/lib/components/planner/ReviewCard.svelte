@@ -23,18 +23,18 @@
 		<div class="flex items-center gap-2.5">
 			{#if Icon}
 				<span
-					class="flex h-9 w-9 items-center justify-center rounded-xl bg-blush-100 text-blush-700"
+					class="flex h-9 w-9 items-center justify-center rounded-xl bg-status-planned-muted text-status-planned"
 				>
 					<Icon class="h-4 w-4" aria-hidden="true" />
 				</span>
 			{/if}
-			<h3 class="font-serif text-lg text-ink-900">{title}</h3>
+			<h3 class="font-serif text-lg text-text-primary">{title}</h3>
 		</div>
 		<button
 			type="button"
 			onclick={onEdit}
 			aria-label="{title} szerkesztése"
-			class="flex h-9 w-9 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-mist-100 hover:text-blush-600"
+			class="flex h-9 w-9 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned"
 		>
 			<Pencil class="h-4 w-4" aria-hidden="true" />
 		</button>
@@ -42,8 +42,8 @@
 	<dl class="grid gap-1.5">
 		{#each items as item (item.label)}
 			<div class="flex items-baseline justify-between gap-4 text-sm">
-				<dt class="text-ink-400">{item.label}</dt>
-				<dd class="text-right font-medium text-ink-900">{item.value}</dd>
+				<dt class="text-text-muted">{item.label}</dt>
+				<dd class="text-right font-medium text-text-primary">{item.value}</dd>
 			</div>
 		{/each}
 	</dl>

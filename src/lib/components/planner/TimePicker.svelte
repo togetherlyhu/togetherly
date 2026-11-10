@@ -32,7 +32,7 @@
 	<button
 		type="button"
 		onclick={toggleExact}
-		class="inline-flex items-center gap-2 text-sm font-medium text-blush-600 transition-colors hover:text-blush-700"
+		class="inline-flex items-center gap-2 text-sm font-medium text-status-planned transition-colors hover:text-status-idea"
 	>
 		<Clock class="h-4 w-4" aria-hidden="true" />
 		{showExact ? 'Pontos időpont elrejtése' : 'Megadnék pontos időpontot is'}
@@ -43,7 +43,7 @@
 			type="time"
 			value={exact ?? ''}
 			oninput={(event) => onExactChange((event.currentTarget as HTMLInputElement).value || null)}
-			class="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+			class="w-full rounded-2xl border border-border-subtle bg-surface-1 px-4 py-3 text-base text-text-primary shadow-soft focus:border-status-planned focus:outline-none"
 		/>
 	{/if}
 </div>

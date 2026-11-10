@@ -91,15 +91,15 @@
 </script>
 
 <div
-	class="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-card"
+	class="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface-1 p-5 shadow-card"
 >
 	<div class="mb-4 flex items-center justify-between">
 		<IconButton icon={ChevronLeft} label="Előző hónap" size="sm" onclick={goToPrevMonth} />
-		<p class="font-serif text-lg text-ink-900">{MONTH_NAMES[viewMonth]} {viewYear}</p>
+		<p class="font-serif text-lg text-text-primary">{MONTH_NAMES[viewMonth]} {viewYear}</p>
 		<IconButton icon={ChevronRight} label="Következő hónap" size="sm" onclick={goToNextMonth} />
 	</div>
 
-	<div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-ink-400">
+	<div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-text-muted">
 		{#each WEEKDAY_LABELS as label (label)}
 			<span class="py-1">{label}</span>
 		{/each}
@@ -116,12 +116,12 @@
 					onclick={() => onSelect(toIso(viewYear, viewMonth, day))}
 					class={cn(
 						'flex h-10 w-10 items-center justify-center rounded-xl text-sm font-medium transition-[background-color,color,transform] duration-200',
-						'disabled:cursor-not-allowed disabled:text-ink-400/50',
+						'disabled:cursor-not-allowed disabled:text-text-muted/50',
 						isSelected(day)
-							? 'scale-105 bg-gradient-to-b from-blush-500 to-blush-600 text-white shadow-glow'
+							? 'scale-105 bg-gradient-to-b from-status-planned to-status-idea text-white shadow-glow'
 							: isToday(day)
-								? 'border border-blush-300 text-blush-700 hover:bg-blush-50'
-								: 'text-ink-900 hover:bg-blush-50 active:scale-95'
+								? 'border border-border-strong text-status-planned hover:bg-surface-2'
+								: 'text-text-primary hover:bg-surface-2 active:scale-95'
 					)}
 				>
 					{day}
