@@ -19,6 +19,7 @@
 	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { cn } from '$lib/utils/cn';
+	import { fly } from 'svelte/transition';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -334,8 +335,8 @@
 						</div>
 					</AnimatedCard>
 				{:else}
-					{#each filteredDates as date (date.id)}
-						<a href="/dashboard/dates/{date.id}" class="date-link">
+					{#each filteredDates as date, i (date.id)}
+						<a href="/dashboard/dates/{date.id}" class="date-link" in:fly={{ y: 12, duration: 300, delay: i * 40 }}>
 							<AnimatedCard>
 								<div class="date-card">
 									<div class="date-header">
