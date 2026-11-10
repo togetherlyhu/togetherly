@@ -58,8 +58,8 @@
 	class={cn(
 		'relative rounded-2xl border-2 border-dashed transition-all duration-200',
 		isDragging
-			? 'border-blush-400 bg-blush-50/50 scale-[1.01]'
-			: 'border-mist-200 hover:border-blush-300 hover:bg-mist-50/50',
+			? 'border-status-planned bg-status-planned-muted scale-[1.01]'
+			: 'border-border-subtle hover:border-border-strong hover:bg-surface-2/50',
 		className
 	)}
 	ondragenter={handleDragEnter}
@@ -74,10 +74,10 @@
 	{/if}
 
 	{#if isDragging}
-		<div class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-blush-500/10 backdrop-blur-sm">
+		<div class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-status-planned/10 backdrop-blur-sm">
 			<div class="text-center">
-				<p class="text-lg font-medium text-blush-600">Drop files here</p>
-				<p class="mt-1 text-sm text-blush-400">Images and videos</p>
+				<p class="text-lg font-medium text-status-planned">Drop files here</p>
+				<p class="mt-1 text-sm text-status-planned/70">Images and videos</p>
 			</div>
 		</div>
 	{/if}

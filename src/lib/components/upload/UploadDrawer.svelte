@@ -4,6 +4,7 @@
 	import FileDropZone from './FileDropZone.svelte';
 	import UploadItem from './UploadItem.svelte';
 	import { uploadQueue, addToQueue, removeCompleted, uploadingCount } from '$lib/client/upload';
+	import { cn } from '$lib/utils/cn';
 
 	let {
 		open = $bindable(false),
@@ -46,6 +47,9 @@
 	const totalCount = $derived($uploadQueue.length);
 	const hasActiveUploads = $derived($uploadingCount > 0);
 	const hasCompleted = $derived(completedCount > 0);
+	const aggregateProgress = $derived(
+		totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
+	);
 </script>
 
 <input
@@ -59,20 +63,20 @@
 
 <Drawer bind:open title="Feltöltés">
 	<div class="flex flex-col gap-4">
-		<FileDropZone ondrop={handleDrop} class="min-h-[140px]">
+		<FileDropZone ondrop={handleDrop} class="min-h-[120px]">
 			<button
 				type="button"
-				class="flex min-h-[140px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-0 bg-transparent p-6 text-center"
+				class="flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-2xl border-0 bg-transparent p-6 text-center"
 				onclick={triggerFileInput}
 			>
-				<div class="flex h-12 w-12 items-center justify-center rounded-full bg-blush-100">
-					<Plus class="h-6 w-6 text-blush-500" />
+				<div class="flex h-12 w-12 items-center justify-center rounded-full bg-status-planned-muted">
+					<Plus class="h-6 w-6 text-status-planned" />
 				</div>
 				<div>
-					<p class="text-sm font-medium text-ink-700">
+					<p class="text-sm font-medium text-text-primary">
 						Húzd ide a fájlokat vagy kattints a tallózáshoz
 					</p>
-					<p class="mt-1 text-xs text-ink-400">
+					<p class="mt-1 text-xs text-text-muted">
 						Képek (JPEG, PNG, HEIC) és videók (MP4, MOV)
 					</p>
 				</div>
@@ -81,23 +85,34 @@
 
 		{#if totalCount > 0}
 			<div class="flex items-center justify-between">
-				<span class="text-sm font-medium text-ink-700">
+				<span class="text-sm font-medium text-text-primary">
 					{#if hasActiveUploads}
 						Feltöltés... ({completedCount}/{totalCount})
 					{:else}
 						{completedCount}/{totalCount} fájl
 					{/if}
 				</span>
-				{#if hasCompleted}
-					<button
-						type="button"
-						class="text-xs font-medium text-blush-500 hover:text-blush-600"
-						onclick={removeCompleted}
-					>
-						Befejezettek törlése
-					</button>
-				{/if}
+				<div class="flex items-center gap-2">
+					{#if hasCompleted}
+						<button
+							type="button"
+							class="text-xs font-medium text-status-planned hover:text-status-idea"
+							onclick={removeCompleted}
+						>
+							Befejezettek törlése
+						</button>
+					{/if}
+				</div>
 			</div>
+
+			{#if hasActiveUploads}
+				<div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+					<div
+						class="h-full rounded-full bg-gradient-to-r from-status-planned to-status-idea transition-all duration-300 ease-out"
+						style:width="{aggregateProgress}%"
+					></div>
+				</div>
+			{/if}
 
 			<div class="flex flex-col gap-1">
 				{#each $uploadQueue as item (item.id)}

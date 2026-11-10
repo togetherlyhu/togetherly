@@ -1,0 +1,152 @@
+<script lang="ts">
+	import { X, ChevronLeft, ChevronRight, Download } from 'lucide-svelte';
+	import { fade } from 'svelte/transition';
+	import { popIn } from '$lib/motion/transitions';
+	import { cn } from '$lib/utils/cn';
+	import ImagePreview from './ImagePreview.svelte';
+
+	interface Item {
+		id: string;
+		url: string;
+		name: string;
+		mimeType: string;
+	}
+
+	interface Props {
+		items: Item[];
+		index: number;
+		open: boolean;
+		onClose: () => void;
+		onIndexChange?: (index: number) => void;
+		ondownload?: (item: Item) => void;
+	}
+
+	let { items, index = $bindable(0), open, onClose, onIndexChange, ondownload }: Props = $props();
+
+	let dialogRef: HTMLDivElement | undefined = $state();
+
+	function prev() {
+		if (index > 0) {
+			index -= 1;
+			onIndexChange?.(index);
+		}
+	}
+
+	function next() {
+		if (index < items.length - 1) {
+			index += 1;
+			onIndexChange?.(index);
+		}
+	}
+
+	function handleKeydown(e: KeyboardEvent) {
+		if (!open) return;
+		if (e.key === 'Escape') onClose();
+		else if (e.key === 'ArrowLeft') prev();
+		else if (e.key === 'ArrowRight') next();
+	}
+
+	const current = $derived(items[index]);
+
+	$effect(() => {
+		if (!open || typeof document === 'undefined') return;
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		return () => {
+			document.body.style.overflow = prevOverflow;
+		};
+	});
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+{#if open && current}
+	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+	<div
+		class="fixed inset-0 z-modal flex items-center justify-center bg-ink-900/90 backdrop-blur-sm p-4"
+		onclick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+		transition:fade={{ duration: 200 }}
+		role="dialog"
+		aria-modal="true"
+		aria-label="Kép előnézet"
+		tabindex="-1"
+	>
+			<div
+			bind:this={dialogRef}
+			class="relative flex max-h-full max-w-5xl flex-col items-center gap-3"
+			transition:popIn
+		>
+			{#key current.id}
+				<div class="flex max-h-[75vh] w-full items-center justify-center" in:popIn={{ duration: 250 }}>
+					{#if current.mimeType.startsWith('video/')}
+						<video
+							class="max-h-[75vh] max-w-full rounded-lg bg-black"
+							controls
+							autoplay
+							preload="metadata"
+							src={current.url}
+						>
+							<track kind="captions" />
+						</video>
+					{:else}
+						<img
+							src={current.url}
+							alt={current.name}
+							class="max-h-[75vh] max-w-full rounded-lg object-contain"
+						/>
+					{/if}
+				</div>
+			{/key}
+
+			<div class="flex w-full items-center justify-between gap-3 text-white">
+				<span class="text-xs opacity-70">{index + 1} / {items.length}</span>
+				<span class="truncate text-sm font-medium">{current.name}</span>
+				<div class="flex items-center gap-2">
+					{#if index > 0}
+						<button
+							type="button"
+							class="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"
+							onclick={prev}
+							aria-label="Előző"
+						>
+							<ChevronLeft class="h-4 w-4" />
+						</button>
+					{:else}
+						<span class="h-9 w-9"></span>
+					{/if}
+					{#if ondownload}
+						<button
+							type="button"
+							class="flex h-9 items-center gap-1.5 rounded-full bg-white/15 px-3 text-sm transition-colors hover:bg-white/25"
+							onclick={() => ondownload(current)}
+						>
+							<Download class="h-4 w-4" />
+							Letöltés
+						</button>
+					{/if}
+					{#if index < items.length - 1}
+						<button
+							type="button"
+							class="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"
+							onclick={next}
+							aria-label="Következő"
+						>
+							<ChevronRight class="h-4 w-4" />
+						</button>
+					{:else}
+						<span class="h-9 w-9"></span>
+					{/if}
+				</div>
+			</div>
+
+			<button
+				type="button"
+				class="absolute -top-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+				onclick={onClose}
+				aria-label="Bezárás"
+			>
+				<X class="h-4 w-4" />
+			</button>
+		</div>
+	</div>
+{/if}

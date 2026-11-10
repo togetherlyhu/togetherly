@@ -147,7 +147,7 @@
 		position: relative;
 		overflow: hidden;
 		border-radius: 0.75rem;
-		background: var(--bg-secondary, #f1f5f9);
+		background: var(--surface-2);
 	}
 
 	.blur-placeholder {
@@ -170,7 +170,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--text-muted, #94a3b8);
+		color: var(--text-muted);
 	}
 
 	.error-state {
@@ -179,12 +179,12 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--bg-secondary, #f1f5f9);
+		background: var(--surface-2);
 	}
 
 	.error-text {
 		font-size: 0.75rem;
-		color: var(--text-muted, #94a3b8);
+		color: var(--text-muted);
 	}
 
 	.preview-image {

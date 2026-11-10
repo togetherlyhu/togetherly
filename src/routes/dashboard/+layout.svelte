@@ -5,6 +5,7 @@
 	import BottomTabBar from '$lib/components/navigation/BottomTabBar.svelte';
 	import UploadTrigger from '$lib/components/upload/UploadTrigger.svelte';
 	import UploadDrawer from '$lib/components/upload/UploadDrawer.svelte';
+	import UploadProgressPill from '$lib/components/upload/UploadProgressPill.svelte';
 	import { resumePersistedUploads, onFilesChanged } from '$lib/client/upload';
 	import { onMount } from 'svelte';
 	import type { LayoutData } from './$types';
@@ -32,3 +33,4 @@
 <BottomTabBar isAdmin={data.isAdmin} />
 <UploadTrigger onclick={() => (uploadDrawerOpen = true)} />
 <UploadDrawer bind:open={uploadDrawerOpen} />
+<UploadProgressPill onclick={() => (uploadDrawerOpen = true)} />
