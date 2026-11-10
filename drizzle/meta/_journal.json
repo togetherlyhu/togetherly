@@ -92,6 +92,13 @@
       "when": 1794306304088,
       "tag": "0013_admin_roles",
       "breakpoints": true
+	},
+	{
+	  "idx": 13,
+	  "version": "7",
+	  "when": 1794324000000,
+	  "tag": "0014_seed_changelog_entries",
+	  "breakpoints": true
     }
   ]
 }

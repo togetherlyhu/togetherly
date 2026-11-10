@@ -563,6 +563,8 @@ Multi-stage build:
 1. **Builder** — `oven/bun:1` alapú, függőségek telepítése és build
 2. **Runner** — `oven/bun:1-slim` alapú, csak a szükséges fájlok
 
+Az alkalmazás 50 MiB-os kérésméret-korláttal indul (`BODY_SIZE_LIMIT`), hogy a proxyn keresztüli multipart feltöltések nagyobb fájlrészekkel is működjenek. Ez a HTTP-kérés, nem a teljes fájl méretét korlátozza: a képek méretét továbbra is a `MAX_IMAGE_SIZE_MB` (alapértelmezés: 10 MiB), a videókét a `MAX_VIDEO_SIZE_MB` (alapértelmezés: 100 MiB) szabályozza. Ha a `MULTIPART_PART_SIZE_MB` értékét növeled, állítsd a `BODY_SIZE_LIMIT` értékét is a fájlrész méreténél nagyobbra.
+
 Health check: `GET /api/health` minden 30 másodpercben.
 
 ### Admin felület

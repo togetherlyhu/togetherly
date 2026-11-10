@@ -4,6 +4,67 @@
 
 ---
 
+## v0.2.0 — Újratervezett felület, médiafolyamatok és admin eszközök
+
+**Dátum:** 2026. november 10.
+
+Ez a kiadás a Togetherly alkalmazás teljes felületi alapját egységesíti, kibővíti a galéria és feltöltés folyamatát, valamint jelentősen fejleszti az adminisztrációs eszközöket. A változások 49 commitban, 166 fájlt érintve készültek el.
+
+### ✨ Új funkciók
+
+#### Galéria és médiafeltöltés
+
+- Új, központi feltöltési sor kezeli a folyamatban lévő fájlokat a galériában és az emlékek oldalán is
+- Új galériaoldal idővonal szerinti csoportosítással, tömeges kijelöléssel és oldal szintű drag-and-drop feltöltéssel
+- Új Lightbox nézet képekhez és videókhoz, navigációval, letöltéssel, számlálóval és stabil sötét hátterű fedőréteggel
+- Új MediaGrid, ImagePreview, fájl-előnézet, kukafiók és feltöltési állapot jelző komponensek
+- A feltöltési folyamat támogatja az indítást, folytatást, megszakítást, újrapróbálást és feldolgozási állapot lekérdezését
+- A háttérrendszer fájlvalidálást, képfeldolgozást, videófeldolgozást, feldolgozási sort, tárhelykvótát és R2-alapú fájlkezelést kapott
+
+#### Tervező és dashboard
+
+- A randitervező lépései új, függőleges áttűnéssel és késleltetett kérdéskártya-megjelenéssel váltanak
+- A naptár a rendelkezésre álló szélességet tölti ki, a cellák aránya és a lépések magassága kiegyensúlyozottabb lett
+- Új visszaszámláló, aktivitási statisztika és kapcsolat-idővonal jelenik meg a dashboardon és a randi részletein
+- Új PageHeader, Breadcrumb, EmptyState, Timeline, Skeleton, StatusBadge és Section építőelemek javítják az oldalak következetességét
+- Új parancspaletta gyors navigációt biztosít az adminisztrációban
+
+#### Adminisztráció
+
+- Új admin felhasználókezelő oldal szerepkiosztással és jogosultságkezeléssel
+- Új analitikai oldal felhasználói és párstatisztikákkal
+- Új meghívókezelő oldal a hitelesítő kódok áttekintéséhez
+- Új rendszerállapot oldal az alkalmazás egészségének ellenőrzéséhez
+- Új admin fájlkezelő, globális keresés és CSV export a naplóbejegyzésekhez
+- Az admin irányítópult, oldalsáv és mobil navigáció új vizuális rendszert kapott
+
+### 🎨 Felület és hozzáférhetőség
+
+- A hardkódolt színek design tokenekre cserélődtek az auth, dashboard, admin, galéria, randi, changelog és közös UI komponensekben
+- A sötét módhoz tartozó színek és felületek egységesen tokenalapúak
+- A publikus randioldal Open Graph metaadatokat kapott, a sitemap pedig frissült
+- Az auth ellenőrzésben konfetti visszajelzés, a galéria Lightboxban animált átmenetek készültek
+- A Dialog fókuszcsapdát kapott; a Svelte hozzáférhetőségi és fordítási figyelmeztetéseket megszüntettük
+
+### 🐛 Javítások és megbízhatóság
+
+- A feltöltési sor most a befejezés után is tovább dolgozza fel a várakozó fájlokat; a 429 válaszok esetén visszalépéses újrapróbálást használ
+- Az alapértelmezett feltöltési limit 10-ről 60 kérés/percre nőtt
+- A videó-előnézetek, a memóriaoldali feltöltések és a Lightbox navigációja javult
+- A galéria oldalanként 32 elemet jelenít meg 30 helyett
+- A törlés ikonra kattintás nem nyitja meg többé a kapcsolódó fiókot
+- A feltöltési folyamatjelző helye módosult, így nem takarja ki az értesítéseket
+- A navigáció és a tartalom közötti függőleges tér, valamint a naptár és a tervező vizuális elrendezése finomodott
+
+### 🔧 Technikai változások
+
+- Új adatbázis-migrációk készültek a fájl- és feltöltési munkamenetekhez, a nullable entitástípushoz, az R2 átálláshoz és az admin szerepkörökhöz
+- Új fájl-, feltöltés- és admin API végpontok támogatják a kliensoldali felületet
+- A Docker build és a környezeti konfiguráció frissült; R2 törlő segédprogram is készült
+- A changelog felület is megkapta az új EmptyState és design token alapú megjelenést
+
+---
+
 ## v0.1.2 — Kódminőség és lint javítások
 
 **Dátum:** 2026. július
