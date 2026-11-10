@@ -475,7 +475,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.25rem;
-		color: var(--text-dim, #94a3b8);
+		color: var(--text-muted, #94a3b8);
 	}
 
 	.video-ext {
@@ -572,12 +572,12 @@
 		gap: 0.5rem;
 		padding: 3rem 1rem;
 		text-align: center;
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.empty-hint {
 		font-size: 0.8rem;
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.pagination {
@@ -641,7 +641,7 @@
 
 	.page-dots {
 		font-size: 0.8rem;
-		color: var(--text-dim);
+		color: var(--text-muted);
 		padding: 0 0.25rem;
 	}
 

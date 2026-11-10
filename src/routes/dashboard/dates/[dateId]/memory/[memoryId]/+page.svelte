@@ -421,7 +421,7 @@
 		align-items: center;
 		justify-content: center;
 		background: var(--bg-secondary, #f1f5f9);
-		color: var(--text-dim, #94a3b8);
+		color: var(--text-muted, #94a3b8);
 	}
 
 	.photo-delete-form {
@@ -476,7 +476,7 @@
 		align-items: center;
 		justify-content: center;
 		background: var(--bg-secondary, #f1f5f9);
-		color: var(--text-dim, #94a3b8);
+		color: var(--text-muted, #94a3b8);
 	}
 
 	.preview-remove {

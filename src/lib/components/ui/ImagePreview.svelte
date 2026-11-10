@@ -170,7 +170,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--text-dim, #94a3b8);
+		color: var(--text-muted, #94a3b8);
 	}
 
 	.error-state {
@@ -184,7 +184,7 @@
 
 	.error-text {
 		font-size: 0.75rem;
-		color: var(--text-dim, #94a3b8);
+		color: var(--text-muted, #94a3b8);
 	}
 
 	.preview-image {

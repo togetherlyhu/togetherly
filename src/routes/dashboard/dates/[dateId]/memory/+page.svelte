@@ -2,6 +2,8 @@
 	import { enhance } from '$app/forms';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
+	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import FileDropZone from '$lib/components/upload/FileDropZone.svelte';
 	import { addToQueue, uploadQueue } from '$lib/client/upload';
@@ -62,22 +64,13 @@
 	<FloatingHeart count={4} mode="ambient" />
 
 	<div class="container">
-		<header class="header">
-			<a href="/dashboard/dates/{data.dateId}" class="back-link">
-				<ArrowLeft class="h-5 w-5" />
-				Vissza a randihoz
-			</a>
-		</header>
-
-		<div class="title-section">
-			<span
-				class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blush-400 to-rosegold-500 text-white shadow-glow"
-			>
-				<Heart class="h-8 w-8" strokeWidth={2} />
-			</span>
-			<h1 class="title">Emlék hozzáadása</h1>
-			<p class="subtitle">{data.dateTitle ?? 'Randi'}</p>
-		</div>
+		<Breadcrumb
+			items={[
+				{ label: 'Kezelőpult', href: '/dashboard' },
+				{ label: 'Emlék hozzáadása' }
+			]}
+		/>
+		<PageHeader title="Emlék hozzáadása" subtitle={data.dateTitle ?? 'Randi'} />
 
 		{#if form?.error}
 			<div class="error">{form.error}</div>
@@ -393,7 +386,7 @@
 		align-items: center;
 		justify-content: center;
 		background: var(--bg-secondary, #f1f5f9);
-		color: var(--text-dim, #94a3b8);
+		color: var(--text-muted, #94a3b8);
 	}
 
 	.preview-remove {
