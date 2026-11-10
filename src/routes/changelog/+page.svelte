@@ -6,6 +6,7 @@
 	import ChangelogCard from '$lib/components/changelog/ChangelogCard.svelte';
 	import VersionTimeline from '$lib/components/changelog/VersionTimeline.svelte';
 	import { ArrowDown, ArrowLeft, Sparkles, List, Clock } from 'lucide-svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -44,12 +45,10 @@
 
 	<div class="changelog-container">
 		{#if data.entries.length === 0}
-			<AnimatedCard>
-				<div class="empty-state">
-					<p class="text-lg font-medium text-ink-600">Még nincsenek publikus bejegyzések.</p>
-					<p class="text-sm text-ink-400">Hamarosan érkeznek az első frissítések!</p>
-				</div>
-			</AnimatedCard>
+			<EmptyState
+				title="Még nincsenek publikus bejegyzések"
+				description="Hamarosan érkeznek az első frissítések!"
+			/>
 		{:else}
 			<div class="view-toggle">
 				<button
@@ -160,11 +159,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.25rem;
-	}
-
-	.empty-state {
-		text-align: center;
-		padding: 2rem;
 	}
 
 	.view-toggle {
