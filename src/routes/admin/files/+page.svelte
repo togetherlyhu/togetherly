@@ -324,14 +324,14 @@
 										<form method="POST" action="?/deleteFile" use:enhance>
 											<input type="hidden" name="fileId" value={file.id} />
 											<input type="hidden" name="permanent" value="true" />
-											<button type="submit" class="icon-btn danger" title="Végleges törlés">
+											<button type="submit" class="icon-btn danger" title="Végleges törlés" onclick={(e) => e.stopPropagation()}>
 												<Trash2 class="h-3.5 w-3.5" />
 											</button>
 										</form>
 									{:else}
 										<form method="POST" action="?/deleteFile" use:enhance>
 											<input type="hidden" name="fileId" value={file.id} />
-											<button type="submit" class="icon-btn warning" title="Lomtárba helyezés">
+											<button type="submit" class="icon-btn warning" title="Lomtárba helyezés" onclick={(e) => e.stopPropagation()}>
 												<Trash2 class="h-3.5 w-3.5" />
 											</button>
 										</form>
