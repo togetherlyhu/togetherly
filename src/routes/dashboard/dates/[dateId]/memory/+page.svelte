@@ -222,43 +222,6 @@
 		margin: 0 auto;
 	}
 
-	.header {
-		margin-bottom: 1.5rem;
-	}
-
-	.back-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		color: var(--text-secondary);
-		text-decoration: none;
-		font-size: 0.9rem;
-		transition: color 0.2s;
-	}
-
-	.back-link:hover {
-		color: var(--text-primary);
-	}
-
-	.title-section {
-		text-align: center;
-		margin-bottom: 1.5rem;
-	}
-
-	.title {
-		font-family: 'Instrument Serif', Georgia, serif;
-		font-size: 1.75rem;
-		font-weight: 700;
-		color: var(--text-primary);
-		margin: 0.75rem 0 0.25rem;
-	}
-
-	.subtitle {
-		font-size: 1rem;
-		color: var(--text-secondary);
-		margin: 0;
-	}
-
 	.error {
 		background: #fee;
 		color: var(--danger);

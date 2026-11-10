@@ -50,9 +50,9 @@
 
 {#if menuOpen}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div class="menu-backdrop" onclick={close}>
+	<div class="menu-backdrop" onclick={close} role="button" tabindex="0" aria-label="Menü bezárása" onkeydown={(e) => e.key === 'Escape' && close()}>
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-		<div class="menu-sheet" onclick={(e) => e.stopPropagation()}>
+		<div class="menu-sheet" onclick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Navigációs menü" tabindex="-1">
 			<div class="menu-handle"></div>
 			{#each navItems as item}
 				<a href={item.href} class="menu-item" class:active={activeTab === item.tab} onclick={close}>

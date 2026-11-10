@@ -52,11 +52,15 @@
 
 {#if moreOpen}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div class="fixed inset-0 z-modal md:hidden" onclick={() => (moreOpen = false)}>
+	<div class="fixed inset-0 z-modal md:hidden" onclick={() => (moreOpen = false)} role="button" tabindex="0" aria-label="Menü bezárása" onkeydown={(e) => e.key === 'Escape' && (moreOpen = false)}>
 		<div class="absolute inset-0 bg-ink-900/40 backdrop-blur-sm"></div>
 		<div
 			class="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-border-subtle bg-surface-1 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
 			onclick={(e) => e.stopPropagation()}
+			role="dialog"
+			aria-modal="true"
+			aria-label="További menüpontok"
+			tabindex="-1"
 		>
 			<div class="mx-auto mb-3 h-1 w-10 rounded-full bg-border-subtle"></div>
 			<div class="grid grid-cols-2 gap-2">
