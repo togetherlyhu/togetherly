@@ -63,7 +63,7 @@
 {#if open && current}
 	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
 	<div
-		class="fixed inset-0 z-modal flex items-center justify-center bg-ink-900/90 backdrop-blur-sm p-4"
+		class="fixed inset-0 z-modal flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
 		onclick={(e) => { if (e.target === e.currentTarget) onClose(); }}
 		transition:fade={{ duration: 200 }}
 		role="dialog"
