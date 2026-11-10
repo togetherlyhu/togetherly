@@ -380,7 +380,7 @@
 		position: relative;
 		min-height: 100vh;
 		background: var(--page-gradient);
-		padding: 2rem 1rem 5rem;
+		padding: 2rem 1rem 6rem;
 	}
 
 	.container {
@@ -398,7 +398,7 @@
 
 	.hero {
 		position: relative;
-		margin: -2rem -1rem 2rem;
+		margin: 0 -1rem 2rem;
 		padding-top: 0;
 	}
 
