@@ -7,6 +7,8 @@
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
+	import Timeline from '$lib/components/ui/Timeline.svelte';
+	import Section from '$lib/components/ui/Section.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
 	import { consumeToast } from '$lib/utils/toast';
@@ -26,7 +28,8 @@
 		Timer,
 		Pencil,
 		Trash2,
-		Image as ImageIcon
+		Image as ImageIcon,
+		BookHeart
 	} from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
@@ -319,6 +322,31 @@
 					</AnimatedCard>
 				</div>
 			{/each}
+		{/if}
+
+		{#if data.memories.length > 0}
+			<Section title="Idővonal" description="A randi és az emlékek kronológiája.">
+				<Timeline
+					items={[
+						{
+							id: data.date.id,
+							date: data.date.dateLabel,
+							title: data.date.title ?? 'Randi',
+							description: data.date.timeLabel,
+							icon: Calendar,
+							variant: 'date'
+						},
+						...data.memories.map((m) => ({
+							id: m.id,
+							date: new Date(m.createdAt).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' }),
+							title: m.favoriteMoment ?? 'Emlék',
+							description: m.notes ?? undefined,
+							icon: BookHeart,
+							variant: 'memory' as const
+						}))
+					]}
+				/>
+			</Section>
 		{/if}
 
 		{#if data.canAddMemory && data.date.status === 'completed'}
