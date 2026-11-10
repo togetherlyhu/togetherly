@@ -99,7 +99,7 @@
 			{/key}
 
 			<div class="flex w-full items-center justify-between gap-3 text-white">
-				<span class="text-xs opacity-70">{index + 1} / {items.length}</span>
+				<span class="shrink-0 text-xs opacity-70 whitespace-nowrap">{index + 1} / {items.length}</span>
 				<span class="truncate text-sm font-medium">{current.name}</span>
 				<div class="flex items-center gap-2">
 					{#if index > 0}

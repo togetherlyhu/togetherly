@@ -85,7 +85,7 @@
 
 		{#if totalCount > 0}
 			<div class="flex items-center justify-between">
-				<span class="text-sm font-medium text-text-primary">
+				<span class="whitespace-nowrap text-sm font-medium text-text-primary">
 					{#if hasActiveUploads}
 						Feltöltés... ({completedCount}/{totalCount})
 					{:else}
