@@ -368,24 +368,35 @@ async function startUpload(uploadId: string): Promise<void> {
 }
 
 async function initUpload(item: UploadItem): Promise<InitResponse> {
-	const response = await fetch('/api/upload/init', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({
-			fileName: item.file.name,
-			fileSize: item.file.size,
-			mimeType: item.file.type,
-			entityType: item.entityType,
-			entityId: item.entityId
-		})
-	});
+	const maxRetries = 5;
+	let attempt = 0;
+	while (true) {
+		const response = await fetch('/api/upload/init', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				fileName: item.file.name,
+				fileSize: item.file.size,
+				mimeType: item.file.type,
+				entityType: item.entityType,
+				entityId: item.entityId
+			})
+		});
 
-	if (!response.ok) {
-		const data = await response.json();
+		if (response.ok) {
+			return response.json();
+		}
+
+		if (response.status === 429 && attempt < maxRetries) {
+			attempt++;
+			const delay = 1000 * Math.pow(2, attempt);
+			await new Promise((resolve) => setTimeout(resolve, delay));
+			continue;
+		}
+
+		const data = await response.json().catch(() => ({ error: 'Failed to initialize upload' }));
 		throw new Error(data.error || 'Failed to initialize upload');
 	}
-
-	return response.json();
 }
 
 async function uploadParts(

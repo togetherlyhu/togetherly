@@ -61,7 +61,7 @@ export const config = {
 		maxImageSizeMb: Number(env.MAX_IMAGE_SIZE_MB ?? 10),
 		maxVideoSizeMb: Number(env.MAX_VIDEO_SIZE_MB ?? 100),
 		maxCoupleStorageGb: Number(env.MAX_COUPLE_STORAGE_GB ?? 5),
-		rateLimitPerMinute: Number(env.UPLOAD_RATE_LIMIT ?? 10),
+		rateLimitPerMinute: Number(env.UPLOAD_RATE_LIMIT ?? 60),
 		cdnBaseUrl: env.CDN_BASE_URL?.trim() || null
 	},
 	processing: {
