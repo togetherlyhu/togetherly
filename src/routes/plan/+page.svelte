@@ -153,7 +153,7 @@
 			<a
 				href="/dashboard"
 				aria-label="Vissza a kezelőpultra"
-				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-mist-100 hover:text-ink-900"
+				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-2 hover:text-text-primary"
 			>
 				<ArrowLeft class="h-5 w-5" aria-hidden="true" />
 			</a>
@@ -246,7 +246,7 @@
 													'dateTypeCustom',
 													(event.currentTarget as HTMLInputElement).value
 												)}
-											class="mt-4 w-full rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="mt-4 w-full rounded-2xl border border-border-subtle bg-surface-1 px-4 py-3 text-base text-text-primary shadow-soft focus:border-status-planned focus:outline-none"
 										/>
 									{/if}
 								</QuestionCard>
@@ -279,20 +279,20 @@
 												const v = parseInt((e.target as HTMLInputElement).value, 10);
 												planner.setField('budget', isNaN(v) ? 0 : v);
 											}}
-											class="flex-1 rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="flex-1 rounded-2xl border border-border-subtle bg-surface-1 px-4 py-3 text-base text-text-primary shadow-soft focus:border-status-planned focus:outline-none"
 										/>
 										<select
 											value={planner.answers.budgetCurrency ?? 'EUR'}
 											onchange={(e) =>
 												planner.setField('budgetCurrency', (e.target as HTMLSelectElement).value)}
-											class="w-36 rounded-2xl border border-blush-200 bg-surface px-3 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="w-36 rounded-2xl border border-border-subtle bg-surface-1 px-3 py-3 text-base text-text-primary shadow-soft focus:border-status-planned focus:outline-none"
 										>
 											{#each CURRENCY_OPTIONS as opt (opt.value)}
 												<option value={opt.value}>{opt.label}</option>
 											{/each}
 										</select>
 									</div>
-									<p class="mt-2 text-center text-sm text-ink-400">
+									<p class="mt-2 text-center text-sm text-text-muted">
 										{formatBudget(
 											planner.answers.budget ?? 0,
 											planner.answers.budgetCurrency ?? 'EUR'
@@ -356,7 +356,7 @@
 													'foodCustom',
 													(event.currentTarget as HTMLInputElement).value
 												)}
-											class="mt-4 w-full rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+											class="mt-4 w-full rounded-2xl border border-border-subtle bg-surface-1 px-4 py-3 text-base text-text-primary shadow-soft focus:border-status-planned focus:outline-none"
 										/>
 									{/if}
 								</QuestionCard>
@@ -427,18 +427,18 @@
 										value={planner.answers.notes ?? ''}
 										oninput={(event) =>
 											planner.setField('notes', (event.currentTarget as HTMLTextAreaElement).value)}
-										class="w-full resize-none rounded-2xl border border-blush-200 bg-surface px-4 py-3 text-base text-ink-900 shadow-soft focus:border-blush-400 focus:outline-none"
+										class="w-full resize-none rounded-2xl border border-border-subtle bg-surface-1 px-4 py-3 text-base text-text-primary shadow-soft focus:border-status-planned focus:outline-none"
 									></textarea>
-									<p class="mt-1.5 text-right text-xs text-ink-400">
+									<p class="mt-1.5 text-right text-xs text-text-muted">
 										{(planner.answers.notes ?? '').length} / {NOTES_MAX_LENGTH}
 									</p>
 								</QuestionCard>
 							{:else if planner.currentStepId === 'review'}
 								<div class="space-y-4">
-									<h2 class="mb-2 font-serif text-3xl text-ink-900 sm:text-4xl">
+									<h2 class="mb-2 font-serif text-3xl text-text-primary sm:text-4xl">
 										Nézzük át, mit terveztünk
 									</h2>
-									<p class="mb-6 text-ink-600">
+									<p class="mb-6 text-text-secondary">
 										Ha valami nem stimmel, bátran módosíthatod még bármit.
 									</p>
 
@@ -458,9 +458,9 @@
 												)}
 											placeholder={findOptionLabel(DATE_TYPE_OPTIONS, planner.answers.dateType)}
 											maxlength={100}
-											class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-4 py-3 text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+											class="w-full rounded-2xl border-2 border-border-subtle bg-surface-1 px-4 py-3 text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-status-planned"
 										/>
-										<p class="mt-1 text-xs text-ink-400">
+										<p class="mt-1 text-xs text-text-muted">
 											Ha üresen hagyod, a randi típusa alapján generáljuk.
 										</p>
 									</div>

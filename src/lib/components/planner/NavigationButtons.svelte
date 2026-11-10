@@ -24,14 +24,14 @@
 </script>
 
 <div
-	class="sticky bottom-0 z-20 border-t border-[var(--border)]/70 bg-[var(--surface)]/80 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] backdrop-blur-lg sm:px-8"
+	class="sticky bottom-0 z-sticky border-t border-border-subtle/70 bg-surface-1/80 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] backdrop-blur-lg sm:px-8"
 >
 	<div class="mx-auto flex max-w-2xl items-center justify-between gap-4">
 		{#if showPrev}
 			<button
 				type="button"
 				onclick={onPrev}
-				class="inline-flex h-12 items-center gap-1.5 rounded-2xl px-4 text-sm font-medium text-ink-600 transition-colors hover:bg-mist-100 active:scale-95"
+				class="inline-flex h-12 items-center gap-1.5 rounded-2xl px-4 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 active:scale-95"
 			>
 				<ChevronLeft class="h-4 w-4" aria-hidden="true" />
 				Vissza
