@@ -1,4 +1,5 @@
 import { writable, derived, get } from 'svelte/store';
+import { toastStore } from '$lib/stores/toast.svelte';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -272,6 +273,41 @@ export function removeCompleted(): void {
 	persistUploads();
 }
 
+export function retryAllFailed(): void {
+	uploadQueue.update((queue) => {
+		for (const item of queue) {
+			if (item.status === 'failed') {
+				item.status = 'queued';
+				item.progress = 0;
+				item.error = undefined;
+				item.completedParts = [];
+				item.retryCount = 0;
+			}
+		}
+		return queue;
+	});
+	processQueue();
+}
+
+export function cancelAllActive(): void {
+	uploadQueue.update((queue) => {
+		for (const item of queue) {
+			if (item.status === 'queued' || item.status === 'uploading' || item.status === 'initializing') {
+				item.status = 'cancelled';
+				if (item.uploadSessionId) {
+					fetch('/api/upload/cancel', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ uploadSessionId: item.uploadSessionId })
+					}).catch(() => {});
+				}
+			}
+		}
+		return queue;
+	});
+	persistUploads();
+}
+
 export function clearQueue(): void {
 	uploadQueue.update((queue) => {
 		for (const item of queue) {
@@ -462,6 +498,11 @@ async function pollProcessingStatus(uploadId: string, fileId: string): Promise<v
 			if (data.processingStatus === 'completed' || data.processingStatus === 'failed') {
 				onFilesChanged.update((n) => n + 1);
 				removeFromQueue(uploadId);
+				if (data.processingStatus === 'completed') {
+					toastStore.push('Fájl feldolgozva és készen áll.', { variant: 'success' });
+				} else {
+					toastStore.push('Fájl feldolgozása sikertelen.', { variant: 'error' });
+				}
 				return;
 			}
 		} catch {

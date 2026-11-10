@@ -3,7 +3,7 @@
 	import Drawer from '$lib/components/ui/Drawer.svelte';
 	import FileDropZone from './FileDropZone.svelte';
 	import UploadItem from './UploadItem.svelte';
-	import { uploadQueue, addToQueue, removeCompleted, uploadingCount } from '$lib/client/upload';
+	import { uploadQueue, addToQueue, removeCompleted, uploadingCount, retryAllFailed, cancelAllActive } from '$lib/client/upload';
 	import { cn } from '$lib/utils/cn';
 
 	let {
@@ -100,6 +100,24 @@
 							onclick={removeCompleted}
 						>
 							Befejezettek törlése
+						</button>
+					{/if}
+					{#if $uploadQueue.some((u) => u.status === 'failed')}
+						<button
+							type="button"
+							class="text-xs font-medium text-status-cancelled hover:text-status-cancelled/80"
+							onclick={retryAllFailed}
+						>
+							Összes újra
+						</button>
+					{/if}
+					{#if hasActiveUploads}
+						<button
+							type="button"
+							class="text-xs font-medium text-text-muted hover:text-text-primary"
+							onclick={cancelAllActive}
+						>
+							Összes megszakítása
 						</button>
 					{/if}
 				</div>
