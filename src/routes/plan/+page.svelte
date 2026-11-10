@@ -222,9 +222,9 @@
 				<input type="hidden" name="notes" value={planner.answers.notes ?? ''} />
 				<input type="hidden" name="title" value={planner.answers.title ?? ''} />
 
-				<div class="grid min-h-[480px]">
+				<div class="relative min-h-[640px]">
 					{#key planner.stepIndex}
-						<div class="col-start-1 row-start-1" transition:slideFade={{ direction: planner.direction }}>
+						<div class="absolute inset-0 overflow-y-auto pr-1" transition:slideFade={{ direction: planner.direction }}>
 							{#if planner.currentStepId === 'dateType'}
 								<QuestionCard
 									title={QUESTION_COPY.dateType.title}
