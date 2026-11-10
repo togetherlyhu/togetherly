@@ -85,7 +85,7 @@
 
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
-		<h1 class="font-serif text-3xl text-ink-900">
+		<h1 class="font-serif text-3xl text-text-primary">
 			Értesítések
 			{#if data.unreadCount > 0}
 				<span class="unread-badge">{data.unreadCount}</span>
@@ -101,8 +101,8 @@
 	{#if data.notifications.length === 0}
 		<AnimatedCard>
 			<div class="flex flex-col items-center gap-3 py-8 text-center">
-				<BellOff class="h-10 w-10 text-ink-400" />
-				<p class="text-ink-400">Nincsenek értesítések.</p>
+				<BellOff class="h-10 w-10 text-text-muted" />
+				<p class="text-text-muted">Nincsenek értesítések.</p>
 			</div>
 		</AnimatedCard>
 	{:else}
@@ -115,7 +115,7 @@
 						{:else if notification.read === 'false'}
 							<BellRing class="h-5 w-5 text-blue-500" />
 						{:else}
-							<Bell class="h-5 w-5 text-ink-400" />
+							<Bell class="h-5 w-5 text-text-muted" />
 						{/if}
 					</div>
 
@@ -134,10 +134,10 @@
 						<p class="notification-message">{notification.message}</p>
 						<div class="notification-meta">
 							{#if notification.userName}
-								<span class="text-ink-400">{notification.userName}</span>
+								<span class="text-text-muted">{notification.userName}</span>
 							{/if}
 							{#if notification.route}
-								<span class="text-ink-400">{notification.route}</span>
+								<span class="text-text-muted">{notification.route}</span>
 							{/if}
 						</div>
 					</div>
@@ -327,3 +327,4 @@
 		color: var(--text-secondary);
 	}
 </style>
+

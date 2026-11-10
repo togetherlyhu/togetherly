@@ -6,9 +6,9 @@
 
 	const statusColors: Record<string, string> = {
 		idea: 'bg-purple-100 text-purple-700',
-		planned: 'bg-blue-100 text-blue-700',
-		completed: 'bg-green-100 text-green-700',
-		cancelled: 'bg-red-100 text-red-700'
+		planned: 'bg-status-planned-muted text-status-planned',
+		completed: 'bg-status-completed-muted text-status-completed',
+		cancelled: 'bg-status-cancelled-muted text-status-cancelled'
 	};
 
 	const statusLabels: Record<string, string> = {
@@ -24,11 +24,11 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<h1 class="font-serif text-3xl text-ink-900">Randik</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Randik</h1>
 
 	{#if data.dates.length === 0}
 		<AnimatedCard>
-			<p class="text-center text-ink-400">Még nincsenek randik.</p>
+			<p class="text-center text-text-muted">Még nincsenek randik.</p>
 		</AnimatedCard>
 	{:else}
 		<div class="overflow-x-auto">
@@ -46,21 +46,21 @@
 				<tbody>
 					{#each data.dates as d (d.id)}
 						<tr>
-							<td class="font-medium text-ink-900">{d.title ?? 'Randi'}</td>
+							<td class="font-medium text-text-primary">{d.title ?? 'Randi'}</td>
 							<td>
 								<span
 									class="inline-block rounded-full px-2 py-0.5 text-xs font-medium {statusColors[
 										d.status
-									] ?? 'bg-mist-100 text-ink-600'}"
+									] ?? 'bg-mist-100 text-text-secondary'}"
 								>
 									{statusLabels[d.status] ?? d.status}
 								</span>
 							</td>
-							<td class="text-ink-400">{d.coupleName ?? '—'}</td>
-							<td class="text-ink-400">{d.creatorName ?? '—'}</td>
-							<td class="text-ink-400">{d.preferredDate}</td>
+							<td class="text-text-muted">{d.coupleName ?? '—'}</td>
+							<td class="text-text-muted">{d.creatorName ?? '—'}</td>
+							<td class="text-text-muted">{d.preferredDate}</td>
 							<td>
-								<a href="/admin/dates/{d.id}" class="text-blush-600 hover:underline">Részletek</a>
+								<a href="/admin/dates/{d.id}" class="text-status-planned hover:underline">Részletek</a>
 							</td>
 						</tr>
 					{/each}
@@ -105,3 +105,4 @@
 		background: var(--border-muted);
 	}
 </style>
+

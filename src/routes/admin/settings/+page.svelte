@@ -25,11 +25,11 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<h1 class="font-serif text-3xl text-ink-900">Beállítások</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Beállítások</h1>
 
 	<!-- App-wide settings -->
 	<AnimatedCard>
-		<h2 class="mb-4 font-serif text-xl text-ink-900">Alkalmazás beállításai</h2>
+		<h2 class="mb-4 font-serif text-xl text-text-primary">Alkalmazás beállításai</h2>
 
 		<form method="POST" action="?/updateSettings" use:enhance class="space-y-4">
 			<div class="field">
@@ -73,11 +73,11 @@
 						name="maintenanceMode"
 						value="true"
 						checked={data.settings.maintenanceMode}
-						class="h-4 w-4 rounded border-blush-200 text-blush-500 focus:ring-blush-500"
+						class="h-4 w-4 rounded border-border-subtle text-status-planned focus:ring-blush-500"
 					/>
 					Karbantartási mód
 				</label>
-				<p class="mt-1 text-xs text-ink-400">Bekapcsolva csak az adminok tudnak bejelentkezni.</p>
+				<p class="mt-1 text-xs text-text-muted">Bekapcsolva csak az adminok tudnak bejelentkezni.</p>
 			</div>
 
 			<AnimatedButton type="submit" size="sm">Beállítások mentése</AnimatedButton>
@@ -86,7 +86,7 @@
 
 	<!-- Per-couple overrides -->
 	<AnimatedCard>
-		<h2 class="mb-4 font-serif text-xl text-ink-900">Pár-specifikus felülírások</h2>
+		<h2 class="mb-4 font-serif text-xl text-text-primary">Pár-specifikus felülírások</h2>
 
 		<div class="mb-4">
 			<label for="coupleSelect" class="label">Válassz párt</label>
@@ -153,3 +153,4 @@
 		border-color: var(--accent);
 	}
 </style>
+

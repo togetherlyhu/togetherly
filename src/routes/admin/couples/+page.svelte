@@ -10,11 +10,11 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<h1 class="font-serif text-3xl text-ink-900">Párok</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Párok</h1>
 
 	{#if data.couples.length === 0}
 		<AnimatedCard>
-			<p class="text-center text-ink-400">Még nincsenek regisztrált párok.</p>
+			<p class="text-center text-text-muted">Még nincsenek regisztrált párok.</p>
 		</AnimatedCard>
 	{:else}
 		<div class="overflow-x-auto">
@@ -31,16 +31,16 @@
 				<tbody>
 					{#each data.couples as couple (couple.id)}
 						<tr>
-							<td class="font-medium text-ink-900">
+							<td class="font-medium text-text-primary">
 								{couple.displayName || couple.name || '—'}
 							</td>
 							<td>{couple.participantCount}</td>
 							<td>{couple.dateCount}</td>
-							<td class="text-ink-400">
+							<td class="text-text-muted">
 								{couple.createdAt ? new Date(couple.createdAt).toLocaleDateString('hu-HU') : '—'}
 							</td>
 							<td>
-								<a href="/admin/couples/{couple.id}" class="text-blush-600 hover:underline"
+								<a href="/admin/couples/{couple.id}" class="text-status-planned hover:underline"
 									>Részletek</a
 								>
 							</td>
@@ -87,3 +87,4 @@
 		background: var(--border-muted);
 	}
 </style>
+

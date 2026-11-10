@@ -96,7 +96,7 @@
 
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
-		<h1 class="font-serif text-3xl text-ink-900">Változásnapló</h1>
+		<h1 class="font-serif text-3xl text-text-primary">Változásnapló</h1>
 		<AnimatedButton href="/admin/changelog/new" size="sm">
 			<Plus class="h-4 w-4" />
 			Új bejegyzés
@@ -131,7 +131,7 @@
 
 	{#if showBulkActions}
 		<div class="bulk-actions-bar">
-			<span class="text-sm text-ink-600">{selectedIds.size} kiválasztva</span>
+			<span class="text-sm text-text-secondary">{selectedIds.size} kiválasztva</span>
 			<div class="flex gap-2">
 				<form method="POST" action="?/bulkPublish" use:enhance class="contents">
 					<input type="hidden" name="ids" value={Array.from(selectedIds).join(',')} />
@@ -147,7 +147,7 @@
 
 	{#if data.entries.length === 0}
 		<AnimatedCard>
-			<p class="text-center text-ink-400">Még nincsenek naplóbejegyzések.</p>
+			<p class="text-center text-text-muted">Még nincsenek naplóbejegyzések.</p>
 		</AnimatedCard>
 	{:else}
 		<div class="overflow-x-auto">
@@ -159,7 +159,7 @@
 								type="checkbox"
 								checked={selectedIds.size === data.entries.length && data.entries.length > 0}
 								onchange={toggleSelectAll}
-								class="accent-blush-500"
+								class="accent-status-planned"
 							/>
 						</th>
 						<th>Verzió</th>
@@ -179,7 +179,7 @@
 									type="checkbox"
 									checked={selectedIds.has(entry.id)}
 									onchange={() => toggleSelect(entry.id)}
-									class="accent-blush-500"
+									class="accent-status-planned"
 								/>
 							</td>
 							<td>
@@ -187,9 +187,9 @@
 							</td>
 							<td>
 								<div class="flex flex-col">
-									<span class="font-medium text-ink-900">{entry.title}</span>
+									<span class="font-medium text-text-primary">{entry.title}</span>
 									{#if entry.shortDescription}
-										<span class="max-w-xs truncate text-xs text-ink-400"
+										<span class="max-w-xs truncate text-xs text-text-muted"
 											>{entry.shortDescription}</span
 										>
 									{/if}
@@ -213,10 +213,10 @@
 									</span>
 								{/if}
 							</td>
-							<td class="whitespace-nowrap text-xs text-ink-400">
+							<td class="whitespace-nowrap text-xs text-text-muted">
 								{formatDate(entry.publishedAt)}
 							</td>
-							<td class="text-xs text-ink-400">
+							<td class="text-xs text-text-muted">
 								{entry.creatorName ?? '—'}
 							</td>
 							<td>
@@ -225,7 +225,7 @@
 										<a
 											href="/changelog/{entry.id}"
 											target="_blank"
-											class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
+											class="rounded-full p-1.5 text-text-muted transition-colors hover:bg-blue-50 hover:text-blue-600"
 											aria-label="Megtekintés"
 										>
 											<Eye class="h-4 w-4" />
@@ -233,7 +233,7 @@
 									{/if}
 									<a
 										href="/admin/changelog/{entry.id}"
-										class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blush-50 hover:text-blush-600"
+										class="rounded-full p-1.5 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned"
 										aria-label="Szerkesztés"
 									>
 										<Pencil class="h-4 w-4" />
@@ -331,3 +331,4 @@
 		border-radius: 12px;
 	}
 </style>
+

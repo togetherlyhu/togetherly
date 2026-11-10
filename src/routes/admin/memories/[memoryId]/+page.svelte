@@ -21,19 +21,19 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/memories" class="text-sm text-ink-400 hover:text-ink-600">← Vissza a listához</a>
+	<a href="/admin/memories" class="text-sm text-text-muted hover:text-text-secondary">← Vissza a listához</a>
 
-	<h1 class="font-serif text-3xl text-ink-900">Emlék szerkesztése</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Emlék szerkesztése</h1>
 
 	<div class="grid gap-6 lg:grid-cols-2">
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Részletek</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Részletek</h2>
 			<dl class="space-y-2 text-sm">
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Randi</dt>
-					<dd class="text-ink-900">
+					<dt class="text-text-muted">Randi</dt>
+					<dd class="text-text-primary">
 						{#if data.dateId}
-							<a href="/admin/dates/{data.dateId}" class="hover:text-blush-600"
+							<a href="/admin/dates/{data.dateId}" class="hover:text-status-planned"
 								>{data.dateTitle ?? '—'}</a
 							>
 						{:else}
@@ -42,10 +42,10 @@
 					</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Pár</dt>
-					<dd class="text-ink-900">
+					<dt class="text-text-muted">Pár</dt>
+					<dd class="text-text-primary">
 						{#if data.coupleId}
-							<a href="/admin/couples/{data.coupleId}" class="hover:text-blush-600"
+							<a href="/admin/couples/{data.coupleId}" class="hover:text-status-planned"
 								>{data.coupleName ?? '—'}</a
 							>
 						{:else}
@@ -54,8 +54,8 @@
 					</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Értékelés</dt>
-					<dd class="text-ink-900">
+					<dt class="text-text-muted">Értékelés</dt>
+					<dd class="text-text-primary">
 						{#if data.memory.rating}
 							<span class="text-amber-500"
 								>{'★'.repeat(data.memory.rating)}{'☆'.repeat(5 - data.memory.rating)}</span
@@ -67,19 +67,19 @@
 				</div>
 				{#if data.memory.favoriteMoment}
 					<div class="flex justify-between">
-						<dt class="text-ink-400">Kedvenc pillanat</dt>
-						<dd class="text-ink-900">{data.memory.favoriteMoment}</dd>
+						<dt class="text-text-muted">Kedvenc pillanat</dt>
+						<dd class="text-text-primary">{data.memory.favoriteMoment}</dd>
 					</div>
 				{/if}
 				{#if data.memory.notes}
 					<div class="flex justify-between">
-						<dt class="text-ink-400">Jegyzet</dt>
-						<dd class="text-ink-900">{data.memory.notes}</dd>
+						<dt class="text-text-muted">Jegyzet</dt>
+						<dd class="text-text-primary">{data.memory.notes}</dd>
 					</div>
 				{/if}
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Létrehozva</dt>
-					<dd class="text-ink-900">
+					<dt class="text-text-muted">Létrehozva</dt>
+					<dd class="text-text-primary">
 						{data.memory.createdAt
 							? new Date(data.memory.createdAt).toLocaleDateString('hu-HU')
 							: '—'}
@@ -89,10 +89,10 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Szerkesztés</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Szerkesztés</h2>
 			<form method="POST" action="?/update" use:enhance class="space-y-4">
 				<div>
-					<label for="rating" class="mb-1 block text-sm text-ink-400">Értékelés</label>
+					<label for="rating" class="mb-1 block text-sm text-text-muted">Értékelés</label>
 					<div
 						class="flex gap-1"
 						role="group"
@@ -123,7 +123,7 @@
 				</div>
 
 				<div>
-					<label for="favoriteMoment" class="mb-1 block text-sm text-ink-400"
+					<label for="favoriteMoment" class="mb-1 block text-sm text-text-muted"
 						>Kedvenc pillanat</label
 					>
 					<input
@@ -132,17 +132,17 @@
 						type="text"
 						required
 						value={data.memory.favoriteMoment ?? ''}
-						class="w-full rounded-xl border border-blush-200 bg-white px-4 py-2 text-sm text-ink-900 outline-none focus:border-blush-500"
+						class="w-full rounded-xl border border-border-subtle bg-surface-1 px-4 py-2 text-sm text-text-primary outline-none focus:border-status-planned"
 					/>
 				</div>
 
 				<div>
-					<label for="notes" class="mb-1 block text-sm text-ink-400">Jegyzet</label>
+					<label for="notes" class="mb-1 block text-sm text-text-muted">Jegyzet</label>
 					<textarea
 						id="notes"
 						name="notes"
 						rows="4"
-						class="w-full resize-none rounded-xl border border-blush-200 bg-white px-4 py-2 text-sm text-ink-900 outline-none focus:border-blush-500"
+						class="w-full resize-none rounded-xl border border-border-subtle bg-surface-1 px-4 py-2 text-sm text-text-primary outline-none focus:border-status-planned"
 						>{data.memory.notes ?? ''}</textarea
 					>
 				</div>
@@ -154,7 +154,7 @@
 
 	{#if data.photos.length > 0}
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Fotók ({data.photos.length})</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Fotók ({data.photos.length})</h2>
 			<div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
 				{#each data.photos as photo (photo.id)}
 					<div class="aspect-square overflow-hidden rounded-xl bg-blush-50">
@@ -166,8 +166,8 @@
 	{/if}
 
 	<AnimatedCard>
-		<h2 class="mb-3 font-serif text-xl text-ink-900">Törlés</h2>
-		<p class="mb-3 text-sm text-ink-400">Az emlék törlése visszavonhatatlan.</p>
+		<h2 class="mb-3 font-serif text-xl text-text-primary">Törlés</h2>
+		<p class="mb-3 text-sm text-text-muted">Az emlék törlése visszavonhatatlan.</p>
 		<AnimatedButton variant="danger" size="sm" onclick={() => (showDeleteDialog = true)}>
 			<Trash2 class="h-4 w-4" />
 			Emlék törlése

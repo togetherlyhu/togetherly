@@ -32,11 +32,11 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/dates/{data.date.id}" class="text-sm text-ink-400 hover:text-ink-600"
+	<a href="/admin/dates/{data.date.id}" class="text-sm text-text-muted hover:text-text-secondary"
 		>← Vissza a részletekhez</a
 	>
 
-	<h1 class="font-serif text-3xl text-ink-900">Randi szerkesztése</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Randi szerkesztése</h1>
 
 	{#if form?.error}
 		<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -252,9 +252,9 @@
 					max="100"
 					step="1"
 					bind:value={surpriseLevel}
-					class="w-full accent-blush-500"
+					class="w-full accent-status-planned"
 				/>
-				<p class="mt-1 text-center text-xs text-ink-500">{describeSurpriseLevel(surpriseLevel)}</p>
+				<p class="mt-1 text-center text-xs text-text-muted">{describeSurpriseLevel(surpriseLevel)}</p>
 			</div>
 
 			<div class="field">

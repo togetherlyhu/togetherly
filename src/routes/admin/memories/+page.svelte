@@ -17,11 +17,11 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<h1 class="font-serif text-3xl text-ink-900">Emlékek</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Emlékek</h1>
 
 	{#if data.memories.length === 0}
 		<AnimatedCard>
-			<p class="text-center text-ink-400">Még nincsenek emlékek.</p>
+			<p class="text-center text-text-muted">Még nincsenek emlékek.</p>
 		</AnimatedCard>
 	{:else}
 		<div class="overflow-x-auto">
@@ -41,35 +41,35 @@
 							<td>
 								<a
 									href="/admin/memories/{m.id}"
-									class="font-medium text-ink-900 hover:text-blush-600"
+									class="font-medium text-text-primary hover:text-status-planned"
 								>
 									{m.dateTitle ?? '—'}
 								</a>
 							</td>
-							<td class="text-ink-400">{m.coupleName ?? '—'}</td>
+							<td class="text-text-muted">{m.coupleName ?? '—'}</td>
 							<td>
 								{#if m.rating}
 									<span class="text-amber-500"
 										>{'★'.repeat(m.rating)}{'☆'.repeat(5 - m.rating)}</span
 									>
 								{:else}
-									<span class="text-ink-400">—</span>
+									<span class="text-text-muted">—</span>
 								{/if}
 							</td>
-							<td class="text-ink-400">
+							<td class="text-text-muted">
 								{m.createdAt ? new Date(m.createdAt).toLocaleDateString('hu-HU') : '—'}
 							</td>
 							<td class="text-right">
 								<a
 									href="/admin/memories/{m.id}"
-									class="inline-flex rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blush-100 hover:text-blush-600"
+									class="inline-flex rounded-full p-1.5 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned"
 									aria-label="Szerkesztés"
 								>
 									<Pencil class="h-4 w-4" />
 								</a>
 								<button
 									aria-label="Törlés"
-									class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-red-50 hover:text-red-600"
+									class="rounded-full p-1.5 text-text-muted transition-colors hover:bg-status-cancelled-muted hover:text-status-cancelled"
 									onclick={() => {
 										memoryToDelete = m.id;
 										showDeleteDialog = true;
@@ -181,3 +181,4 @@
 		background: var(--border-muted);
 	}
 </style>
+

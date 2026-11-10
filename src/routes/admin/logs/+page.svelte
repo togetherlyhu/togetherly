@@ -223,11 +223,11 @@
 
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
-		<h1 class="font-serif text-3xl text-ink-900">Naplók</h1>
+		<h1 class="font-serif text-3xl text-text-primary">Naplók</h1>
 		<button
 			onclick={refresh}
 			disabled={refreshing}
-			class="rounded-full p-2 text-ink-400 transition-colors hover:bg-blush-50 hover:text-blush-600 disabled:opacity-50"
+			class="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned disabled:opacity-50"
 		>
 			<RefreshCw class="h-5 w-5 {refreshing ? 'animate-spin' : ''}" />
 		</button>
@@ -273,7 +273,7 @@
 
 	{#if data.logs.length === 0}
 		<AnimatedCard>
-			<p class="text-center text-ink-400">Nincsenek naplóbejegyzések.</p>
+			<p class="text-center text-text-muted">Nincsenek naplóbejegyzések.</p>
 		</AnimatedCard>
 	{:else}
 		<div class="overflow-x-auto">
@@ -299,7 +299,7 @@
 							class:resolved={isResolved}
 							onclick={() => openLog(log)}
 						>
-							<td class="whitespace-nowrap text-xs text-ink-400">
+							<td class="whitespace-nowrap text-xs text-text-muted">
 								{formatDate(log.createdAt)}
 								<br />
 								{formatTime(log.createdAt)}
@@ -311,16 +311,16 @@
 								{#if log.source === 'client'}
 									<Badge variant="warning" label="Kliens" />
 								{:else}
-									<span class="text-xs text-ink-400">Szerver</span>
+									<span class="text-xs text-text-muted">Szerver</span>
 								{/if}
 							</td>
-							<td class="text-sm text-ink-600">{log.category}</td>
-							<td class="max-w-xs truncate text-sm font-medium text-ink-900">{log.event}</td>
-							<td class="text-sm text-ink-600">{log.userName ?? '—'}</td>
-							<td class="max-w-[200px] truncate text-xs text-ink-400">{log.route ?? '—'}</td>
+							<td class="text-sm text-text-secondary">{log.category}</td>
+							<td class="max-w-xs truncate text-sm font-medium text-text-primary">{log.event}</td>
+							<td class="text-sm text-text-secondary">{log.userName ?? '—'}</td>
+							<td class="max-w-[200px] truncate text-xs text-text-muted">{log.route ?? '—'}</td>
 							<td>
 								<button
-									class="rounded-full p-1.5 text-ink-400 transition-colors hover:bg-blush-100 hover:text-blush-600"
+									class="rounded-full p-1.5 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned"
 									onclick={(e) => {
 										e.stopPropagation();
 										openLog(log);
@@ -388,13 +388,13 @@
 
 			<div class="detail-section">
 				<h3 class="section-title">Esemény</h3>
-				<p class="text-sm text-ink-900">{selectedLog.event}</p>
+				<p class="text-sm text-text-primary">{selectedLog.event}</p>
 			</div>
 
 			{#if selectedLog.message}
 				<div class="detail-section">
 					<h3 class="section-title">Üzenet</h3>
-					<p class="text-sm text-ink-600">{selectedLog.message}</p>
+					<p class="text-sm text-text-secondary">{selectedLog.message}</p>
 				</div>
 			{/if}
 
@@ -491,8 +491,8 @@
 								}}
 							>
 								<Badge variant={levelVariant(related.level)} label={related.level} />
-								<span class="text-sm text-ink-600">{related.event}</span>
-								<span class="text-xs text-ink-400">{formatTime(related.createdAt)}</span>
+								<span class="text-sm text-text-secondary">{related.event}</span>
+								<span class="text-xs text-text-muted">{formatTime(related.createdAt)}</span>
 							</button>
 						{/each}
 					</div>
@@ -680,3 +680,4 @@
 		border-color: var(--border);
 	}
 </style>
+

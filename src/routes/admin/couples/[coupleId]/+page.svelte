@@ -16,15 +16,15 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/couples" class="text-sm text-ink-400 hover:text-ink-600">← Vissza a listához</a>
+	<a href="/admin/couples" class="text-sm text-text-muted hover:text-text-secondary">← Vissza a listához</a>
 
-	<h1 class="font-serif text-3xl text-ink-900">
+	<h1 class="font-serif text-3xl text-text-primary">
 		{data.couple.displayName || data.couple.name || 'Névtelen pár'}
 	</h1>
 
 	<div class="grid gap-6 lg:grid-cols-2">
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Név szerkesztése</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Név szerkesztése</h2>
 			<form method="POST" action="?/updateName" use:enhance class="flex gap-2">
 				<input
 					type="text"
@@ -32,15 +32,15 @@
 					value={data.couple.displayName ?? ''}
 					placeholder={data.couple.name ?? 'Adja meg a nevet'}
 					maxlength={50}
-					class="flex-1 rounded-xl border border-blush-200 bg-white px-4 py-2 text-sm text-ink-900 outline-none focus:border-blush-500"
+					class="flex-1 rounded-xl border border-border-subtle bg-surface-1 px-4 py-2 text-sm text-text-primary outline-none focus:border-status-planned"
 				/>
 				<AnimatedButton type="submit" size="sm">Mentés</AnimatedButton>
 			</form>
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Törlés</h2>
-			<p class="mb-3 text-sm text-ink-400">
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Törlés</h2>
+			<p class="mb-3 text-sm text-text-muted">
 				A pár törlése visszavonhatatlanul törli az összes randit, emléket és felhasználót.
 			</p>
 			<AnimatedButton variant="danger" size="sm" onclick={() => (showDeleteDialog = true)}>
@@ -51,16 +51,16 @@
 	</div>
 
 	<AnimatedCard>
-		<h2 class="mb-3 font-serif text-xl text-ink-900">Felhasználók ({data.participants.length})</h2>
+		<h2 class="mb-3 font-serif text-xl text-text-primary">Felhasználók ({data.participants.length})</h2>
 		{#if data.participants.length === 0}
-			<p class="text-sm text-ink-400">Nincsenek felhasználók.</p>
+			<p class="text-sm text-text-muted">Nincsenek felhasználók.</p>
 		{:else}
 			<div class="space-y-2">
 				{#each data.participants as p (p.id)}
 					<a href="/admin/participants/{p.id}" class="admin-link">
-						<span class="font-medium text-ink-900">{p.name}</span>
-						<span class="text-ink-400">{p.email}</span>
-						<span class="text-xs text-ink-400">{p.role}</span>
+						<span class="font-medium text-text-primary">{p.name}</span>
+						<span class="text-text-muted">{p.email}</span>
+						<span class="text-xs text-text-muted">{p.role}</span>
 					</a>
 				{/each}
 			</div>
@@ -68,16 +68,16 @@
 	</AnimatedCard>
 
 	<AnimatedCard>
-		<h2 class="mb-3 font-serif text-xl text-ink-900">Randik ({data.dates.length})</h2>
+		<h2 class="mb-3 font-serif text-xl text-text-primary">Randik ({data.dates.length})</h2>
 		{#if data.dates.length === 0}
-			<p class="text-sm text-ink-400">Nincsenek randik.</p>
+			<p class="text-sm text-text-muted">Nincsenek randik.</p>
 		{:else}
 			<div class="space-y-2">
 				{#each data.dates as d (d.id)}
 					<a href="/admin/dates/{d.id}" class="admin-link">
-						<span class="font-medium text-ink-900">{d.title ?? 'Randi'}</span>
-						<span class="text-ink-400">{d.status}</span>
-						<span class="text-xs text-ink-400"
+						<span class="font-medium text-text-primary">{d.title ?? 'Randi'}</span>
+						<span class="text-text-muted">{d.status}</span>
+						<span class="text-xs text-text-muted"
 							>{d.createdAt ? new Date(d.createdAt).toLocaleDateString('hu-HU') : ''}</span
 						>
 					</a>

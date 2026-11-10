@@ -35,7 +35,7 @@
 	let renderedContent = $derived(
 		content
 			? (marked.parse(content) as string)
-			: '<p class="text-ink-400">Még nincs tartalom...</p>'
+			: '<p class="text-text-muted">Még nincs tartalom...</p>'
 	);
 
 	const CATEGORIES = [
@@ -57,11 +57,11 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/changelog/{data.entry.id}" class="text-sm text-ink-400 hover:text-ink-600">
+	<a href="/admin/changelog/{data.entry.id}" class="text-sm text-text-muted hover:text-text-secondary">
 		← Vissza a részletekhez
 	</a>
 
-	<h1 class="font-serif text-3xl text-ink-900">Bejegyzés szerkesztése</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Bejegyzés szerkesztése</h1>
 
 	{#if form?.error}
 		<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -200,7 +200,7 @@
 
 			<div class="toggle-group">
 				<label class="toggle-label">
-					<input type="checkbox" name="featured" bind:checked={featured} class="accent-blush-500" />
+					<input type="checkbox" name="featured" bind:checked={featured} class="accent-status-planned" />
 					<span>Kiemelt bejegyzés</span>
 				</label>
 				<label class="toggle-label">
@@ -208,7 +208,7 @@
 						type="checkbox"
 						name="notifyUsers"
 						bind:checked={notifyUsers}
-						class="accent-blush-500"
+						class="accent-status-planned"
 					/>
 					<span>Értesítés a felhasználóknak</span>
 				</label>
@@ -217,7 +217,7 @@
 						type="checkbox"
 						name="showPopup"
 						bind:checked={showPopup}
-						class="accent-blush-500"
+						class="accent-status-planned"
 					/>
 					<span>Megjelenítés popupként</span>
 				</label>

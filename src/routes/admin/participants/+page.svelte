@@ -11,11 +11,11 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<h1 class="font-serif text-3xl text-ink-900">Felhasználók</h1>
+	<h1 class="font-serif text-3xl text-text-primary">Felhasználók</h1>
 
 	{#if data.participants.length === 0}
 		<AnimatedCard>
-			<p class="text-center text-ink-400">Még nincsenek regisztrált felhasználók.</p>
+			<p class="text-center text-text-muted">Még nincsenek regisztrált felhasználók.</p>
 		</AnimatedCard>
 	{:else}
 		<div class="overflow-x-auto">
@@ -33,19 +33,19 @@
 				<tbody>
 					{#each data.participants as p (p.id)}
 						<tr>
-							<td class="font-medium text-ink-900">{p.name}</td>
+							<td class="font-medium text-text-primary">{p.name}</td>
 							<td>{p.email}</td>
 							<td>
 								<span class="role-badge" class:staff={isStaffRole(p.role)}>
 									{getRoleLabel(p.role)}
 								</span>
 							</td>
-							<td class="text-ink-400">{p.coupleName ?? '—'}</td>
-							<td class="text-ink-400">
+							<td class="text-text-muted">{p.coupleName ?? '—'}</td>
+							<td class="text-text-muted">
 								{p.createdAt ? new Date(p.createdAt).toLocaleDateString('hu-HU') : '—'}
 							</td>
 							<td>
-								<a href="/admin/participants/{p.id}" class="text-blush-600 hover:underline"
+								<a href="/admin/participants/{p.id}" class="text-status-planned hover:underline"
 									>Részletek</a
 								>
 							</td>
@@ -105,3 +105,4 @@
 		color: white;
 	}
 </style>
+

@@ -24,49 +24,49 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/dates" class="text-sm text-ink-400 hover:text-ink-600">← Vissza a listához</a>
+	<a href="/admin/dates" class="text-sm text-text-muted hover:text-text-secondary">← Vissza a listához</a>
 
-	<h1 class="font-serif text-3xl text-ink-900">{data.date.title ?? 'Randi'}</h1>
+	<h1 class="font-serif text-3xl text-text-primary">{data.date.title ?? 'Randi'}</h1>
 
 	<div class="grid gap-6 lg:grid-cols-2">
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Részletek</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Részletek</h2>
 			<dl class="space-y-2 text-sm">
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Státusz</dt>
-					<dd class="text-ink-900">{statusLabels[data.date.status] ?? data.date.status}</dd>
+					<dt class="text-text-muted">Státusz</dt>
+					<dd class="text-text-primary">{statusLabels[data.date.status] ?? data.date.status}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Pár</dt>
-					<dd class="text-ink-900">
-						<a href="/admin/couples/{data.date.coupleId}" class="hover:text-blush-600"
+					<dt class="text-text-muted">Pár</dt>
+					<dd class="text-text-primary">
+						<a href="/admin/couples/{data.date.coupleId}" class="hover:text-status-planned"
 							>{data.coupleName ?? '—'}</a
 						>
 					</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Létrehozta</dt>
-					<dd class="text-ink-900">
-						<a href="/admin/participants/{data.date.createdBy}" class="hover:text-blush-600"
+					<dt class="text-text-muted">Létrehozta</dt>
+					<dd class="text-text-primary">
+						<a href="/admin/participants/{data.date.createdBy}" class="hover:text-status-planned"
 							>{data.creatorName ?? '—'}</a
 						>
 					</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Dátum</dt>
-					<dd class="text-ink-900">{data.date.preferredDate}</dd>
+					<dt class="text-text-muted">Dátum</dt>
+					<dd class="text-text-primary">{data.date.preferredDate}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Típus</dt>
-					<dd class="text-ink-900">{data.date.dateTypeCustom ?? data.date.dateType}</dd>
+					<dt class="text-text-muted">Típus</dt>
+					<dd class="text-text-primary">{data.date.dateTypeCustom ?? data.date.dateType}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Keret</dt>
-					<dd class="text-ink-900">{formatBudget(data.date.budget, data.date.budgetCurrency)}</dd>
+					<dt class="text-text-muted">Keret</dt>
+					<dd class="text-text-primary">{formatBudget(data.date.budget, data.date.budgetCurrency)}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Létrehozva</dt>
-					<dd class="text-ink-900">
+					<dt class="text-text-muted">Létrehozva</dt>
+					<dd class="text-text-primary">
 						{data.date.createdAt ? new Date(data.date.createdAt).toLocaleDateString('hu-HU') : '—'}
 					</dd>
 				</div>
@@ -74,7 +74,7 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Műveletek</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Műveletek</h2>
 			<div class="flex flex-col gap-3">
 				<AnimatedButton href="/admin/dates/{data.date.id}/edit" variant="secondary" size="sm">
 					<Pencil class="h-4 w-4" />
@@ -90,7 +90,7 @@
 
 	{#if data.memories.length > 0}
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Emlékek ({data.memories.length})</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Emlékek ({data.memories.length})</h2>
 			<div class="space-y-2">
 				{#each data.memories as m (m.id)}
 					<a
@@ -103,10 +103,10 @@
 							>
 						{/if}
 						{#if m.favoriteMoment}
-							<p class="text-ink-900"><strong>Kedvenc pillanat:</strong> {m.favoriteMoment}</p>
+							<p class="text-text-primary"><strong>Kedvenc pillanat:</strong> {m.favoriteMoment}</p>
 						{/if}
 						{#if m.notes}
-							<p class="text-ink-600 italic">{m.notes}</p>
+							<p class="text-text-secondary italic">{m.notes}</p>
 						{/if}
 					</a>
 				{/each}

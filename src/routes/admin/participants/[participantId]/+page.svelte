@@ -16,27 +16,27 @@
 </svelte:head>
 
 <div class="space-y-6">
-	<a href="/admin/participants" class="text-sm text-ink-400 hover:text-ink-600"
+	<a href="/admin/participants" class="text-sm text-text-muted hover:text-text-secondary"
 		>← Vissza a listához</a
 	>
 
-	<h1 class="font-serif text-3xl text-ink-900">{data.participant.name}</h1>
+	<h1 class="font-serif text-3xl text-text-primary">{data.participant.name}</h1>
 
 	<div class="grid gap-6 lg:grid-cols-2">
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Adatok</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Adatok</h2>
 			<dl class="space-y-2 text-sm">
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Email</dt>
-					<dd class="text-ink-900">{data.participant.email}</dd>
+					<dt class="text-text-muted">Email</dt>
+					<dd class="text-text-primary">{data.participant.email}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Pár</dt>
-					<dd class="text-ink-900">{data.coupleName ?? '—'}</dd>
+					<dt class="text-text-muted">Pár</dt>
+					<dd class="text-text-primary">{data.coupleName ?? '—'}</dd>
 				</div>
 				<div class="flex justify-between">
-					<dt class="text-ink-400">Létrehozva</dt>
-					<dd class="text-ink-900">
+					<dt class="text-text-muted">Létrehozva</dt>
+					<dd class="text-text-primary">
 						{data.participant.createdAt
 							? new Date(data.participant.createdAt).toLocaleDateString('hu-HU')
 							: '—'}
@@ -46,7 +46,7 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Szerep</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Szerep</h2>
 			<form method="POST" action="?/updateRole" use:enhance class="flex gap-2">
 				<select name="role" class="input flex-1">
 					<option value="member" selected={data.participant.role === 'member'}>Tag</option>
@@ -57,15 +57,15 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Munkamenetek ({data.sessions.length})</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Munkamenetek ({data.sessions.length})</h2>
 			{#if data.sessions.length === 0}
-				<p class="text-sm text-ink-400">Nincsenek aktív munkamenetek.</p>
+				<p class="text-sm text-text-muted">Nincsenek aktív munkamenetek.</p>
 			{:else}
 				<div class="space-y-2">
 					{#each data.sessions as s (s.id)}
 						<div class="flex items-center justify-between rounded-lg bg-blush-50 px-3 py-2 text-sm">
-							<span class="text-ink-600">{s.ipAddress ?? '—'}</span>
-							<span class="text-xs text-ink-400">
+							<span class="text-text-secondary">{s.ipAddress ?? '—'}</span>
+							<span class="text-xs text-text-muted">
 								{s.expiresAt ? new Date(s.expiresAt).toLocaleDateString('hu-HU') : '—'}
 							</span>
 						</div>
@@ -75,8 +75,8 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Törlés</h2>
-			<p class="mb-3 text-sm text-ink-400">
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Törlés</h2>
+			<p class="mb-3 text-sm text-text-muted">
 				A felhasználó és a teljes párja törlésre kerül: minden randi, emlék és adat
 				visszavonhatatlanul eltűnik.
 			</p>
