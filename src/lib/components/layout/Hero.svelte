@@ -39,14 +39,14 @@
 
 		<h1
 			in:fly={{ y: 22, duration: 600, delay: 90, easing: quintOut }}
-			class="max-w-3xl font-serif text-5xl leading-[1.08] text-ink-900 sm:text-6xl md:text-7xl"
+			class="max-w-3xl font-serif text-5xl leading-[1.08] text-text-primary sm:text-6xl md:text-7xl"
 		>
 			{title}
 		</h1>
 
 		<p
 			in:fly={{ y: 18, duration: 550, delay: 180, easing: quintOut }}
-			class="mt-6 max-w-xl text-balance text-lg leading-relaxed text-ink-600 sm:text-xl"
+			class="mt-6 max-w-xl text-balance text-lg leading-relaxed text-text-secondary sm:text-xl"
 		>
 			{subtitle}
 		</p>
@@ -56,7 +56,7 @@
 				{ctaLabel}
 			</AnimatedButton>
 			{#if ctaHint}
-				<p class="text-sm text-ink-400">{ctaHint}</p>
+				<p class="text-sm text-text-muted">{ctaHint}</p>
 			{/if}
 		</div>
 
