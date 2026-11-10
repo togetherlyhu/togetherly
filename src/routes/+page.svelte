@@ -75,6 +75,15 @@
 		name="description"
 		content="Hozzatok létre egy privát teret, ahol közösen tervezhetitek a randikat és megőrizhetitek az emlékeket."
 	/>
+	<meta property="og:title" content="Togetherly — tervezzetek együtt randikat" />
+	<meta
+		property="og:description"
+		content="Hozzatok létre egy privát teret, ahol közösen tervezhetitek a randikat és megőrizhetitek az emlékeket."
+	/>
+	<meta property="og:type" content="website" />
+	<meta property="og:locale" content="hu_HU" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Togetherly — tervezzetek együtt randikat" />
 </svelte:head>
 
 <div class="relative overflow-hidden">
