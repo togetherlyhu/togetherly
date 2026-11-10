@@ -27,7 +27,7 @@
 	});
 </script>
 
-<TopNav isAdmin={data.isAdmin} />
+<TopNav isAdmin={data.isAdmin} onupload={() => (uploadDrawerOpen = true)} />
 {@render children()}
 <BottomTabBar isAdmin={data.isAdmin} />
 <UploadDrawer bind:open={uploadDrawerOpen} />

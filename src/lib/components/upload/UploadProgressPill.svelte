@@ -16,7 +16,7 @@
 	const aggregateProgress = $derived(
 		totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0
 	);
-	const visible = true;
+	const visible = $derived(totalCount > 0);
 </script>
 
 {#if visible}
