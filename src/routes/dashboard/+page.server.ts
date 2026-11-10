@@ -1,8 +1,8 @@
 import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { couples, dates, participants, files } from '$lib/server/db/schema';
-import { eq, and, isNull, desc } from 'drizzle-orm';
+import { couples, dates, participants, files, memories } from '$lib/server/db/schema';
+import { eq, and, isNull, desc, inArray } from 'drizzle-orm';
 import { setToastCookie } from '$lib/server/services/toast';
 import { sendCoupleNameChangedNotification } from '$lib/server/services/email';
 import { logger } from '$lib/server/services/logging/logger';
@@ -84,6 +84,17 @@ export const load: PageServerLoad = async ({ locals }) => {
 		if (r.url) avatarUrls[r.participantId] = r.url;
 	}
 
+	// Memory count for this couple's dates
+	let memoryCount = 0;
+	if (coupleDates.length > 0) {
+		const dateIds = coupleDates.map((d) => d.id);
+		const memoryRows = await db
+			.select({ id: memories.id })
+			.from(memories)
+			.where(inArray(memories.dateId, dateIds));
+		memoryCount = memoryRows.length;
+	}
+
 	return {
 		couple: locals.couple,
 		dates: coupleDates.map((d) => ({
@@ -97,7 +108,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			avatarUrl: avatarUrls[p.id] || null
 		})),
 		participantName: locals.participant.name,
-		bannerUrl
+		bannerUrl,
+		memoryCount
 	};
 };
 

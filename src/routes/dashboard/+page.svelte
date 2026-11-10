@@ -4,6 +4,7 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
+	import ActivityStats from '$lib/components/ui/ActivityStats.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { todayIsoDate } from '$lib/utils/date';
@@ -216,6 +217,13 @@
 			</p>
 		</div>
 		</div>
+
+		<ActivityStats
+			totalDates={data.dates.length}
+			completedDates={data.dates.filter((d) => d.status === 'completed').length}
+			memories={data.memoryCount ?? 0}
+			class="mb-6"
+		/>
 
 		{#if nextDate}
 			<a href="/dashboard/dates/{nextDate.id}" class="next-date-card">
