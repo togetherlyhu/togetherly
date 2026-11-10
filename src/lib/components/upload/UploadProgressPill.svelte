@@ -23,7 +23,7 @@
 	<button
 		type="button"
 		class={cn(
-			'fixed bottom-20 right-4 z-sticky flex items-center gap-2 rounded-full bg-surface-1 px-4 py-2.5 shadow-glow border border-border-subtle transition-all duration-300 hover:scale-105',
+			'fixed bottom-20 left-4 z-sticky flex items-center gap-2 rounded-full bg-surface-1 px-4 py-2.5 shadow-glow border border-border-subtle transition-all duration-300 hover:scale-105',
 			className
 		)}
 		{onclick}
