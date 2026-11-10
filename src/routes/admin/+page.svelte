@@ -23,28 +23,28 @@
 			label: 'Párok',
 			value: data.stats.couples,
 			icon: Heart,
-			color: 'bg-blush-100 text-blush-700',
+			color: 'bg-status-planned-muted text-status-planned',
 			href: '/admin/couples'
 		},
 		{
 			label: 'Felhasználók',
 			value: data.stats.participants,
 			icon: Users,
-			color: 'bg-blue-100 text-blue-700',
+			color: 'bg-status-planned-muted text-status-planned',
 			href: '/admin/participants'
 		},
 		{
 			label: 'Randik',
 			value: data.stats.dates,
 			icon: Calendar,
-			color: 'bg-green-100 text-green-700',
+			color: 'bg-status-completed-muted text-status-completed',
 			href: '/admin/dates'
 		},
 		{
 			label: 'Emlékek',
 			value: data.stats.memories,
 			icon: BookOpen,
-			color: 'bg-amber-100 text-amber-700',
+			color: 'bg-status-idea-muted text-status-idea',
 			href: '/admin/memories'
 		}
 	]);
@@ -54,28 +54,28 @@
 			label: 'Hibák ma',
 			value: data.stats.errorsToday,
 			icon: AlertTriangle,
-			color: 'bg-red-100 text-red-700',
+			color: 'bg-status-cancelled-muted text-status-cancelled',
 			href: '/admin/logs?level=ERROR'
 		},
 		{
 			label: 'Kritikus hibák',
 			value: data.stats.criticalErrors,
 			icon: AlertCircle,
-			color: 'bg-red-200 text-red-900',
+			color: 'bg-status-cancelled-muted text-status-cancelled',
 			href: '/admin/logs?level=CRITICAL'
 		},
 		{
 			label: 'Figyelmeztetések',
 			value: data.stats.warnings,
 			icon: FileWarning,
-			color: 'bg-amber-100 text-amber-700',
+			color: 'bg-status-idea-muted text-status-idea',
 			href: '/admin/logs?level=WARNING'
 		},
 		{
 			label: 'Megoldatlan hibák',
 			value: data.stats.unresolvedErrors,
 			icon: Shield,
-			color: 'bg-orange-100 text-orange-700',
+			color: 'bg-status-cancelled-muted text-status-cancelled',
 			href: '/admin/logs?resolved=false'
 		}
 	]);
@@ -119,11 +119,11 @@
 
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
-		<h1 class="font-serif text-3xl text-ink-900">Kezelőpult</h1>
+		<h1 class="font-serif text-3xl text-text-primary">Kezelőpult</h1>
 		<button
 			onclick={refresh}
 			disabled={refreshing}
-			class="rounded-full p-2 text-ink-400 transition-colors hover:bg-blush-50 hover:text-blush-600 disabled:opacity-50"
+			class="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned disabled:opacity-50"
 		>
 			<RefreshCw class="h-5 w-5 {refreshing ? 'animate-spin' : ''}" />
 		</button>
@@ -140,8 +140,8 @@
 							<stat.icon class="h-6 w-6" />
 						</div>
 						<div class="min-w-0 flex-1">
-							<p class="truncate text-sm text-ink-400">{stat.label}</p>
-							<p class="font-serif text-2xl text-ink-900">{stat.value}</p>
+							<p class="truncate text-sm text-text-muted">{stat.label}</p>
+							<p class="font-serif text-2xl text-text-primary">{stat.value}</p>
 						</div>
 					</div>
 				</AnimatedCard>
@@ -149,7 +149,7 @@
 		{/each}
 	</div>
 
-	<h2 class="font-serif text-xl text-ink-900">Naplózás</h2>
+	<h2 class="font-serif text-xl text-text-primary">Naplózás</h2>
 
 	<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 		{#each logWidgets as widget (widget.label)}
@@ -162,8 +162,8 @@
 							<widget.icon class="h-5 w-5" />
 						</div>
 						<div class="min-w-0 flex-1">
-							<p class="truncate text-xs text-ink-400">{widget.label}</p>
-							<p class="font-serif text-xl text-ink-900">{widget.value}</p>
+							<p class="truncate text-xs text-text-muted">{widget.label}</p>
+							<p class="font-serif text-xl text-text-primary">{widget.value}</p>
 						</div>
 					</div>
 				</AnimatedCard>
@@ -173,7 +173,7 @@
 
 	<div class="grid gap-6 sm:grid-cols-2">
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Gyors hozzáférés</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Gyors hozzáférés</h2>
 			<div class="flex flex-col gap-2">
 				<a href="/admin/couples" class="admin-link">Párok kezelése →</a>
 				<a href="/admin/participants" class="admin-link">Felhasználók kezelése →</a>
@@ -185,16 +185,16 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Legutóbbi tevékenység</h2>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Legutóbbi tevékenység</h2>
 			{#if data.recentLogs.length === 0}
-				<p class="text-sm text-ink-400">Még nincs naplóbejegyzés.</p>
+				<p class="text-sm text-text-muted">Még nincs naplóbejegyzés.</p>
 			{:else}
 				<div class="space-y-2">
 					{#each data.recentLogs as log (log.createdAt)}
 						<a href="/admin/logs?logId={log.id}" class="recent-log-item">
 							<Badge variant={levelVariant(log.level)} label={log.level} />
-							<span class="flex-1 truncate text-sm text-ink-600">{log.event}</span>
-							<span class="text-xs text-ink-400">{formatTime(log.createdAt)}</span>
+							<span class="flex-1 truncate text-sm text-text-secondary">{log.event}</span>
+							<span class="text-xs text-text-muted">{formatTime(log.createdAt)}</span>
 						</a>
 					{/each}
 				</div>
@@ -202,8 +202,8 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-ink-900">Statisztikák</h2>
-			<div class="space-y-2 text-sm text-ink-600">
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Statisztikák</h2>
+			<div class="space-y-2 text-sm text-text-secondary">
 				<p>
 					Átlagos randik páronként: {data.stats.couples > 0
 						? (data.stats.dates / data.stats.couples).toFixed(1)
