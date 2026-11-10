@@ -2,6 +2,8 @@
 	import { enhance } from '$app/forms';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
+	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import {
 		ArrowLeft,
@@ -51,14 +53,13 @@
 	<FloatingHeart count={4} mode="ambient" />
 
 	<div class="container">
-		<header class="header">
-			<a href="/dashboard/dates/{data.date.id}" class="back-link">
-				<ArrowLeft class="h-5 w-5" />
-				Vissza
-			</a>
-		</header>
-
-		<h1 class="title">Randi szerkesztése</h1>
+		<Breadcrumb
+			items={[
+				{ label: 'Kezelőpult', href: '/dashboard' },
+				{ label: 'Randi szerkesztése' }
+			]}
+		/>
+		<PageHeader title="Randi szerkesztése" subtitle={data.date.title ?? 'Randi'} />
 
 		{#if form?.error}
 			<div class="error">{form.error}</div>
@@ -335,7 +336,7 @@
 		position: relative;
 		min-height: 100vh;
 		background: var(--page-gradient);
-		padding: 2rem 1rem 5rem;
+		padding: 4rem 1rem 6rem;
 	}
 
 	.container {
@@ -343,33 +344,6 @@
 		z-index: 10;
 		max-width: 500px;
 		margin: 0 auto;
-	}
-
-	.header {
-		margin-bottom: 1.5rem;
-	}
-
-	.back-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		color: var(--text-secondary);
-		text-decoration: none;
-		font-size: 0.9rem;
-		transition: color 0.2s;
-	}
-
-	.back-link:hover {
-		color: var(--text-primary);
-	}
-
-	.title {
-		font-family: 'Instrument Serif', Georgia, serif;
-		font-size: 1.5rem;
-		font-weight: 700;
-		color: var(--text-primary);
-		margin: 0 0 1.5rem;
-		text-align: center;
 	}
 
 	.error {
