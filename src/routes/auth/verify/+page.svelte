@@ -3,6 +3,7 @@
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import Confetti from '$lib/components/animations/Confetti.svelte';
 	import { popIn } from '$lib/motion/transitions';
 	import { consumeToast } from '$lib/utils/toast';
 	import { toastStore } from '$lib/stores/toast.svelte';
@@ -12,6 +13,7 @@
 	let { data }: { data: PageData } = $props();
 	let code = $state('');
 	let loading = $state(false);
+	let confettiTrigger = $state(0);
 	let resending = $state(false);
 	let cooldown = $state(0);
 	let inputEl: HTMLInputElement | undefined = $state();
@@ -45,6 +47,7 @@
 	onMount(() => {
 		consumeToast();
 		inputEl?.focus();
+		if (data.coupleCreated) confettiTrigger = 1;
 	});
 
 	onDestroy(() => {
@@ -56,6 +59,7 @@
 	<title>Bejelentkezés — Togetherly</title>
 </svelte:head>
 
+<Confetti trigger={confettiTrigger} />
 <div class="flex min-h-[100svh] items-center justify-center px-4" in:popIn={{ duration: 600 }}>
 	<div class="w-full max-w-sm space-y-6 text-center">
 		<div class="space-y-2">

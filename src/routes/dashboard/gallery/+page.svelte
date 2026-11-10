@@ -7,6 +7,8 @@
 	import { ArrowLeft, ChevronLeft, ChevronRight, Image as ImageIcon, Video, Layers, Download, Trash2 } from 'lucide-svelte';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
+	import { popIn } from '$lib/motion/transitions';
 
 	let { data }: { data: PageData } = $props();
 
@@ -287,9 +289,10 @@
 		onkeydown={(e) => e.key === 'Escape' && closeLightbox()}
 		role="button"
 		tabindex="-1"
+		transition:fade={{ duration: 200 }}
 	>
 		<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-		<div class="lightbox-content" onclick={(e) => e.stopPropagation()}>
+		<div class="lightbox-content" onclick={(e) => e.stopPropagation()} transition:popIn>
 			{#if lightboxLoading}
 				<div class="lightbox-loading">Betöltés...</div>
 			{:else if lightboxMimeType.startsWith('video/') && lightboxUrl}
