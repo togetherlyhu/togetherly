@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const filter = url.searchParams.get('filter') ?? 'all';
 	const page = Number(url.searchParams.get('page') ?? 1);
-	const limit = 30;
+	const limit = 32;
 	const offset = (page - 1) * limit;
 
 	const conditions = [
