@@ -6,7 +6,7 @@
 	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import FileDropZone from '$lib/components/upload/FileDropZone.svelte';
-	import { addToQueue, uploadQueue } from '$lib/client/upload';
+	import { addToQueue, uploadQueue, cancelUpload } from '$lib/client/upload';
 	import { ArrowLeft, Heart, Plus, X, Image as ImageIcon } from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
@@ -20,11 +20,14 @@
 
 	let pendingFiles = $state<File[]>([]);
 	let pendingPreviews = $state<string[]>([]);
+	let uploadIds = $state<string[]>([]);
 	let fileInput: HTMLInputElement;
 
 	function handleDrop(droppedFiles: File[]) {
 		for (const file of droppedFiles) {
 			if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+				const id = addToQueue(file, 'memory', data.dateId);
+				uploadIds = [...uploadIds, id];
 				pendingFiles = [...pendingFiles, file];
 				if (file.type.startsWith('image/')) {
 					pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
@@ -39,11 +42,15 @@
 		const input = e.target as HTMLInputElement;
 		if (!input.files?.length) return;
 		for (const file of Array.from(input.files)) {
-			pendingFiles = [...pendingFiles, file];
-			if (file.type.startsWith('image/')) {
-				pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
-			} else {
-				pendingPreviews = [...pendingPreviews, ''];
+			if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+				const id = addToQueue(file, 'memory', data.dateId);
+				uploadIds = [...uploadIds, id];
+				pendingFiles = [...pendingFiles, file];
+				if (file.type.startsWith('image/')) {
+					pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
+				} else {
+					pendingPreviews = [...pendingPreviews, ''];
+				}
 			}
 		}
 		input.value = '';
@@ -51,9 +58,19 @@
 
 	function removePendingFile(index: number) {
 		if (pendingPreviews[index]) URL.revokeObjectURL(pendingPreviews[index]);
+		const id = uploadIds[index];
+		if (id) cancelUpload(id);
 		pendingFiles = pendingFiles.filter((_, i) => i !== index);
 		pendingPreviews = pendingPreviews.filter((_, i) => i !== index);
+		uploadIds = uploadIds.filter((_, i) => i !== index);
 	}
+
+	const completedFileIds = $derived(
+		uploadIds
+			.map((id) => $uploadQueue.find((u) => u.id === id))
+			.filter((u) => u && u.status === 'completed' && u.fileId)
+			.map((u) => u!.fileId as string)
+	);
 </script>
 
 <svelte:head>
@@ -188,8 +205,8 @@
 							</button>
 						</FileDropZone>
 
-						{#each pendingFiles as file, i (i)}
-							<input type="hidden" name="pendingFile" value="{file.name}|{file.size}|{file.type}" />
+						{#each completedFileIds as fileId (fileId)}
+							<input type="hidden" name="fileIds" value={fileId} />
 						{/each}
 					</div>
 				</AnimatedCard>

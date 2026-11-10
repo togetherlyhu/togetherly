@@ -7,7 +7,7 @@
 	import SkeletonCard from '$lib/components/ui/SkeletonCard.svelte';
 	import Lightbox from '$lib/components/ui/Lightbox.svelte';
 	import MediaGrid from '$lib/components/upload/MediaGrid.svelte';
-	import { Layers, Image as ImageIcon, Video, Download, Trash2, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { Layers, Image as ImageIcon, Video, Download, Trash2, ChevronLeft, ChevronRight, Upload } from 'lucide-svelte';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
 	import { addToQueue } from '$lib/client/upload';
@@ -16,6 +16,16 @@
 
 	let lightboxOpen = $state(false);
 	let isDragging = $state(false);
+	let fileInput: HTMLInputElement;
+
+	function handleFileSelect(e: Event) {
+		const input = e.target as HTMLInputElement;
+		if (!input.files?.length) return;
+		for (const f of Array.from(input.files)) {
+			addToQueue(f, 'generic');
+		}
+		input.value = '';
+	}
 	let dragCounter = $state(0);
 
 	function handleDragEnter(e: DragEvent) {
@@ -78,6 +88,24 @@
 			mimeType: f.mimeType
 		}))
 	);
+
+	const groupedFiles = $derived.by(() => {
+		const groups: { date: string; files: typeof data.files }[] = [];
+		const map = new Map<string, typeof data.files>();
+		for (const f of data.files) {
+			const d = new Date(f.createdAt).toLocaleDateString('hu-HU', {
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric'
+			});
+			if (!map.has(d)) {
+				map.set(d, []);
+				groups.push({ date: d, files: map.get(d)! });
+			}
+			map.get(d)!.push(f);
+		}
+		return groups;
+	});
 
 	function updateFilter(f: string) {
 		const url = new URL($page.url);
@@ -175,7 +203,26 @@
 				{ label: 'Galéria' }
 			]}
 		/>
-		<PageHeader title="Galéria" subtitle={`${data.total} fájl`} backHref="/dashboard" />
+		<PageHeader title="Galéria" subtitle={`${data.total} fájl`} backHref="/dashboard">
+			{#snippet actions()}
+				<input
+					bind:this={fileInput}
+					type="file"
+					multiple
+					accept="image/*,video/*"
+					class="hidden"
+					onchange={handleFileSelect}
+				/>
+				<button
+					type="button"
+					class="inline-flex items-center gap-2 rounded-xl bg-status-planned px-4 py-2 text-sm font-medium text-white shadow-glow transition-colors hover:bg-status-idea"
+					onclick={() => fileInput?.click()}
+				>
+					<Upload class="h-4 w-4" />
+					Feltöltés
+				</button>
+			{/snippet}
+		</PageHeader>
 
 		<div class="filter-bar">
 			<button
@@ -229,14 +276,21 @@
 				description="Használd a + gombot a feltöltéshez."
 			/>
 		{:else}
-			<MediaGrid
-				files={data.files}
-				onopen={openLightbox}
-				ondelete={deleteFile}
-				selectionMode={selectionMode}
-				selected={selected}
-				onselect={toggleSelect}
-			/>
+			<div class="space-y-6">
+				{#each groupedFiles as group (group.date)}
+					<section>
+						<h3 class="mb-3 font-serif text-lg text-text-primary">{group.date}</h3>
+						<MediaGrid
+							files={group.files}
+							onopen={openLightbox}
+							ondelete={deleteFile}
+							selectionMode={selectionMode}
+							selected={selected}
+							onselect={toggleSelect}
+						/>
+					</section>
+				{/each}
+			</div>
 
 			{#if data.totalPages > 1}
 				<div class="pagination">
