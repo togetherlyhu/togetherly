@@ -14,7 +14,7 @@
 	}: {
 		fileId: string;
 		alt?: string;
-		variant?: 'thumb' | 'small' | 'medium' | 'large' | 'original';
+		variant?: 'thumb' | 'thumbnail' | 'small' | 'medium' | 'large' | 'original';
 		aspectRatio?: string;
 		class?: string;
 		showLoader?: boolean;

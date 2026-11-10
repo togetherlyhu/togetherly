@@ -60,18 +60,27 @@
 					onclick={() => (selectionMode ? onselect?.(file.id) : onopen?.(file))}
 					aria-label={file.originalName}
 				>
-					<ImagePreview
-						fileId={file.id}
-						alt={file.originalName}
-						variant="small"
-						class="h-full w-full"
-					/>
-					{#if isVideo(file)}
-						<div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+					{#if isVideo(file) && !file.previewUrl}
+						<div class="flex h-full w-full flex-col items-center justify-center gap-1 bg-surface-2 text-text-muted">
 							<div class="flex h-10 w-10 items-center justify-center rounded-full bg-ink-900/50 backdrop-blur-sm">
 								<svg viewBox="0 0 24 24" fill="white" width="16" height="16"><polygon points="6,3 20,12 6,21" /></svg>
 							</div>
+							<span class="px-2 text-center text-xs">{file.originalName}</span>
 						</div>
+					{:else}
+						<ImagePreview
+							fileId={file.id}
+							alt={file.originalName}
+							variant={file.mimeType.startsWith('video/') ? 'thumbnail' : 'small'}
+							class="h-full w-full"
+						/>
+						{#if isVideo(file)}
+							<div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+								<div class="flex h-10 w-10 items-center justify-center rounded-full bg-ink-900/50 backdrop-blur-sm">
+									<svg viewBox="0 0 24 24" fill="white" width="16" height="16"><polygon points="6,3 20,12 6,21" /></svg>
+								</div>
+							</div>
+						{/if}
 					{/if}
 					<div class="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink-900/30 opacity-0 transition-opacity group-hover:opacity-100">
 						<Maximize2 class="h-5 w-5 text-white" />
