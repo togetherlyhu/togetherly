@@ -21,8 +21,8 @@
 			<div class="mx-auto">
 				<Logo size="lg" />
 			</div>
-			<h1 class="font-serif text-3xl text-ink-900">Togetherly</h1>
-			<p class="text-ink-600">Add meg az email címedet a bejelentkezéshez.</p>
+			<h1 class="font-serif text-3xl text-text-primary">Togetherly</h1>
+			<p class="text-text-secondary">Add meg az email címedet a bejelentkezéshez.</p>
 		</div>
 
 		<AnimatedCard padding="lg">
@@ -51,7 +51,7 @@
 							name="email"
 							required
 							placeholder="pelda@email.com"
-							class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+							class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-blush-500"
 						/>
 
 						<AnimatedButton type="submit" variant="primary" size="lg" fullWidth {loading}>
@@ -80,7 +80,7 @@
 						name="email"
 						required
 						placeholder="pelda@email.com"
-						class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-blush-500"
+						class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-2xl text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-blush-500"
 					/>
 
 					<AnimatedButton type="submit" variant="primary" size="lg" fullWidth {loading}>
@@ -90,7 +90,7 @@
 			{/if}
 		</AnimatedCard>
 
-		<p class="text-xs text-ink-400">
+		<p class="text-xs text-text-muted">
 			Még nincs helyed? A kód megadása után létrehozhatod a saját teredet.
 		</p>
 	</div>

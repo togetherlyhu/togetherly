@@ -66,17 +66,17 @@
 			<div class="mx-auto">
 				<Logo size="lg" />
 			</div>
-			<h1 class="font-serif text-3xl text-ink-900">
+			<h1 class="font-serif text-3xl text-text-primary">
 				{data.coupleCreated ? 'Közös tér létrehozva!' : 'Írd be a kódot'}
 			</h1>
-			<p class="text-ink-600">
+			<p class="text-text-secondary">
 				{#if data.coupleCreated}
 					A partnered meghívót kapott. Most erősítsd meg a saját email címed.
 				{:else}
 					Küldtünk egy 6 számjegyű kódot az email címedre.
 				{/if}
 			</p>
-			<p class="text-xs text-ink-400">Nem találod? Nézd meg a spam mappádat, vagy kérj új kódot.</p>
+			<p class="text-xs text-text-muted">Nem találod? Nézd meg a spam mappádat, vagy kérj új kódot.</p>
 		</div>
 
 		<AnimatedCard padding="lg">
@@ -124,7 +124,7 @@
 							onkeydown={handleKeydown}
 							oninput={handleInput}
 							required
-							class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
+							class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-text-primary outline-none transition-colors placeholder:text-text-muted placeholder:tracking-normal focus:border-blush-500"
 						/>
 
 						<AnimatedButton
@@ -179,7 +179,7 @@
 						onkeydown={handleKeydown}
 						oninput={handleInput}
 						required
-						class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-ink-900 outline-none transition-colors placeholder:text-ink-400 placeholder:tracking-normal focus:border-blush-500"
+						class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-text-primary outline-none transition-colors placeholder:text-text-muted placeholder:tracking-normal focus:border-blush-500"
 					/>
 
 					<AnimatedButton
