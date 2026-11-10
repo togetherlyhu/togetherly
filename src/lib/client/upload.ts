@@ -244,11 +244,13 @@ export function cancelUpload(uploadId: string): void {
 		return queue;
 	});
 	persistUploads();
+	processQueue();
 }
 
 export function removeFromQueue(uploadId: string): void {
 	uploadQueue.update((queue) => queue.filter((u) => u.id !== uploadId));
 	persistUploads();
+	processQueue();
 }
 
 export function retryUpload(uploadId: string): void {
@@ -451,6 +453,12 @@ async function uploadParts(
 		persistUploads();
 	}
 
+	const currentItem = get(uploadQueue).find((u) => u.id === uploadId);
+	if (!currentItem || currentItem.status === 'cancelled') {
+		processQueue();
+		return;
+	}
+
 	updateItem(uploadId, { status: 'completing' });
 
 	try {
@@ -470,6 +478,7 @@ async function uploadParts(
 
 		updateItem(uploadId, { status: 'completed', progress: 100 });
 		persistUploads();
+		processQueue();
 
 		if (initResponse.fileId) {
 			pollProcessingStatus(uploadId, initResponse.fileId);
