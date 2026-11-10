@@ -212,7 +212,7 @@
 		position: relative;
 		min-height: 100vh;
 		background: var(--page-gradient);
-		padding: 3rem 1rem 6rem;
+		padding: 4rem 1rem 6rem;
 	}
 
 	.container {
