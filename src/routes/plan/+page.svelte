@@ -166,7 +166,6 @@
 					currentPhase={currentPhase >= 0 ? currentPhase : 0}
 				/>
 			</div>
-			<span class="hidden text-xs font-medium text-text-muted sm:inline">Automatikusan mentve</span>
 		</header>
 
 		<main class="flex flex-1 items-center justify-center px-4 pt-4 pb-28 sm:px-8">
