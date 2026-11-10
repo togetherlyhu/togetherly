@@ -2,6 +2,8 @@
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
+	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import { ArrowLeft, ChevronLeft, ChevronRight, Image as ImageIcon, Video, Layers, Download, Trash2 } from 'lucide-svelte';
 	import type { PageData } from './$types';
 	import { onMount } from 'svelte';
@@ -145,17 +147,11 @@
 
 <div class="page">
 	<div class="container">
-		<header class="header">
-			<a href="/dashboard" class="back-link">
-				<ArrowLeft class="h-5 w-5" />
-				Vissza
-			</a>
-		</header>
-
-		<div class="title-section">
-			<h1 class="title">Galéria</h1>
-			<p class="subtitle">{data.total} fájl</p>
-		</div>
+		<PageHeader
+			title="Galéria"
+			subtitle={`${data.total} fájl`}
+			backHref="/dashboard"
+		/>
 
 		<div class="filter-bar">
 			<button
@@ -185,13 +181,11 @@
 		</div>
 
 		{#if data.files.length === 0}
-			<AnimatedCard>
-				<div class="empty-state">
-					<ImageIcon class="h-10 w-10" />
-					<p>Még nincsenek fájlok</p>
-					<p class="empty-hint">Használd a + gombot a feltöltéshez</p>
-				</div>
-			</AnimatedCard>
+			<EmptyState
+				icon={ImageIcon}
+				title="Még nincsenek fájlok"
+				description="Használd a + gombot a feltöltéshez."
+			/>
 		{:else}
 			<div class="gallery-grid">
 				{#each data.files as file, i (file.id)}

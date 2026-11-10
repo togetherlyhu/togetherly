@@ -4,6 +4,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
+	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import AvatarUpload from '$lib/components/upload/AvatarUpload.svelte';
 	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
 	import { addToQueue, uploadQueue } from '$lib/client/upload';
@@ -120,21 +122,13 @@
 
 <div class="page">
 	<div class="container">
-		<header class="header">
-			<a href="/dashboard" class="back-link">
-				<ArrowLeft class="h-5 w-5" />
-				Vissza
-			</a>
-		</header>
-
-		<div class="title-section">
-			<span
-				class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blush-400 to-rosegold-500 text-white shadow-glow"
-			>
-				<Settings class="h-8 w-8" strokeWidth={2} />
-			</span>
-			<h1 class="title">Beállítások</h1>
-		</div>
+		<Breadcrumb
+			items={[
+				{ label: 'Kezelőpult', href: '/dashboard' },
+				{ label: 'Beállítások' }
+			]}
+		/>
+		<PageHeader title="Beállítások" subtitle="A közös teretek beállításai" />
 
 		<div class="card-stack">
 			<AnimatedCard>
@@ -335,7 +329,7 @@
 
 	.avatar-hint {
 		font-size: 0.75rem;
-		color: var(--text-dim);
+		color: var(--text-muted);
 		text-align: center;
 	}
 

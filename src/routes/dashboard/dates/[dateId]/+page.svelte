@@ -4,6 +4,9 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import PageHeader from '$lib/components/ui/PageHeader.svelte';
+	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
+	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
 	import { consumeToast } from '$lib/utils/toast';
@@ -67,17 +70,21 @@
 	<FloatingHeart count={4} mode="ambient" />
 
 	<div class="container">
-		<header class="header">
-			<a href="/dashboard" class="back-link">
-				<ArrowLeft class="h-5 w-5" />
-				Vissza
-			</a>
-		</header>
-
-		<div class="title-section">
-			<h1 class="title">{data.date.title ?? 'Randi'}</h1>
-			<p class="creator">Létrehozta: {data.date.creatorName}</p>
-		</div>
+		<Breadcrumb
+			items={[
+				{ label: 'Kezelőpult', href: '/dashboard' },
+				{ label: 'Randik', href: '/dashboard' },
+				{ label: data.date.title ?? 'Randi' }
+			]}
+		/>
+		<PageHeader
+			title={data.date.title ?? 'Randi'}
+			subtitle={`Létrehozta: ${data.date.creatorName}`}
+		>
+			{#snippet actions()}
+				<StatusBadge status={data.date.status} />
+			{/snippet}
+		</PageHeader>
 
 		{#if form?.error}
 			<div class="error">{form.error}</div>
