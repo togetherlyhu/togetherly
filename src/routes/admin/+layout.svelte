@@ -16,7 +16,8 @@
 		LogOut,
 		Sun,
 		Moon,
-		Monitor
+		Monitor,
+		Search
 	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { consumeToast } from '$lib/utils/toast';
@@ -25,6 +26,7 @@
 	import { adminNotificationStore } from '$lib/stores/adminNotifications.svelte';
 	import { theme } from '$lib/stores/theme.svelte';
 	import type { Snippet } from 'svelte';
+	import { cn } from '$lib/utils/cn';
 
 	let { children, data }: { children: Snippet; data: { unreadCount?: number } } = $props();
 
@@ -60,6 +62,10 @@
 		if (href === '/admin') return pathname === '/admin';
 		return pathname.startsWith(href);
 	}
+
+	const currentLabel = $derived(
+		navItems.find((n) => isActive(n.href, $page.url.pathname))?.label ?? 'Admin'
+	);
 </script>
 
 <div class="admin-layout">
@@ -124,7 +130,7 @@
 					{/if}
 				</button>
 			</div>
-			<p>Admin panel v0.0.1</p>
+			<p>Admin panel</p>
 		</div>
 	</aside>
 
@@ -135,9 +141,32 @@
 	{/if}
 
 	<!-- Main content -->
-	<main class="admin-main">
-		{@render children()}
-	</main>
+	<div class="admin-main-wrap">
+		<header class="admin-topbar">
+			<div class="admin-topbar-left">
+				<h1 class="admin-page-title">{currentLabel}</h1>
+			</div>
+			<div class="admin-topbar-right">
+				<button
+					type="button"
+					class="admin-topbar-btn"
+					onclick={() => theme.cycle()}
+					aria-label="Téma váltás"
+				>
+					{#if theme.resolved === 'dark'}
+						<Moon class="h-4 w-4" />
+					{:else if theme.mode === 'system'}
+						<Monitor class="h-4 w-4" />
+					{:else}
+						<Sun class="h-4 w-4" />
+					{/if}
+				</button>
+			</div>
+		</header>
+		<main class="admin-main">
+			{@render children()}
+		</main>
+	</div>
 </div>
 
 <style>
@@ -158,9 +187,9 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 0.75rem 1rem;
-		background: var(--surface);
+		background: var(--surface-1);
 		backdrop-filter: blur(12px);
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--border-subtle);
 	}
 
 	@media (max-width: 768px) {
@@ -223,9 +252,9 @@
 		left: 0;
 		bottom: 0;
 		width: 260px;
-		background: var(--surface);
+		background: var(--surface-1);
 		backdrop-filter: blur(16px);
-		border-right: 1px solid var(--border);
+		border-right: 1px solid var(--border-subtle);
 		z-index: 40;
 		display: flex;
 		flex-direction: column;
@@ -281,10 +310,50 @@
 		gap: 0.25rem;
 	}
 
+	.nav-item {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.625rem 0.875rem;
+		border-radius: 10px;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--text-secondary);
+		text-decoration: none;
+		transition: all 0.2s;
+	}
+
+	.nav-item:hover {
+		background: var(--surface-2);
+		color: var(--text-primary);
+	}
+
+	.nav-item.active {
+		background: linear-gradient(135deg, var(--color-blush-500), var(--color-rosegold-500));
+		color: white;
+		box-shadow: var(--shadow-glow);
+	}
+
+	.nav-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		margin-left: auto;
+		border-radius: 9px;
+		background: var(--color-status-cancelled);
+		color: white;
+		font-size: 0.65rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
 	.sidebar-footer {
 		margin-top: auto;
 		padding-top: 1.5rem;
-		border-top: 1px solid var(--border);
+		border-top: 1px solid var(--border-subtle);
 		text-align: center;
 		font-size: 0.7rem;
 		color: var(--text-muted);
@@ -324,7 +393,7 @@
 	}
 
 	.logout-btn:hover {
-		background: var(--border-muted);
+		background: var(--surface-2);
 		color: var(--text-primary);
 	}
 
@@ -333,7 +402,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 0 0.625rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--border-subtle);
 		border-radius: 10px;
 		background: none;
 		color: var(--text-secondary);
@@ -343,48 +412,8 @@
 	}
 
 	.theme-btn:hover {
-		background: var(--border-muted);
+		background: var(--surface-2);
 		color: var(--text-primary);
-	}
-
-	.nav-item {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 0.625rem 0.875rem;
-		border-radius: 10px;
-		font-size: 0.9rem;
-		font-weight: 500;
-		color: var(--text-secondary);
-		text-decoration: none;
-		transition: all 0.2s;
-	}
-
-	.nav-item:hover {
-		background: var(--border-muted);
-		color: var(--text-primary);
-	}
-
-	.nav-item.active {
-		background: linear-gradient(135deg, var(--color-blush-500), var(--color-rosegold-500));
-		color: white;
-		box-shadow: var(--shadow-glow);
-	}
-
-	.nav-badge {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 18px;
-		height: 18px;
-		padding: 0 5px;
-		margin-left: auto;
-		border-radius: 9px;
-		background: #ef4444;
-		color: white;
-		font-size: 0.65rem;
-		font-weight: 700;
-		line-height: 1;
 	}
 
 	/* ── Overlay ───────────────────────────────────────────── */
@@ -405,10 +434,71 @@
 		}
 	}
 
+	/* ── Main content wrap ─────────────────────────────────── */
+	.admin-main-wrap {
+		flex: 1;
+		margin-left: 260px;
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+	}
+
+	@media (max-width: 768px) {
+		.admin-main-wrap {
+			margin-left: 0;
+		}
+	}
+
+	/* ── Top bar ───────────────────────────────────────────── */
+	.admin-topbar {
+		position: sticky;
+		top: 0;
+		z-index: 30;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1rem 2rem;
+		background: var(--surface-1);
+		backdrop-filter: blur(12px);
+		border-bottom: 1px solid var(--border-subtle);
+	}
+
+	@media (max-width: 768px) {
+		.admin-topbar {
+			display: none;
+		}
+	}
+
+	.admin-page-title {
+		font-family: var(--font-serif);
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: var(--text-primary);
+		margin: 0;
+	}
+
+	.admin-topbar-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 10px;
+		border: 1px solid var(--border-subtle);
+		background: none;
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+
+	.admin-topbar-btn:hover {
+		background: var(--surface-2);
+		color: var(--text-primary);
+	}
+
 	/* ── Main content ──────────────────────────────────────── */
 	.admin-main {
 		flex: 1;
-		margin-left: 260px;
 		padding: 2rem;
 		max-width: 100%;
 		overflow-x: hidden;
@@ -416,9 +506,7 @@
 
 	@media (max-width: 768px) {
 		.admin-main {
-			margin-left: 0;
 			padding: 5rem 1rem 2rem;
 		}
 	}
 </style>
-
