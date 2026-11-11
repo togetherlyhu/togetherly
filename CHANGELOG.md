@@ -4,6 +4,60 @@
 
 ---
 
+## v0.2.1 — Felületfrissítés, adminisztráció és megbízhatóság
+
+**Dátum:** 2026. november 11.
+
+Ez a kiadás megújítja a nyilvános és bejelentkezett felületeket, kibővíti az adminisztrációs és fájlkezelési eszközöket, valamint fejleszti a feltöltési, naplózási és rendszerellenőrzési folyamatokat.
+
+### ✨ Új funkciók
+
+#### Nyilvános oldalak és navigáció
+
+- Megújult a kezdőoldal, a navigáció és a lábléc, reszponzív elrendezéssel és frissített megjelenéssel
+- A kezdőoldal új funkció- és újdonságbemutatót, témaváltót, valamint Self-hosted és Plus csomagárakat kapott; fizetési folyamat még nem készült
+- Új, egységesített navigációs és kijelentkezési elemek készültek a bejelentkezett felületekhez
+- Új árképzési konfiguráció kezeli a Plus csomag havi (1 290 Ft) és éves (13 090 Ft) díját, valamint a 15%-os megtakarítás megjelenítését
+- Új Lora betűkészlet-változatok és karakterkészletek kerültek az alkalmazásba
+
+#### Tervező és dashboard
+
+- A tervező naptár- és időválasztója, navigációs gombjai és folyamatjelzője továbbfejlődött
+- Új képkivágó szerkesztő segíti a bannerképek forgatását, nagyítását és pozicionálását feltöltés előtt
+- A dashboard, a beállítások és a mobil navigáció megújult; a párhoz tartozó banner eltávolítható a fájl megőrzése mellett
+- A lebegő szív animáció és az értesítési kezelés finomításokat kapott
+- A kijelentkezés előtt megerősítő párbeszédablak jelenik meg
+
+#### Adminisztráció és rendszerkezelés
+
+- Kibővült az admin fájlkezelő: fájl-előnézet, bélyegkép, időkorlátos fájlelérés, hibás feltöltések és lomtár tömeges kezelése, valamint R2–adatbázis egyeztetés támogatásával
+- Új R2 karbantartó végpontok kezelik a fájlok és az öt percnél régebbi multipart feltöltések takarítását
+- Új rendszerállapot oldal és tesztvégpont támogatja az email-, R2- és PostgreSQL-kapcsolat ellenőrzését
+- Új verzió-végpont és bővített health check teszi elérhetővé az alkalmazás állapot- és verzióinformációit
+- Az admin értesítések, naplózás és dashboard frissült; az értesítéstörlés olvasatlansági állapotot és valós idejű SSE-frissítést is kezel
+
+### 🎨 Felület és hozzáférhetőség
+
+- A kezdőoldal, a dashboard, az admin felület, valamint a jogi tájékoztatók elrendezése és megjelenése egységesebb lett
+- A téma- és sötétmód-kezelés, valamint a szín- és betűkészlet-stílusok frissültek
+- A bejelentkezési, regisztrációs, randi- és emlékoldalak, valamint a változásnapló felülete is finomításokat kapott
+
+### 🐛 Javítások és megbízhatóság
+
+- Az R2 takarítás lapozva kezeli a multipart feltöltéseket és egyeztetheti a lezárt adatbázisrekordokat a tárhellyel
+- A végleges fájltörlés hiba esetén megőrzi az adatbázisrekordot
+- A rendszerállapot-ellenőrzés részletesebb információkat és tesztelési lehetőséget ad
+- A health check az alkalmazás verzióját konfigurációból vagy csomagadatból olvassa
+
+### 🔧 Technikai változások
+
+- A csomag verziója 0.2.1-ra frissült, a telepítési környezet pedig `APP_VERSION` és `GIT_SHA` változókkal bővült
+- Az email-stílus, a feltöltési és takarítási szolgáltatások, valamint az admin API-k kapcsolódó működése frissült
+- A tervező, dashboard, admin, feltöltés és megjelenítés kapcsolódó komponensei és szolgáltatásai frissültek
+- A régi belső újratervezési tervfájl eltávolításra került
+
+---
+
 ## v0.2.0 — Újratervezett felület, médiafolyamatok és admin eszközök
 
 **Dátum:** 2026. november 10.

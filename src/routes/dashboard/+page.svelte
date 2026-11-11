@@ -476,7 +476,7 @@
 	}
 
 	.title {
-		font-family: 'Instrument Serif', Georgia, serif;
+		font-family: 'Lora', Georgia, serif;
 		font-size: 1.75rem;
 		font-weight: 700;
 		color: var(--text-primary);
@@ -592,7 +592,7 @@
 	}
 
 	.next-date-title {
-		font-family: 'Instrument Serif', Georgia, serif;
+		font-family: 'Lora', Georgia, serif;
 		font-size: 1.5rem;
 		font-weight: 600;
 		margin: 0 0 0.25rem;
@@ -752,7 +752,7 @@
 	}
 
 	.section-title {
-		font-family: 'Instrument Serif', Georgia, serif;
+		font-family: 'Lora', Georgia, serif;
 		font-size: 1.25rem;
 		font-weight: 600;
 		color: var(--text-primary);

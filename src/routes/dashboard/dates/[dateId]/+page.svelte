@@ -486,7 +486,7 @@
 	}
 
 	.title {
-		font-family: 'Instrument Serif', Georgia, serif;
+		font-family: 'Lora', Georgia, serif;
 		font-size: 1.75rem;
 		font-weight: 700;
 		color: var(--text-primary);

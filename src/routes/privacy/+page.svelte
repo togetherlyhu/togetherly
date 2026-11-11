@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Logo from '$lib/components/ui/Logo.svelte';
+	import { ArrowLeft } from 'lucide-svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
 </script>
 
@@ -11,17 +11,19 @@
 	/>
 </svelte:head>
 
-<div class="page">
-	<div class="container">
-		<header class="header">
-			<a href="/" class="back-link">
-				<Logo size="sm" showText />
-			</a>
-			<h1 class="title">Adatvédelmi szabályzat</h1>
-			<p class="updated">Utolsó frissítés: 2026. július 13.</p>
+<div class="legal-page">
+	<div class="legal-container">
+		<a href="/" class="back-link">
+			<ArrowLeft class="h-4 w-4" />
+			<span>Vissza a főoldalra</span>
+		</a>
+
+		<header class="legal-header">
+			<h1 class="legal-title">Adatvédelmi szabályzat</h1>
+			<p class="legal-meta">Utolsó frissítés: 2026. július 13.</p>
 		</header>
 
-		<article class="content">
+		<article class="legal-card">
 			<section>
 				<h2>1. Adatkezelő</h2>
 				<p>
@@ -174,92 +176,136 @@
 <Footer />
 
 <style>
-	.page {
+	.legal-page {
 		min-height: 100svh;
-		background: var(--page-gradient);
-		padding: 3rem 1.5rem 2rem;
+		background: transparent;
+		padding: 2rem 1.5rem 2rem;
 	}
 
-	.container {
-		max-width: 680px;
+	.legal-container {
+		max-width: 760px;
 		margin: 0 auto;
-	}
-
-	.header {
-		text-align: center;
-		margin-bottom: 3rem;
 	}
 
 	.back-link {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.85rem;
-		color: var(--text-muted);
+		gap: 0.5rem;
+		padding: 0.5rem 0.875rem;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--text-secondary);
 		text-decoration: none;
-		transition: color 0.2s;
-		margin-bottom: 1.5rem;
+		background: var(--surface);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		transition:
+			color var(--duration-base) var(--ease-out-soft),
+			border-color var(--duration-base) var(--ease-out-soft),
+			background-color var(--duration-base) var(--ease-out-soft),
+			transform var(--duration-base) var(--ease-out-soft);
 	}
 
 	.back-link:hover {
 		color: var(--accent);
+		border-color: var(--border-strong);
+		background: var(--surface-2);
+		transform: translateX(-2px);
 	}
 
-	.title {
-		font-family: 'Instrument Serif', Georgia, serif;
-		font-size: 2rem;
+	.back-link :global(svg) {
+		transition: transform var(--duration-base) var(--ease-out-soft);
+	}
+
+	.back-link:hover :global(svg) {
+		transform: translateX(-2px);
+	}
+
+	.legal-header {
+		margin: 2rem 0 2.5rem;
+	}
+
+	.legal-title {
+		font-family: var(--font-serif);
+		font-size: 2.5rem;
 		font-weight: 700;
+		line-height: 1.15;
 		color: var(--text-primary);
-		margin: 0 0 0.5rem;
-	}
-
-	.updated {
-		font-size: 0.85rem;
-		color: var(--text-muted);
 		margin: 0;
 	}
 
-	.content {
-		background: var(--surface-elevated);
-		backdrop-filter: blur(8px);
-		border-radius: 1.25rem;
-		border: 1px solid var(--border-muted);
-		padding: 2.5rem;
-		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+	.legal-meta {
+		margin: 0.75rem 0 0;
+		font-size: 0.85rem;
+		color: var(--text-muted);
 	}
 
-	.content :global(h2) {
-		font-family: 'Instrument Serif', Georgia, serif;
-		font-size: 1.15rem;
+	.legal-card {
+		background: var(--surface);
+		border-radius: var(--radius-xl);
+		border: 1px solid var(--border-subtle);
+		padding: 2.5rem 2rem;
+		box-shadow: var(--shadow-soft);
+	}
+
+	.legal-card :global(section) {
+		padding: 1.75rem 0;
+		border-bottom: 1px solid var(--border-muted);
+	}
+
+	.legal-card :global(section:last-child) {
+		border-bottom: none;
+		padding-bottom: 0;
+	}
+
+	.legal-card :global(section:first-child) {
+		padding-top: 0;
+	}
+
+	.legal-card :global(h2) {
+		font-family: var(--font-serif);
+		font-size: 1.25rem;
 		font-weight: 600;
 		color: var(--text-primary);
-		margin: 2rem 0 0.75rem;
+		margin: 0 0 0.75rem;
 	}
 
-	.content :global(h2):first-child {
-		margin-top: 0;
-	}
-
-	.content :global(p) {
+	.legal-card :global(p) {
 		font-size: 0.95rem;
-		line-height: 1.7;
+		line-height: 1.75;
 		color: var(--text-secondary);
 		margin: 0 0 0.75rem;
 	}
 
-	.content :global(ul) {
-		margin: 0 0 0.75rem;
-		padding-left: 1.5rem;
+	.legal-card :global(p:last-child) {
+		margin-bottom: 0;
 	}
 
-	.content :global(li) {
+	.legal-card :global(ul) {
+		margin: 0.5rem 0 0.75rem;
+		padding-left: 1.25rem;
+	}
+
+	.legal-card :global(li) {
 		font-size: 0.95rem;
-		line-height: 1.7;
+		line-height: 1.75;
 		color: var(--text-secondary);
-		margin-bottom: 0.35rem;
+		margin-bottom: 0.4rem;
 	}
 
-	.content :global(strong) {
+	.legal-card :global(strong) {
 		color: var(--text-primary);
+		font-weight: 600;
+	}
+
+	@media (max-width: 640px) {
+		.legal-title {
+			font-size: 2rem;
+		}
+
+		.legal-card {
+			padding: 1.75rem 1.25rem;
+			border-radius: var(--radius-lg);
+		}
 	}
 </style>

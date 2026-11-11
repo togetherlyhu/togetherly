@@ -1,29 +1,246 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { motionPreference } from '$lib/stores/motionPreference.svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
+	import { Heart } from 'lucide-svelte';
 
-	const year = new Date().getFullYear();
+	interface FooterLink {
+		href: string;
+		label: string;
+		external?: boolean;
+	}
+
+	interface FooterGroup {
+		title: string;
+		links: FooterLink[];
+	}
+
+	const navGroups: FooterGroup[] = [
+		{
+			title: 'Felfedezés',
+			links: [
+				{ href: '/', label: 'Főoldal' },
+				{ href: '/#how-it-works', label: 'Hogyan működik?' },
+				{ href: '/#features', label: 'Funkciók' },
+				{ href: '/#pricing', label: 'Árazás' },
+				{ href: '/changelog', label: 'Változásnapló' }
+			]
+		},
+		{
+			title: 'Súgó és információk',
+			links: [
+				{ href: 'https://docs.togetherly.hu', label: 'Útmutató', external: true },
+				{ href: '/#updates', label: 'Frissítések' },
+				{ href: 'mailto:hello@togetherly.hu', label: 'Kapcsolat' }
+			]
+		},
+	];
+
+	let footerEl = $state<HTMLElement | undefined>(undefined);
+	let entered = $state(false);
+
+	onMount(() => {
+		if (!footerEl) return;
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (reduced || motionPreference.reduced) {
+			entered = true;
+			return;
+		}
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					entered = true;
+					observer.disconnect();
+				}
+			},
+			{ threshold: 0.12 }
+		);
+		observer.observe(footerEl);
+		return () => observer.disconnect();
+	});
 </script>
 
-<footer class="relative px-6 py-10 text-center">
-	<nav class="mb-3 flex items-center justify-center gap-4 text-sm text-ink-400">
-		<a href="/terms" class="footer-link">Felhasználási feltételek</a>
-		<span class="text-ink-400/40">·</span>
-		<a href="/privacy" class="footer-link">Adatvédelem</a>
-	</nav>
-	<p class="inline-flex items-center justify-center gap-1.5 text-sm text-ink-400">
-		<Logo size="sm" />
-		{year}
-	</p>
+<footer
+	bind:this={footerEl}
+	class="site-footer relative"
+	class:footer-entered={entered}
+>
+	<div class="relative mx-auto max-w-6xl px-6 py-10 sm:py-12 text-center sm:text-left">
+		<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+			<!-- Brand -->
+			<div class="brand-col">
+				<a
+					href="/"
+					class="brand-link inline-flex items-center gap-2"
+					aria-label="Togetherly főoldal"
+				>
+					<Logo size="md" showText />
+				</a>
+				<p class="tagline mt-3 text-sm leading-relaxed text-text-secondary">
+					Apró pillanatokból lesznek a legszebb emlékek.
+				</p>
+				<span
+					class="brand-heart mt-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent-muted text-accent"
+					aria-hidden="true"
+				>
+					<Heart class="h-4 w-4" />
+				</span>
+			</div>
+
+			<!-- Navigation groups -->
+			{#each navGroups as group (group.title)}
+				<nav class="nav-group" aria-labelledby={`footer-${group.title}`}>
+					<h3
+						id={`footer-${group.title}`}
+						class="footer-heading mb-3 text-xs font-semibold tracking-wide text-text-muted uppercase"
+					>
+						{group.title}
+					</h3>
+					<ul class="space-y-2">
+						{#each group.links as link (link.href + link.label)}
+							<li>
+								<a
+									href={link.href}
+									class="footer-link inline-flex items-center gap-1 text-sm text-text-secondary transition-colors hover:text-accent focus-visible:text-accent"
+									target={link.external ? '_blank' : undefined}
+									rel={link.external ? 'noopener noreferrer' : undefined}
+								>
+									{link.label}
+									{#if link.external}
+										<span class="text-xs text-text-muted" aria-hidden="true">↗</span>
+									{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
+			{/each}
+		</div>
+
+		<!-- Bottom bar -->
+		<div class="bottom-bar mt-8 border-t border-border-subtle pt-6">
+			<div class="grid gap-3 sm:grid-cols-3 sm:items-center text-center sm:text-left">
+				<p class="text-sm text-text-muted sm:justify-self-start">© 2026 Togetherly</p>
+				<p
+					class="made-with inline-flex items-center justify-center gap-1.5 text-sm text-text-secondary sm:justify-self-center"
+				>
+					Szeretettel készült
+					<Heart class="heart-icon h-4 w-4 text-accent" aria-hidden="true" />
+				</p>
+				<nav
+					class="legal-links flex flex-wrap items-center justify-center gap-2 text-sm text-text-secondary sm:justify-self-end sm:justify-end"
+					aria-label="Jogi linkek"
+				>
+					<a
+						href="/terms"
+						class="footer-link transition-colors hover:text-accent focus-visible:text-accent"
+						>Felhasználási feltételek</a
+					>
+					<span class="text-text-muted/50" aria-hidden="true">·</span>
+					<a
+						href="/privacy"
+						class="footer-link transition-colors hover:text-accent focus-visible:text-accent"
+						>Adatvédelem</a
+					>
+				</nav>
+			</div>
+		</div>
+	</div>
 </footer>
 
 <style>
-	.footer-link {
-		color: inherit;
-		text-decoration: none;
-		transition: color 0.2s;
+	.site-footer {
+		position: relative;
+		background: transparent;
 	}
 
-	.footer-link:hover {
-		color: var(--accent);
+	.brand-heart {
+		transition: transform var(--duration-base) var(--ease-out-soft);
+		animation: heart-pulse 2.6s ease-in-out infinite;
+	}
+
+	.brand-heart:hover {
+		transform: scale(1.08);
+	}
+
+	@keyframes heart-pulse {
+		0%,
+		100% {
+			transform: scale(1);
+		}
+		50% {
+			transform: scale(1.06);
+		}
+	}
+
+	.footer-link {
+		position: relative;
+		text-decoration: none;
+	}
+
+	.footer-link::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		bottom: -0.15rem;
+		width: 0;
+		height: 1.5px;
+		background: var(--accent);
+		border-radius: 999px;
+		transition: width var(--duration-base) var(--ease-out-soft);
+	}
+
+	.footer-link:hover::after,
+	.footer-link:focus-visible::after {
+		width: 100%;
+	}
+
+	.made-with :global(.heart-icon) {
+		transition: transform var(--duration-fast) var(--ease-out-soft);
+	}
+
+	.made-with:hover :global(.heart-icon) {
+		transform: scale(1.25);
+		animation: heart-beat 0.6s var(--ease-out-soft);
+	}
+
+	@keyframes heart-beat {
+		0% {
+			transform: scale(1);
+		}
+		30% {
+			transform: scale(1.35);
+		}
+		60% {
+			transform: scale(1.1);
+		}
+		100% {
+			transform: scale(1.25);
+		}
+	}
+
+	.site-footer.footer-entered {
+		animation: footer-enter 0.7s var(--ease-out-soft) both;
+	}
+
+	@keyframes footer-enter {
+		from {
+			opacity: 0.9;
+			transform: translateY(14px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.brand-heart {
+			animation: none;
+		}
+
+		.site-footer.footer-entered {
+			animation: none;
+		}
 	}
 </style>

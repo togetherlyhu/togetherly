@@ -29,7 +29,7 @@ const T = {
 } as const;
 
 /** serif stack matching --font-serif */
-const SERIF = "'Instrument Serif', Georgia, 'Times New Roman', serif";
+const SERIF = "'Lora', Georgia, 'Times New Roman', serif";
 /** sans stack matching --font-sans */
 const SANS = "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 

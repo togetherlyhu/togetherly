@@ -16,6 +16,7 @@
 	const links = [
 		{ href: '#how-it-works', label: 'Hogyan működik?' },
 		{ href: '#features', label: 'Funkciók' },
+		{ href: '#pricing', label: 'Árak' },
 		{ href: '#updates', label: 'Frissítések' }
 	];
 </script>

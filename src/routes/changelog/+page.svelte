@@ -31,9 +31,9 @@
 
 <div class="changelog-page">
 	<div class="changelog-hero">
-		<a href={data.isLoggedIn ? '/dashboard' : '/'} class="back-link">
+		<a href="/" class="back-link">
 			<ArrowLeft class="h-4 w-4" />
-			{data.isLoggedIn ? 'Vissza a kezdőlapra' : 'Vissza a főoldalra'}
+			Vissza a főoldalra
 		</a>
 		<div class="hero-badge">
 			<Sparkles class="h-4 w-4" />

@@ -11,6 +11,8 @@
 		size?: Size;
 		type?: 'button' | 'submit' | 'reset';
 		href?: string;
+		target?: string;
+		rel?: string;
 		disabled?: boolean;
 		loading?: boolean;
 		fullWidth?: boolean;
@@ -26,6 +28,8 @@
 		size = 'md',
 		type = 'button',
 		href,
+		target,
+		rel,
 		disabled = false,
 		loading = false,
 		fullWidth = false,
@@ -106,7 +110,7 @@
 {/snippet}
 
 {#if href && !disabled}
-	<a {href} class={sharedClass} onpointerdown={spawnRipple}>
+	<a {href} {target} {rel} class={sharedClass} onpointerdown={spawnRipple}>
 		{@render content()}
 		{#each ripples as ripple (ripple.id)}
 			<span
