@@ -110,10 +110,7 @@
 	}
 
 	function handlePrev() {
-		if (planner.isFirstStep) {
-			goto('/dashboard');
-			return;
-		}
+		if (planner.isFirstStep) return;
 		planner.prev();
 	}
 
@@ -148,24 +145,22 @@
 		}}
 	>
 		<header
-			class="flex items-center gap-4 px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-3 sm:px-8"
+			class="flex flex-col items-stretch gap-3 px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-3 sm:px-8"
 		>
 			<a
 				href="/dashboard"
-				aria-label="Vissza a kezelőpultra"
-				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-2 hover:text-text-primary"
+				class="inline-flex min-h-10 w-fit items-center gap-2 self-start rounded-full px-3 text-sm font-medium text-text-muted transition-colors hover:bg-surface-2 hover:text-text-primary"
 			>
 				<ArrowLeft class="h-5 w-5" aria-hidden="true" />
+				<span>Vissza a kezelőpultra</span>
 			</a>
-			<div class="flex-1">
-				<ProgressBar
-					value={planner.stepIndex + 1}
-					max={planner.totalSteps}
-					variant="phases"
-					phases={PHASES}
-					currentPhase={currentPhase >= 0 ? currentPhase : 0}
-				/>
-			</div>
+			<ProgressBar
+				value={planner.stepIndex + 1}
+				max={planner.totalSteps}
+				variant="phases"
+				phases={PHASES}
+				currentPhase={currentPhase >= 0 ? currentPhase : 0}
+			/>
 		</header>
 
 		<main class="flex flex-1 items-center justify-center px-4 pt-4 pb-28 sm:px-8">
@@ -585,6 +580,7 @@
 					<NavigationButtons
 						onPrev={handlePrev}
 						showPrev={true}
+						prevDisabled={planner.isFirstStep}
 						nextLabel={planner.isReviewStep ? 'Randi megerősítése ♥' : 'Tovább'}
 						nextType="button"
 						nextLoading={submitting}

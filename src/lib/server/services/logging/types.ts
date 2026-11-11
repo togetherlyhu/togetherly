@@ -79,6 +79,12 @@ export interface CreateNotificationInput {
 }
 
 export interface SSEEvent {
-	type: 'log' | 'notification' | 'notification_read' | 'notification_read_all' | 'log_resolved';
+	type:
+		| 'log'
+		| 'notification'
+		| 'notification_read'
+		| 'notification_read_all'
+		| 'notification_deleted'
+		| 'log_resolved';
 	payload: unknown;
 }

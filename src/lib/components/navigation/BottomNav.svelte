@@ -1,17 +1,18 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import {
 		Home,
 		Calendar,
 		Shield,
-		LogOut,
 		ScrollText,
 		Settings,
 		Image as ImageIcon,
 		Menu,
-		X
+		X,
+		Sun,
+		Moon
 	} from 'lucide-svelte';
 	import { theme } from '$lib/stores/theme.svelte';
+	import LogoutForm from '$lib/components/navigation/LogoutForm.svelte';
 
 	interface Props {
 		activeTab?: string;
@@ -42,12 +43,12 @@
 			<span>{item.label}</span>
 		</a>
 	{/each}
-	<form method="POST" action="/auth/logout" use:enhance>
-		<button type="submit" class="bottom-nav-item logout-btn">
-			<LogOut class="h-5 w-5" />
-			<span>Kijelentkezés</span>
-		</button>
-	</form>
+	<LogoutForm
+		buttonClass="bottom-nav-item logout-btn"
+		iconClass="h-5 w-5"
+		labelClass=""
+		class="contents"
+	/>
 </nav>
 
 <button type="button" class="mobile-fab" onclick={() => (menuOpen = !menuOpen)} aria-label="Menü">
@@ -89,52 +90,19 @@
 				<button
 					type="button"
 					class="menu-item theme-btn"
-					onclick={() => {
-						theme.cycle();
-						close();
-					}}
+					onclick={() => theme.toggle()}
+					aria-label={theme.resolved === 'dark'
+						? 'Világos téma bekapcsolása'
+						: 'Sötét téma bekapcsolása'}
 				>
 					{#if theme.resolved === 'dark'}
-						<svg
-							class="h-5 w-5"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-						</svg>
+						<Sun class="h-5 w-5" />
 					{:else}
-						<svg
-							class="h-5 w-5"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<circle cx="12" cy="12" r="5" />
-							<line x1="12" y1="1" x2="12" y2="3" />
-							<line x1="12" y1="21" x2="12" y2="23" />
-							<line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-							<line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-							<line x1="1" y1="12" x2="3" y2="12" />
-							<line x1="21" y1="12" x2="23" y2="12" />
-							<line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-							<line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-						</svg>
+						<Moon class="h-5 w-5" />
 					{/if}
-					<span>Téma</span>
+					<span>{theme.resolved === 'dark' ? 'Világos téma' : 'Sötét téma'}</span>
 				</button>
-				<form method="POST" action="/auth/logout" use:enhance class="menu-form">
-					<button type="submit" class="menu-item logout-item" onclick={close}>
-						<LogOut class="h-5 w-5" />
-						<span>Kijelentkezés</span>
-					</button>
-				</form>
+				<LogoutForm buttonClass="menu-item logout-item" iconClass="h-5 w-5" class="menu-form" />
 			</div>
 		</div>
 	</div>
@@ -143,41 +111,13 @@
 <button
 	type="button"
 	class="theme-toggle-desktop"
-	onclick={() => theme.cycle()}
-	aria-label="Téma váltás"
+	onclick={() => theme.toggle()}
+	aria-label={theme.resolved === 'dark' ? 'Világos téma bekapcsolása' : 'Sötét téma bekapcsolása'}
 >
 	{#if theme.resolved === 'dark'}
-		<svg
-			class="h-5 w-5"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		>
-			<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-		</svg>
+		<Sun class="h-5 w-5" />
 	{:else}
-		<svg
-			class="h-5 w-5"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-		>
-			<circle cx="12" cy="12" r="5" />
-			<line x1="12" y1="1" x2="12" y2="3" />
-			<line x1="12" y1="21" x2="12" y2="23" />
-			<line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-			<line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-			<line x1="1" y1="12" x2="3" y2="12" />
-			<line x1="21" y1="12" x2="23" y2="12" />
-			<line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-			<line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-		</svg>
+		<Moon class="h-5 w-5" />
 	{/if}
 </button>
 
@@ -223,7 +163,7 @@
 		font-weight: 700;
 	}
 
-	.logout-btn {
+	.bottom-nav-desktop :global(.logout-btn) {
 		background: none;
 		border: none;
 		cursor: pointer;
@@ -322,16 +262,16 @@
 		gap: 0;
 	}
 
-	.menu-form {
+	.menu-sheet :global(.menu-form) {
 		flex: 1;
 	}
 
 	.theme-btn,
-	.logout-item {
+	.menu-sheet :global(.logout-item) {
 		flex: 1;
 	}
 
-	.logout-item {
+	.menu-sheet :global(.logout-item) {
 		color: var(--text-secondary);
 	}
 

@@ -54,31 +54,22 @@ class ThemeStore {
 		this.#apply();
 	}
 
-	cycle() {
-		const order: ThemeMode[] = ['light', 'dark', 'system'];
-		const next = order[(order.indexOf(this.mode) + 1) % order.length];
-		this.set(next);
+	toggle() {
+		this.set(this.resolved === 'dark' ? 'light' : 'dark');
 	}
 
 	#apply() {
+		if (typeof document === 'undefined') return;
+
 		const dark = this.mode === 'dark' || (this.mode === 'system' && this.#mediaQuery?.matches);
 
 		this.resolved = dark ? 'dark' : 'light';
-
-		// Add transition class for smooth theme switch
-		document.documentElement.classList.add('theme-transition');
 		document.documentElement.classList.toggle('dark', dark);
 
-		// Update PWA theme-color
 		const meta = document.querySelector('meta[name="theme-color"]');
 		if (meta) {
 			meta.setAttribute('content', dark ? '#0f1012' : '#FFF5F7');
 		}
-
-		// Remove transition class after animation completes
-		setTimeout(() => {
-			document.documentElement.classList.remove('theme-transition');
-		}, 100);
 	}
 }
 

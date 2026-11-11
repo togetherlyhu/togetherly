@@ -1,9 +1,10 @@
-import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (locals.participant) {
-		if (locals.participant.coupleId) throw redirect(302, '/dashboard');
-		throw redirect(302, '/create');
-	}
+	return {
+		isAuthenticated: Boolean(locals.participant),
+		accountHref: locals.participant ? '/dashboard' : '/auth',
+		primaryHref: locals.participant?.coupleId ? '/dashboard' : '/create',
+		primaryLabel: locals.participant?.coupleId ? 'Belépés a közös térbe' : 'Létrehozom a terünket'
+	};
 };

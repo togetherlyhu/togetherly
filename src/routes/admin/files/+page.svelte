@@ -7,6 +7,7 @@
 	import Badge from '$lib/components/ui/Badge.svelte';
 	import SearchInput from '$lib/components/ui/SearchInput.svelte';
 	import Drawer from '$lib/components/ui/Drawer.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { sseClient } from '$lib/client/sse';
 	import { onMount } from 'svelte';
 	import {
@@ -29,6 +30,20 @@
 	let searchValue = $state(data.filters.search ?? '');
 	let drawerOpen = $state(false);
 	let selectedFile = $state<(typeof data.files)[0] | null>(null);
+	let previewUrl = $state<string | null>(null);
+	let previewLoading = $state(false);
+	let previewError = $state<string | null>(null);
+	let pendingDeletion = $state<{
+		fileId: string;
+		fileName: string;
+		permanent: boolean;
+	} | null>(null);
+	let pendingBulkAction = $state<'failedUploadsToTrash' | 'clearTrash' | null>(null);
+	let bulkActionResult = $state<{
+		action: 'failedUploadsToTrash' | 'trashCleared';
+		affected: number;
+		failed: number;
+	} | null>(null);
 
 	let navigating = $state(false);
 
@@ -37,6 +52,19 @@
 			invalidateAll().catch(() => {});
 			drawerOpen = false;
 			selectedFile = null;
+			pendingDeletion = null;
+			pendingBulkAction = null;
+			if (
+				(form.bulkAction === 'failedUploadsToTrash' || form.bulkAction === 'trashCleared') &&
+				typeof form.affected === 'number' &&
+				typeof form.failed === 'number'
+			) {
+				bulkActionResult = {
+					action: form.bulkAction,
+					affected: form.affected,
+					failed: form.failed
+				};
+			}
 		}
 	});
 
@@ -98,14 +126,42 @@
 		goto(url.toString());
 	}
 
-	function openFile(file: (typeof data.files)[0]) {
+	async function openFile(file: (typeof data.files)[0]) {
 		selectedFile = file;
 		drawerOpen = true;
+		previewUrl = null;
+		previewError = null;
+		if (file.uploadStatus !== 'completed' || file.deletedAt) return;
+
+		previewLoading = true;
+		try {
+			const response = await fetch(`/api/admin/files/${file.id}/url`);
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.error ?? 'A fájl nem nyitható meg.');
+			if (selectedFile?.id === file.id) previewUrl = result.url;
+		} catch (error) {
+			if (selectedFile?.id === file.id) {
+				previewError = error instanceof Error ? error.message : 'A fájl nem nyitható meg.';
+			}
+		} finally {
+			if (selectedFile?.id === file.id) previewLoading = false;
+		}
 	}
 
 	function closeDrawer() {
 		drawerOpen = false;
 		selectedFile = null;
+		previewUrl = null;
+		previewError = null;
+	}
+
+	function confirmDelete(file: (typeof data.files)[0], permanent: boolean, event?: MouseEvent) {
+		event?.stopPropagation();
+		pendingDeletion = {
+			fileId: file.id,
+			fileName: file.originalName,
+			permanent
+		};
 	}
 
 	function getMimeIcon(mimeType: string) {
@@ -166,11 +222,32 @@
 				{data.storageStats.activeFiles} aktív fájl, {formatBytes(data.storageStats.totalUsed)} használva
 			</p>
 		</div>
-		<AnimatedButton variant="secondary" onclick={refresh} disabled={refreshing}>
-			<RefreshCw class="h-4 w-4 {refreshing ? 'spin' : ''}" />
-			<span>Frissítés</span>
-		</AnimatedButton>
+		<div class="header-actions">
+			<AnimatedButton variant="danger" onclick={() => (pendingBulkAction = 'failedUploadsToTrash')}>
+				<Trash2 class="h-4 w-4" />
+				<span>Hibás feltöltések lomtárba</span>
+			</AnimatedButton>
+			<AnimatedButton variant="danger" onclick={() => (pendingBulkAction = 'clearTrash')}>
+				<Trash2 class="h-4 w-4" />
+				<span>Lomtár ürítése</span>
+			</AnimatedButton>
+			<AnimatedButton variant="secondary" onclick={refresh} disabled={refreshing}>
+				<RefreshCw class="h-4 w-4 {refreshing ? 'spin' : ''}" />
+				<span>Frissítés</span>
+			</AnimatedButton>
+		</div>
 	</header>
+
+	{#if bulkActionResult}
+		<p class="bulk-result" role="status">
+			{bulkActionResult.action === 'failedUploadsToTrash'
+				? `${bulkActionResult.affected} hibás feltöltés lomtárba helyezve`
+				: `${bulkActionResult.affected} fájl véglegesen törölve`}
+			{#if bulkActionResult.failed > 0}
+				; {bulkActionResult.failed} művelet nem sikerült, ellenőrizd a naplókat.
+			{/if}
+		</p>
+	{/if}
 
 	<div class="stats-grid">
 		<AnimatedCard>
@@ -304,8 +381,21 @@
 								</div>
 							</td>
 							<td>
-								<span class="file-name">{file.originalName}</span>
-								<span class="file-mime">{file.mimeType}</span>
+								<div class="file-name-cell">
+									{#if file.uploadStatus === 'completed' && file.mimeType.startsWith('image/')}
+										<img
+											class="file-thumbnail"
+											src="/api/admin/files/{file.id}/thumbnail"
+											alt=""
+											loading="lazy"
+											decoding="async"
+										/>
+									{/if}
+									<div class="file-name-details">
+										<span class="file-name">{file.originalName}</span>
+										<span class="file-mime">{file.mimeType}</span>
+									</div>
+								</div>
 							</td>
 							<td>
 								<span class="couple-name">{data.coupleMap[file.coupleId] ?? 'Ismeretlen'}</span>
@@ -328,30 +418,25 @@
 							<td>
 								<div class="row-actions">
 									{#if file.deletedAt}
-										<form method="POST" action="?/deleteFile" use:enhance>
-											<input type="hidden" name="fileId" value={file.id} />
-											<input type="hidden" name="permanent" value="true" />
-											<button
-												type="submit"
-												class="icon-btn danger"
-												title="Végleges törlés"
-												onclick={(e) => e.stopPropagation()}
-											>
-												<Trash2 class="h-3.5 w-3.5" />
-											</button>
-										</form>
+										<button
+											type="button"
+											class="icon-btn danger"
+											title="Végleges törlés"
+											aria-label="Végleges törlés"
+											onclick={(event) => confirmDelete(file, true, event)}
+										>
+											<Trash2 class="h-3.5 w-3.5" />
+										</button>
 									{:else}
-										<form method="POST" action="?/deleteFile" use:enhance>
-											<input type="hidden" name="fileId" value={file.id} />
-											<button
-												type="submit"
-												class="icon-btn warning"
-												title="Lomtárba helyezés"
-												onclick={(e) => e.stopPropagation()}
-											>
-												<Trash2 class="h-3.5 w-3.5" />
-											</button>
-										</form>
+										<button
+											type="button"
+											class="icon-btn warning"
+											title="Lomtárba helyezés"
+											aria-label="Lomtárba helyezés"
+											onclick={(event) => confirmDelete(file, false, event)}
+										>
+											<Trash2 class="h-3.5 w-3.5" />
+										</button>
 									{/if}
 								</div>
 							</td>
@@ -381,6 +466,25 @@
 <Drawer bind:open={drawerOpen} title="Fájl részletek" onclose={closeDrawer}>
 	{#if selectedFile}
 		<div class="drawer-content">
+			{#if previewLoading}
+				<div class="file-preview-message" role="status">Fájl betöltése…</div>
+			{:else if previewError}
+				<div class="file-preview-message error" role="alert">{previewError}</div>
+			{:else if previewUrl && selectedFile.mimeType.startsWith('image/')}
+				<a href={previewUrl} target="_blank" rel="noopener noreferrer" class="file-preview-link">
+					<img class="file-preview" src={previewUrl} alt={selectedFile.originalName} />
+				</a>
+			{:else if previewUrl && selectedFile.mimeType.startsWith('video/')}
+				<!-- svelte-ignore a11y_media_has_caption -->
+				<video class="file-preview" src={previewUrl} controls preload="metadata">
+					A böngésző nem támogatja a videó lejátszását.
+				</video>
+			{:else if previewUrl}
+				<a href={previewUrl} target="_blank" rel="noopener noreferrer" class="file-open-link">
+					Fájl megnyitása új lapon
+				</a>
+			{/if}
+
 			<div class="detail-grid">
 				<div class="detail-item">
 					<span class="detail-label">Fájlnév</span>
@@ -444,27 +548,86 @@
 
 			<div class="drawer-actions">
 				{#if selectedFile.deletedAt}
-					<form method="POST" action="?/deleteFile" use:enhance class="action-form">
-						<input type="hidden" name="fileId" value={selectedFile.id} />
-						<input type="hidden" name="permanent" value="true" />
-						<AnimatedButton type="submit" variant="danger" size="sm">
-							<Trash2 class="h-4 w-4" />
-							<span>Végleges törlés</span>
-						</AnimatedButton>
-					</form>
+					<AnimatedButton
+						variant="danger"
+						size="sm"
+						onclick={() => confirmDelete(selectedFile!, true)}
+					>
+						<Trash2 class="h-4 w-4" />
+						<span>Végleges törlés</span>
+					</AnimatedButton>
 				{:else}
-					<form method="POST" action="?/deleteFile" use:enhance class="action-form">
-						<input type="hidden" name="fileId" value={selectedFile.id} />
-						<AnimatedButton type="submit" variant="danger" size="sm">
-							<Trash2 class="h-4 w-4" />
-							<span>Lomtárba helyezés</span>
-						</AnimatedButton>
-					</form>
+					<AnimatedButton
+						variant="danger"
+						size="sm"
+						onclick={() => confirmDelete(selectedFile!, false)}
+					>
+						<Trash2 class="h-4 w-4" />
+						<span>Lomtárba helyezés</span>
+					</AnimatedButton>
 				{/if}
 			</div>
 		</div>
 	{/if}
 </Drawer>
+
+<Dialog
+	open={pendingDeletion !== null}
+	title={pendingDeletion?.permanent
+		? 'Végleges törlés megerősítése'
+		: 'Lomtárba helyezés megerősítése'}
+	description={pendingDeletion?.permanent
+		? `Biztosan végleg törlöd ezt a fájlt: ${pendingDeletion.fileName}? Ez a művelet nem vonható vissza.`
+		: `Biztosan a lomtárba helyezed ezt a fájlt: ${pendingDeletion?.fileName}?`}
+	onClose={() => (pendingDeletion = null)}
+>
+	<div class="flex flex-col gap-3 sm:flex-row">
+		<AnimatedButton variant="secondary" onclick={() => (pendingDeletion = null)} fullWidth>
+			Mégsem
+		</AnimatedButton>
+		{#if pendingDeletion}
+			<form method="POST" action="?/deleteFile" use:enhance class="contents">
+				<input type="hidden" name="fileId" value={pendingDeletion.fileId} />
+				{#if pendingDeletion.permanent}
+					<input type="hidden" name="permanent" value="true" />
+				{/if}
+				<AnimatedButton type="submit" variant="danger" fullWidth>
+					{pendingDeletion.permanent ? 'Igen, végleg törlöm' : 'Igen, lomtárba helyezem'}
+				</AnimatedButton>
+			</form>
+		{/if}
+	</div>
+</Dialog>
+
+<Dialog
+	open={pendingBulkAction !== null}
+	title={pendingBulkAction === 'clearTrash'
+		? 'Lomtár végleges ürítése'
+		: 'Hibás feltöltések lomtárba helyezése'}
+	description={pendingBulkAction === 'clearTrash'
+		? `Biztosan véglegesen törlöd a lomtárban lévő összes fájlt és azok R2-objektumait (${data.trashCount} fájl)? Ez nem vonható vissza.`
+		: 'Biztosan a lomtárba helyezed az összes nem törölt, hibás feltöltést? A fájlok a lomtárból később véglegesen törölhetők.'}
+	onClose={() => (pendingBulkAction = null)}
+>
+	<div class="flex flex-col gap-3 sm:flex-row">
+		<AnimatedButton variant="secondary" onclick={() => (pendingBulkAction = null)} fullWidth>
+			Mégsem
+		</AnimatedButton>
+		{#if pendingBulkAction === 'failedUploadsToTrash'}
+			<form method="POST" action="?/moveFailedUploadsToTrash" use:enhance class="contents">
+				<AnimatedButton type="submit" variant="danger" fullWidth>
+					Igen, lomtárba helyezem
+				</AnimatedButton>
+			</form>
+		{:else if pendingBulkAction === 'clearTrash'}
+			<form method="POST" action="?/clearTrash" use:enhance class="contents">
+				<AnimatedButton type="submit" variant="danger" fullWidth>
+					Igen, véglegesen törlöm
+				</AnimatedButton>
+			</form>
+		{/if}
+	</div>
+</Dialog>
 
 <style>
 	.files-page {
@@ -479,6 +642,19 @@
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 1rem;
+	}
+
+	.header-actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.bulk-result {
+		color: var(--text-secondary);
+		font-size: 0.875rem;
 	}
 
 	.page-title {
@@ -657,6 +833,26 @@
 		white-space: nowrap;
 	}
 
+	.file-name-cell {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-width: 0;
+	}
+
+	.file-name-details {
+		min-width: 0;
+	}
+
+	.file-thumbnail {
+		width: 2.5rem;
+		height: 2.5rem;
+		flex: 0 0 2.5rem;
+		border-radius: 6px;
+		background: var(--bg-secondary);
+		object-fit: cover;
+	}
+
 	.file-mime {
 		display: block;
 		font-size: 0.7rem;
@@ -732,6 +928,37 @@
 		gap: 1.5rem;
 	}
 
+	.file-preview {
+		display: block;
+		width: 100%;
+		max-height: 55vh;
+		border-radius: 12px;
+		background: var(--bg-secondary);
+		object-fit: contain;
+	}
+
+	.file-preview-link {
+		display: block;
+	}
+
+	.file-preview-message {
+		padding: 1rem;
+		border-radius: 10px;
+		background: var(--bg-secondary);
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+	}
+
+	.file-preview-message.error {
+		color: var(--color-status-cancelled);
+	}
+
+	.file-open-link {
+		color: var(--color-status-planned);
+		font-size: 0.875rem;
+		text-decoration: underline;
+	}
+
 	.detail-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -790,10 +1017,6 @@
 		border-top: 1px solid var(--border);
 	}
 
-	.action-form {
-		margin: 0;
-	}
-
 	:global(.spin) {
 		animation: spin 1s linear infinite;
 	}
@@ -804,6 +1027,177 @@
 		}
 		to {
 			transform: rotate(360deg);
+		}
+	}
+
+	@media (max-width: 768px) {
+		.header-actions {
+			width: 100%;
+			justify-content: stretch;
+		}
+
+		.header-actions :global(button) {
+			flex: 1 1 10rem;
+		}
+
+		.stats-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
+		}
+
+		.stat-card {
+			align-items: flex-start;
+			gap: 0.625rem;
+			padding: 0.875rem;
+		}
+
+		.stat-content {
+			min-width: 0;
+		}
+
+		.stat-detail {
+			overflow-wrap: anywhere;
+		}
+
+		.filters-bar {
+			align-items: stretch;
+			padding: 0.875rem;
+		}
+
+		.filters-bar :global(input),
+		.filter-select {
+			width: 100%;
+			min-width: 0;
+		}
+
+		.checkbox-label {
+			padding: 0.25rem 0;
+		}
+
+		.table-wrapper {
+			overflow: visible;
+		}
+
+		.admin-table,
+		.admin-table tbody {
+			display: block;
+			width: 100%;
+		}
+
+		.admin-table thead {
+			display: none;
+		}
+
+		.admin-table .file-row {
+			position: relative;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 0.75rem;
+			padding: 1rem 0.875rem;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.admin-table .file-row td {
+			display: flex;
+			min-width: 0;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 0.5rem;
+			padding: 0;
+			border: 0;
+			font-size: 0.75rem;
+		}
+
+		.admin-table .file-row td::before {
+			flex: 0 0 auto;
+			color: var(--text-muted);
+			font-size: 0.65rem;
+			font-weight: 600;
+		}
+
+		.admin-table .file-row td:nth-child(1) {
+			position: absolute;
+			top: 1rem;
+			left: 0.875rem;
+		}
+
+		.admin-table .file-row td:nth-child(2) {
+			grid-column: 1 / -1;
+			padding-left: 2.5rem;
+		}
+
+		.admin-table .file-row td:nth-child(2)::before {
+			content: none;
+		}
+
+		.admin-table .file-row td:nth-child(3)::before {
+			content: 'Pár';
+		}
+
+		.admin-table .file-row td:nth-child(4)::before {
+			content: 'Méret';
+		}
+
+		.admin-table .file-row td:nth-child(5)::before {
+			content: 'Státusz';
+		}
+
+		.admin-table .file-row td:nth-child(6)::before {
+			content: 'Feldolgozás';
+		}
+
+		.admin-table .file-row td:nth-child(7) {
+			grid-column: 1 / -1;
+		}
+
+		.admin-table .file-row td:nth-child(7)::before {
+			content: 'Létrehozva';
+		}
+
+		.admin-table .file-row td:nth-child(8) {
+			grid-column: 1 / -1;
+			justify-content: flex-end;
+		}
+
+		.file-name {
+			max-width: none;
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+
+		.file-name-cell {
+			width: 100%;
+		}
+
+		.couple-name {
+			text-align: right;
+			overflow-wrap: anywhere;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.header-actions {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+
+		.header-actions :global(button) {
+			min-width: 0;
+			padding-inline: 0.625rem;
+			font-size: 0.75rem;
+		}
+
+		.stats-grid {
+			gap: 0.5rem;
+		}
+
+		.stat-card {
+			flex-direction: column;
+			padding: 0.75rem;
+		}
+
+		.stat-value {
+			font-size: 1.1rem;
 		}
 	}
 </style>

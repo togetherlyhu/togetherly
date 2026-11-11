@@ -22,6 +22,7 @@
 	let { data }: { data: PageData } = $props();
 	let deleteDialogOpen = $state(false);
 	let deleteTarget = $state<string | null>(null);
+	let deleteError = $state<string | null>(null);
 
 	function severityVariant(severity: string) {
 		switch (severity) {
@@ -70,15 +71,20 @@
 
 	async function confirmDelete(id: string) {
 		deleteTarget = id;
+		deleteError = null;
 		deleteDialogOpen = true;
 	}
 
 	async function executeDelete() {
 		if (deleteTarget) {
-			await adminNotificationStore.deleteNotification(deleteTarget);
-			deleteDialogOpen = false;
-			deleteTarget = null;
-			await invalidateAll();
+			const deleted = await adminNotificationStore.deleteNotification(deleteTarget);
+			if (deleted) {
+				deleteDialogOpen = false;
+				deleteTarget = null;
+				await invalidateAll();
+			} else {
+				deleteError = 'Nem sikerült törölni az értesítést. Próbáld újra.';
+			}
 		}
 	}
 
@@ -226,14 +232,19 @@
 	onClose={() => {
 		deleteDialogOpen = false;
 		deleteTarget = null;
+		deleteError = null;
 	}}
 >
+	{#if deleteError}
+		<p class="mb-3 text-sm text-status-cancelled" role="alert">{deleteError}</p>
+	{/if}
 	<div class="flex gap-3">
 		<AnimatedButton
 			variant="secondary"
 			onclick={() => {
 				deleteDialogOpen = false;
 				deleteTarget = null;
+				deleteError = null;
 			}}
 			fullWidth
 		>

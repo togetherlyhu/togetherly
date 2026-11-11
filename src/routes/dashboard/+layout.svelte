@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
+	import { cubicOut } from 'svelte/easing';
+	import { fade, fly } from 'svelte/transition';
 	import type { Snippet } from 'svelte';
 	import TopNav from '$lib/components/navigation/TopNav.svelte';
 	import BottomTabBar from '$lib/components/navigation/BottomTabBar.svelte';
@@ -13,22 +16,51 @@
 
 	let uploadDrawerOpen = $state(false);
 	let mounted = $state(false);
+	let reducedMotion = $state(false);
+	const tabPaths = new Set(['/dashboard', '/dashboard/calendar', '/plan', '/dashboard/gallery']);
+	const tabTransitionKey = $derived(tabPaths.has(page.url.pathname) ? page.url.pathname : null);
 
 	onMount(() => {
 		resumePersistedUploads();
 		mounted = true;
+		const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+		reducedMotion = motionPreference.matches;
+		const updateMotionPreference = (event: MediaQueryListEvent) => {
+			reducedMotion = event.matches;
+		};
+		motionPreference.addEventListener('change', updateMotionPreference);
+		return () => motionPreference.removeEventListener('change', updateMotionPreference);
 	});
 
 	$effect(() => {
-		if (mounted) {
-			$onFilesChanged;
+		if (mounted && $onFilesChanged >= 0) {
 			invalidateAll();
 		}
 	});
 </script>
 
 <TopNav isAdmin={data.isAdmin} />
-{@render children()}
+{#if tabTransitionKey}
+	{#key tabTransitionKey}
+		<div
+			class="dashboard-route-content"
+			in:fly={{ y: 8, duration: reducedMotion ? 0 : 180, easing: cubicOut }}
+			out:fade={{ duration: reducedMotion ? 0 : 90 }}
+		>
+			{@render children()}
+		</div>
+	{/key}
+{:else}
+	<div class="dashboard-route-content">
+		{@render children()}
+	</div>
+{/if}
 <BottomTabBar isAdmin={data.isAdmin} />
 <UploadDrawer bind:open={uploadDrawerOpen} />
 <UploadProgressPill onclick={() => (uploadDrawerOpen = true)} />
+
+<style>
+	.dashboard-route-content {
+		min-width: 0;
+	}
+</style>

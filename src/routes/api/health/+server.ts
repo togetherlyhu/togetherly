@@ -4,6 +4,7 @@ import { db } from '$lib/server/db';
 import { sql } from 'drizzle-orm';
 import { r2, BUCKET } from '$lib/server/services/r2';
 import { HeadBucketCommand } from '@aws-sdk/client-s3';
+import { getCurrentVersion } from '$lib/server/services/version';
 
 export const GET: RequestHandler = async () => {
 	const checks: Record<string, { status: 'ok' | 'error'; message?: string }> = {};
@@ -36,7 +37,7 @@ export const GET: RequestHandler = async () => {
 		{
 			status: allOk ? 'ok' : 'degraded',
 			timestamp: new Date().toISOString(),
-			version: '1.0.0',
+			version: getCurrentVersion().version,
 			checks
 		},
 		{ status: allOk ? 200 : 503 }

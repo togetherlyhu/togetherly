@@ -8,9 +8,19 @@
 	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import AvatarUpload from '$lib/components/upload/AvatarUpload.svelte';
 	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import ImageCropEditor from '$lib/components/upload/ImageCropEditor.svelte';
 	import { addToQueue, uploadQueue } from '$lib/client/upload';
 	import { consumeToast } from '$lib/utils/toast';
-	import { ArrowLeft, Settings, User, Heart, Image as ImageIcon, Upload } from 'lucide-svelte';
+	import {
+		ArrowLeft,
+		Settings,
+		User,
+		Heart,
+		Image as ImageIcon,
+		Upload,
+		Trash2
+	} from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -21,6 +31,8 @@
 	let coupleName = $state(data.couple?.displayName ?? data.couple?.name ?? '');
 	let submitting = $state(false);
 	let bannerFileInput: HTMLInputElement;
+	let bannerEditorFile = $state<File | null>(null);
+	let confirmBannerRemoval = $state(false);
 
 	onMount(() => {
 		consumeToast();
@@ -38,6 +50,7 @@
 		}
 		if (form?.success && form?.field === 'banner') {
 			invalidateAll();
+			confirmBannerRemoval = false;
 		}
 	});
 
@@ -99,6 +112,12 @@
 		const file = input.files?.[0];
 		if (!file) return;
 
+		bannerEditorFile = file;
+		input.value = '';
+	}
+
+	function handleBannerUpload(file: File) {
+		bannerEditorFile = null;
 		const id = addToQueue(file, 'couple_banner');
 		const unsub = uploadQueue.subscribe((queue) => {
 			const item = queue.find((u) => u.id === id);
@@ -112,7 +131,6 @@
 				unsub();
 			}
 		});
-		input.value = '';
 	}
 </script>
 
@@ -219,14 +237,58 @@
 					onchange={handleBannerFileSelect}
 				/>
 
-				<button type="button" class="banner-upload-btn" onclick={() => bannerFileInput?.click()}>
-					<Upload class="h-4 w-4" />
-					<span>{data.bannerFileId ? 'Banner cseréje' : 'Banner feltöltése'}</span>
-				</button>
+				<div class="banner-actions">
+					<button type="button" class="banner-upload-btn" onclick={() => bannerFileInput?.click()}>
+						<Upload class="h-4 w-4" />
+						<span>{data.bannerFileId ? 'Banner cseréje' : 'Banner feltöltése'}</span>
+					</button>
+					{#if data.bannerFileId}
+						<AnimatedButton
+							type="button"
+							variant="danger"
+							size="sm"
+							onclick={() => (confirmBannerRemoval = true)}
+						>
+							<Trash2 class="h-4 w-4" />
+							<span>Banner eltávolítása</span>
+						</AnimatedButton>
+					{/if}
+				</div>
 			</AnimatedCard>
 		</div>
 	</div>
 </div>
+
+<Dialog
+	open={bannerEditorFile !== null}
+	title="Banner kivágása"
+	description="Állítsd be a banner kivágását, forgatását és nagyítását feltöltés előtt."
+	onClose={() => (bannerEditorFile = null)}
+>
+	{#if bannerEditorFile}
+		<ImageCropEditor
+			file={bannerEditorFile}
+			onapply={handleBannerUpload}
+			oncancel={() => (bannerEditorFile = null)}
+		/>
+	{/if}
+</Dialog>
+
+<Dialog
+	open={confirmBannerRemoval}
+	title="Banner eltávolítása"
+	description="Biztosan eltávolítod a közös teretek bannerét? A kép a fájlok között megmarad."
+	onClose={() => (confirmBannerRemoval = false)}
+>
+	<div class="flex flex-col gap-3 sm:flex-row">
+		<AnimatedButton variant="secondary" onclick={() => (confirmBannerRemoval = false)} fullWidth>
+			Mégsem
+		</AnimatedButton>
+		<form method="POST" action="?/unlinkBanner" use:enhance class="contents">
+			<AnimatedButton type="submit" variant="danger" fullWidth>Igen, eltávolítom</AnimatedButton>
+		</form>
+	</div>
+</Dialog>
 
 <style>
 	.page {
@@ -355,5 +417,15 @@
 		border-color: var(--accent);
 		color: var(--accent);
 		background: var(--accent-muted, rgba(232, 135, 158, 0.05));
+	}
+
+	.banner-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.banner-actions .banner-upload-btn {
+		flex: 1;
 	}
 </style>

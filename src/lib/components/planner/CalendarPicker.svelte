@@ -111,15 +111,18 @@
 				<button
 					type="button"
 					disabled={isPast(day)}
+					class:past-day={isPast(day)}
 					onclick={() => onSelect(toIso(viewYear, viewMonth, day))}
 					class={cn(
 						'flex aspect-[2/1] w-full items-center justify-center rounded-xl text-sm font-medium transition-[background-color,color,transform] duration-200',
-						'disabled:cursor-not-allowed disabled:text-text-muted/50',
-						isSelected(day)
-							? 'scale-105 bg-gradient-to-b from-status-planned to-status-idea text-white shadow-glow'
-							: isToday(day)
-								? 'border border-border-strong text-status-planned hover:bg-surface-2'
-								: 'text-text-primary hover:bg-surface-2 active:scale-95'
+						'disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-text-muted/50',
+						isPast(day)
+							? 'bg-surface-2 text-text-muted/50'
+							: isSelected(day)
+								? 'scale-105 bg-gradient-to-b from-status-planned to-status-idea text-white shadow-glow'
+								: isToday(day)
+									? 'border border-border-strong text-status-planned hover:bg-surface-2'
+									: 'text-text-primary hover:bg-surface-2 active:scale-95'
 					)}
 				>
 					{day}
@@ -127,4 +130,12 @@
 			{/if}
 		{/each}
 	</div>
+
+	<style>
+		.past-day {
+			color: var(--text-muted) !important;
+			background: var(--surface-2);
+			opacity: 0.55;
+		}
+	</style>
 </div>

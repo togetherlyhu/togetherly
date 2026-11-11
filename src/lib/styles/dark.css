@@ -116,12 +116,3 @@
 		radial-gradient(ellipse 70% 50% at 100% 0%, rgba(183, 110, 121, 0.04) 0%, transparent 55%),
 		var(--bg);
 }
-
-/* ── Transition for smooth theme switching ── */
-html.theme-transition,
-html.theme-transition * {
-	transition:
-		background-color 0.1s ease,
-		color 0.08s ease,
-		border-color 0.1s ease !important;
-}

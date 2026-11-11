@@ -327,7 +327,16 @@
 							</td>
 							<td class="text-sm text-text-secondary">{log.category}</td>
 							<td class="max-w-xs truncate text-sm font-medium text-text-primary">{log.event}</td>
-							<td class="text-sm text-text-secondary">{log.userName ?? '—'}</td>
+							<td class="text-sm text-text-secondary">
+								{#if log.userName}<span>{log.userName}</span>{/if}
+								{#if log.userId}
+									<span class="block max-w-[9rem] truncate font-mono text-[0.65rem] text-text-muted"
+										>{log.userId}</span
+									>
+								{:else if !log.userName}
+									<span>—</span>
+								{/if}
+							</td>
 							<td class="max-w-[200px] truncate text-xs text-text-muted">{log.route ?? '—'}</td>
 							<td>
 								<button
@@ -410,12 +419,21 @@
 			{/if}
 
 			<div class="detail-grid">
-				{#if selectedLog.userName}
+				{#if selectedLog.userName || selectedLog.userId}
 					<div class="detail-item">
 						<span class="detail-label">
-							<User class="inline h-3.5 w-3.5" /> Felhasználó
+							<User class="inline h-3.5 w-3.5" /> Műveletet végrehajtó felhasználó
 						</span>
-						<span class="detail-value">{selectedLog.userName} ({selectedLog.userEmail})</span>
+						{#if selectedLog.userName}
+							<span class="detail-value"
+								>{selectedLog.userName}{selectedLog.userEmail
+									? ` (${selectedLog.userEmail})`
+									: ''}</span
+							>
+						{/if}
+						{#if selectedLog.userId}
+							<span class="detail-value font-mono text-xs">ID: {selectedLog.userId}</span>
+						{/if}
 					</div>
 				{/if}
 				{#if selectedLog.spaceName}

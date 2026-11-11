@@ -524,7 +524,8 @@ export async function getDownloadUrl(
 	coupleId: string,
 	fileId: string,
 	variant?: string,
-	download?: boolean
+	download?: boolean,
+	trackDownload = true
 ): Promise<{ url: string; expiresAt: Date; contentType: string; cacheControl: string }> {
 	const [fileRecord] = await db
 		.select()
@@ -579,27 +580,31 @@ export async function getDownloadUrl(
 		});
 	}
 
-	await db
-		.update(files)
-		.set({
-			downloadCount: sql`${files.downloadCount} + 1`,
-			lastAccessedAt: new Date(),
-			updatedAt: new Date()
-		})
-		.where(eq(files.id, fileId));
+	if (trackDownload) {
+		await db
+			.update(files)
+			.set({
+				downloadCount: sql`${files.downloadCount} + 1`,
+				lastAccessedAt: new Date(),
+				updatedAt: new Date()
+			})
+			.where(eq(files.id, fileId));
+	}
 
-	logger.info({
-		category: 'Storage',
-		event: 'File download URL generated',
-		metadata: {
-			fileId,
-			coupleId,
-			variant: variant ?? 'original',
-			fileSize: fileRecord.fileSize,
-			mimeType: fileRecord.mimeType,
-			downloadCount: Number(fileRecord.downloadCount) + 1
-		}
-	});
+	if (trackDownload) {
+		logger.info({
+			category: 'Storage',
+			event: 'File download URL generated',
+			metadata: {
+				fileId,
+				coupleId,
+				variant: variant ?? 'original',
+				fileSize: fileRecord.fileSize,
+				mimeType: fileRecord.mimeType,
+				downloadCount: Number(fileRecord.downloadCount) + 1
+			}
+		});
+	}
 
 	return {
 		url,
@@ -759,13 +764,15 @@ export async function permanentDeleteFile(coupleId: string, fileId: string): Pro
 
 	await Promise.all(
 		keysToDelete.map((key) =>
-			r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch((err) =>
-				logger.warn({
+			r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch((error) => {
+				logger.error({
 					category: 'Upload',
 					event: 'Failed to delete R2 object during permanent delete',
-					metadata: { key, error: String(err) }
-				})
-			)
+					metadata: { key, error: String(error) },
+					error
+				});
+				throw error;
+			})
 		)
 	);
 

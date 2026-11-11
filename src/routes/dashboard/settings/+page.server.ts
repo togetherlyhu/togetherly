@@ -251,6 +251,43 @@ export const actions = {
 		return { success: true, field: 'banner' };
 	},
 
+	unlinkBanner: async ({ locals, cookies }) => {
+		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
+
+		try {
+			await db
+				.update(files)
+				.set({ entityType: '', updatedAt: new Date() })
+				.where(
+					and(
+						eq(files.coupleId, locals.couple.id),
+						eq(files.entityType, 'couple_banner'),
+						eq(files.uploadStatus, 'completed'),
+						isNull(files.deletedAt)
+					)
+				);
+
+			logger.audit({
+				category: 'Storage',
+				event: 'Couple banner removed',
+				userId: locals.participant.id,
+				spaceId: locals.couple.id
+			});
+			setToastCookie(cookies, 'banner_removed');
+		} catch (error) {
+			logger.error({
+				category: 'Storage',
+				event: 'Failed to remove couple banner',
+				userId: locals.participant.id,
+				spaceId: locals.couple.id,
+				error
+			});
+			return fail(500, { error: 'Nem sikerült eltávolítani a bannert.' });
+		}
+
+		return { success: true, field: 'banner' };
+	},
+
 	linkPartnerAvatar: async ({ request, locals, cookies }) => {
 		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
 

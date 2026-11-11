@@ -15,6 +15,8 @@ class AdminNotificationStore {
 	unreadCount = $state(0);
 	notifications = $state<AdminNotification[]>([]);
 	private initialized = false;
+	private deletedNotificationIds = new Set<string>();
+	private unreadDeletionDelta = 0;
 
 	init(): void {
 		if (this.initialized) return;
@@ -64,15 +66,26 @@ class AdminNotificationStore {
 			}
 			this.unreadCount = 0;
 		});
+
+		sseClient.on('notification_deleted', (payload) => {
+			const id = String(payload.notificationId ?? '');
+			this.removeDeletedNotification(id, payload.wasUnread === true);
+		});
 	}
 
 	async fetchNotifications(): Promise<void> {
+		const deletionDeltaAtRequest = this.unreadDeletionDelta;
 		try {
 			const res = await fetch('/api/admin/notifications');
 			if (!res.ok) return;
 			const data = await res.json();
-			this.notifications = data.notifications ?? [];
-			this.unreadCount = data.unreadCount ?? 0;
+			this.notifications = (data.notifications ?? []).filter(
+				(notification: AdminNotification) => !this.deletedNotificationIds.has(notification.id)
+			);
+			this.unreadCount = Math.max(
+				0,
+				(data.unreadCount ?? 0) + this.unreadDeletionDelta - deletionDeltaAtRequest
+			);
 		} catch {
 			// Ignore
 		}
@@ -103,17 +116,28 @@ class AdminNotificationStore {
 		}
 	}
 
-	async deleteNotification(id: string): Promise<void> {
+	async deleteNotification(id: string): Promise<boolean> {
 		try {
-			await fetch(`/api/admin/notifications/${id}`, { method: 'DELETE' });
-			const item = this.notifications.find((n) => n.id === id);
-			if (item && !item.read) {
-				this.unreadCount = Math.max(0, this.unreadCount - 1);
-			}
-			this.notifications = this.notifications.filter((n) => n.id !== id);
+			const response = await fetch(`/api/admin/notifications/${id}`, { method: 'DELETE' });
+			if (!response.ok) return false;
+			const result = (await response.json()) as { wasUnread?: boolean };
+			this.removeDeletedNotification(id, result.wasUnread === true);
+			return true;
 		} catch {
-			// Ignore
+			return false;
 		}
+	}
+
+	private removeDeletedNotification(id: string, wasUnread: boolean): void {
+		if (!id || this.deletedNotificationIds.has(id)) return;
+		this.deletedNotificationIds.add(id);
+
+		const item = this.notifications.find((notification) => notification.id === id);
+		if (wasUnread || (item && !item.read)) {
+			this.unreadCount = Math.max(0, this.unreadCount - 1);
+			this.unreadDeletionDelta--;
+		}
+		this.notifications = this.notifications.filter((notification) => notification.id !== id);
 	}
 
 	requestPermission(): void {

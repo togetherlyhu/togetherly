@@ -7,10 +7,16 @@
 		Image as ImageIcon,
 		MoreHorizontal,
 		Settings,
-		LogOut,
-		ScrollText
+		Shield,
+		ScrollText,
+		Sun,
+		Moon
 	} from 'lucide-svelte';
 	import { cn } from '$lib/utils/cn';
+	import { fade, fly } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
+	import { theme } from '$lib/stores/theme.svelte';
+	import LogoutForm from '$lib/components/navigation/LogoutForm.svelte';
 
 	interface Props {
 		isAdmin?: boolean;
@@ -62,36 +68,34 @@
 </nav>
 
 {#if moreOpen}
-	<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-	<div
-		class="fixed inset-0 z-modal md:hidden"
-		onclick={() => (moreOpen = false)}
-		role="button"
-		tabindex="0"
-		aria-label="Menü bezárása"
-		onkeydown={(e) => e.key === 'Escape' && (moreOpen = false)}
-	>
-		<div class="absolute inset-0 bg-ink-900/40 backdrop-blur-sm"></div>
+	<div class="fixed inset-0 z-modal md:hidden">
+		<button
+			type="button"
+			class="absolute inset-0 bg-ink-900/40 backdrop-blur-sm"
+			aria-label="Menü bezárása"
+			onclick={() => (moreOpen = false)}
+			transition:fade={{ duration: 180 }}
+		></button>
 		<div
 			class="absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-border-subtle bg-surface-1 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
-			onclick={(e) => e.stopPropagation()}
 			role="dialog"
 			aria-modal="true"
 			aria-label="További menüpontok"
 			tabindex="-1"
+			transition:fly={{ y: 40, duration: 240, easing: cubicOut }}
 		>
 			<div class="mx-auto mb-3 h-1 w-10 rounded-full bg-border-subtle"></div>
-			<div class="grid grid-cols-2 gap-2">
+			<div class="flex flex-col gap-1">
 				<a
 					href="/dashboard/settings"
-					class="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-text-primary hover:bg-surface-2"
+					class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-2"
 					onclick={() => (moreOpen = false)}
 				>
 					<Settings class="h-4 w-4" /> Beállítások
 				</a>
 				<a
 					href="/changelog"
-					class="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-text-primary hover:bg-surface-2"
+					class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-2"
 					onclick={() => (moreOpen = false)}
 				>
 					<ScrollText class="h-4 w-4" /> Frissítések
@@ -99,20 +103,32 @@
 				{#if isAdmin}
 					<a
 						href="/admin"
-						class="flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-text-primary hover:bg-surface-2"
+						class="flex min-h-12 w-full items-center gap-3 rounded-xl bg-status-idea-muted px-3 py-3 text-sm font-medium text-status-idea transition-colors hover:brightness-95"
 						onclick={() => (moreOpen = false)}
 					>
-						<Settings class="h-4 w-4" /> Admin
+						<Shield class="h-4 w-4" /> Admin
 					</a>
 				{/if}
-				<form method="POST" action="/auth/logout" class="contents">
-					<button
-						type="submit"
-						class="flex w-full items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-text-secondary hover:bg-surface-2"
-					>
-						<LogOut class="h-4 w-4" /> Kijelentkezés
-					</button>
-				</form>
+				<button
+					type="button"
+					class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-text-primary transition-colors hover:bg-surface-2 active:scale-[0.99]"
+					onclick={() => theme.toggle()}
+					aria-label={theme.resolved === 'dark'
+						? 'Világos téma bekapcsolása'
+						: 'Sötét téma bekapcsolása'}
+				>
+					{#if theme.resolved === 'dark'}
+						<Sun class="h-4 w-4" />
+					{:else}
+						<Moon class="h-4 w-4" />
+					{/if}
+					<span>{theme.resolved === 'dark' ? 'Világos téma' : 'Sötét téma'}</span>
+				</button>
+				<LogoutForm
+					buttonClass="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2"
+					iconClass="h-4 w-4"
+					class="contents"
+				/>
 			</div>
 		</div>
 	</div>

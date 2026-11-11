@@ -1,11 +1,15 @@
 import type { PageServerLoad } from './$types';
 import { requirePermission } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
-import { files, couples } from '$lib/server/db/schema';
+import { files, couples, uploadSessions } from '$lib/server/db/schema';
 import { eq, and, isNull, desc, ilike, sql, count } from 'drizzle-orm';
 import type { Actions } from './$types';
 import { fail } from '@sveltejs/kit';
-import { permanentDeleteFile } from '$lib/server/services/upload';
+import {
+	cancelMultipartUpload,
+	permanentDeleteFile,
+	softDeleteFile
+} from '$lib/server/services/upload';
 import { logger } from '$lib/server/services/logging/logger';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -120,6 +124,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		})
 		.from(files)
 		.where(eq(files.uploadStatus, 'completed'));
+	const [trashCountResult] = await db
+		.select({ value: count() })
+		.from(files)
+		.where(sql`${files.deletedAt} IS NOT NULL`);
 
 	const [processingStats] = await db
 		.select({
@@ -152,6 +160,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			activeFiles: Number(storageStats?.activeFiles ?? 0),
 			trashedFiles: Number(storageStats?.trashedFiles ?? 0)
 		},
+		trashCount: Number(trashCountResult?.value ?? 0),
 		processingStats: {
 			pending: Number(processingStats?.pending ?? 0),
 			processing: Number(processingStats?.processing ?? 0),
@@ -162,6 +171,99 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 };
 
 export const actions = {
+	moveFailedUploadsToTrash: async ({ locals }) => {
+		requirePermission(locals, 'content.moderate');
+		const adminId = locals.participant?.id;
+		if (!adminId) return fail(403, { error: 'Admin participant not found' });
+
+		const failedFiles = await db
+			.select({ id: files.id, coupleId: files.coupleId })
+			.from(files)
+			.where(and(eq(files.uploadStatus, 'failed'), isNull(files.deletedAt)));
+
+		let moved = 0;
+		let failed = 0;
+
+		for (const file of failedFiles) {
+			try {
+				await softDeleteFile(file.coupleId, file.id, adminId);
+				moved++;
+			} catch (error) {
+				failed++;
+				logger.error({
+					category: 'Storage',
+					event: 'Failed to move failed upload to trash',
+					userId: adminId,
+					metadata: { fileId: file.id, adminId: locals.participant?.id },
+					error
+				});
+			}
+		}
+
+		logger.audit({
+			category: 'Storage',
+			event: 'Admin moved failed uploads to trash',
+			userId: adminId,
+			metadata: { moved, failed }
+		});
+
+		return { success: true, bulkAction: 'failedUploadsToTrash', affected: moved, failed };
+	},
+	clearTrash: async ({ locals }) => {
+		requirePermission(locals, 'content.moderate');
+		const adminId = locals.participant?.id;
+		if (!adminId) return fail(403, { error: 'Admin participant not found' });
+
+		const trashedFiles = await db
+			.select({ id: files.id, coupleId: files.coupleId })
+			.from(files)
+			.where(sql`${files.deletedAt} IS NOT NULL`);
+		const activeUploads = await db
+			.select({
+				id: uploadSessions.id,
+				fileId: uploadSessions.fileId,
+				coupleId: uploadSessions.coupleId
+			})
+			.from(uploadSessions)
+			.where(eq(uploadSessions.status, 'active'));
+		const uploadsByFile = new Map<string, typeof activeUploads>();
+		for (const upload of activeUploads) {
+			const current = uploadsByFile.get(upload.fileId) ?? [];
+			current.push(upload);
+			uploadsByFile.set(upload.fileId, current);
+		}
+
+		let deleted = 0;
+		let failed = 0;
+
+		for (const file of trashedFiles) {
+			try {
+				for (const upload of uploadsByFile.get(file.id) ?? []) {
+					await cancelMultipartUpload(upload.coupleId, upload.id);
+				}
+				await permanentDeleteFile(file.coupleId, file.id);
+				deleted++;
+			} catch (error) {
+				failed++;
+				logger.error({
+					category: 'Storage',
+					event: 'Failed to permanently delete trashed file',
+					userId: adminId,
+					metadata: { fileId: file.id, adminId },
+					error
+				});
+			}
+		}
+
+		logger.audit({
+			category: 'Storage',
+			event: 'Admin cleared file trash',
+			userId: adminId,
+			metadata: { deleted, failed, adminId }
+		});
+
+		return { success: true, bulkAction: 'trashCleared', affected: deleted, failed };
+	},
 	deleteFile: async ({ request, locals }) => {
 		requirePermission(locals, 'content.moderate');
 
@@ -187,14 +289,15 @@ export const actions = {
 				logger.audit({
 					category: 'Storage',
 					event: 'File permanently deleted by admin',
+					userId: locals.participant?.id,
 					metadata: { fileId, coupleId, deletedBy: locals.participant?.id }
 				});
 			} else {
-				const { softDeleteFile } = await import('$lib/server/services/upload');
 				await softDeleteFile(coupleId, fileId, locals.participant?.id ?? 'admin');
 				logger.audit({
 					category: 'Storage',
 					event: 'File soft-deleted by admin',
+					userId: locals.participant?.id,
 					metadata: { fileId, coupleId, deletedBy: locals.participant?.id }
 				});
 			}

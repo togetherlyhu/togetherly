@@ -5,6 +5,7 @@
 	interface Props {
 		onPrev?: () => void;
 		showPrev?: boolean;
+		prevDisabled?: boolean;
 		nextLabel: string;
 		nextDisabled?: boolean;
 		nextType?: 'button' | 'submit';
@@ -15,6 +16,7 @@
 	let {
 		onPrev,
 		showPrev = true,
+		prevDisabled = false,
 		nextLabel,
 		nextDisabled = false,
 		nextType = 'button',
@@ -31,7 +33,8 @@
 			<button
 				type="button"
 				onclick={onPrev}
-				class="inline-flex h-12 items-center gap-1.5 rounded-2xl px-4 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 active:scale-95"
+				disabled={prevDisabled}
+				class="inline-flex h-12 items-center gap-1.5 rounded-2xl px-4 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:active:scale-100"
 			>
 				<ChevronLeft class="h-4 w-4" aria-hidden="true" />
 				Vissza

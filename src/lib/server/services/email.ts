@@ -110,6 +110,15 @@ function getTransporter(): nodemailer.Transporter {
 	return transporter;
 }
 
+export async function sendTestEmail(recipientEmail: string): Promise<void> {
+	await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly — Teszt email',
+		text: 'Ez egy teszt email a Togetherly admin rendszerállapot oldaláról.'
+	});
+}
+
 // ─── Verification Code Email ────────────────────────────────────────────────
 
 function deviceInfoBlock(info: DeviceInfo): string {

@@ -20,15 +20,14 @@
 		Shield,
 		PanelLeftClose,
 		PanelLeftOpen,
-		LogOut,
 		Sun,
 		Moon,
-		Monitor,
 		Search
 	} from 'lucide-svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import CommandPalette from '$lib/components/ui/CommandPalette.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import LogoutForm from '$lib/components/navigation/LogoutForm.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -162,6 +161,7 @@
 	const currentLabel = $derived(
 		navItems.find((n) => isActive(n.href, $page.url.pathname))?.label ?? 'Admin'
 	);
+	const sidebarExpanded = $derived(!sidebarCollapsed || sidebarOpen);
 </script>
 
 <svelte:window onkeydown={handleAdminKeydown} />
@@ -188,8 +188,9 @@
 	<!-- Sidebar -->
 	<aside class="admin-sidebar" class:open={sidebarOpen} class:collapsed={sidebarCollapsed}>
 		<div class="sidebar-header">
-			<a href="/dashboard" class="back-link">
+			<a href="/dashboard" class="back-link dashboard-back-link">
 				<ArrowLeft class="h-5 w-5" />
+				<span class="dashboard-back-label">Vissza a Dashboardra</span>
 			</a>
 			{#if !sidebarCollapsed}
 				<div class="inline-flex items-center gap-2">
@@ -200,7 +201,7 @@
 		</div>
 		<nav class="sidebar-nav">
 			{#each navSections as section (section.title)}
-				{#if !sidebarCollapsed}
+				{#if sidebarExpanded}
 					<div class="nav-section-title">{section.title}</div>
 				{/if}
 				{#each section.items as item (item.href)}
@@ -208,11 +209,11 @@
 						href={item.href}
 						class="nav-item"
 						class:active={isActive(item.href, $page.url.pathname)}
-						title={sidebarCollapsed ? item.label : undefined}
+						title={sidebarExpanded ? undefined : item.label}
 						onclick={() => (sidebarOpen = false)}
 					>
 						<item.icon class="h-4 w-4" />
-						{#if !sidebarCollapsed}
+						{#if sidebarExpanded}
 							<span class="nav-label">{item.label}</span>
 						{/if}
 						{#if item.badge && item.badge > 0}
@@ -224,14 +225,11 @@
 		</nav>
 		<div class="sidebar-footer">
 			<div class="footer-buttons">
-				<form method="POST" action="/auth/logout" use:enhance>
-					<button type="submit" class="logout-btn" title={sidebarCollapsed ? 'Kijelentkezés' : undefined}>
-						<LogOut class="h-4 w-4" />
-						{#if !sidebarCollapsed}
-							<span>Kijelentkezés</span>
-						{/if}
-					</button>
-				</form>
+				<LogoutForm
+					buttonClass="logout-btn"
+					labelClass={sidebarExpanded ? '' : 'sr-only'}
+					class="contents"
+				/>
 				<button
 					type="button"
 					class="collapse-btn"
@@ -248,20 +246,24 @@
 				<button
 					type="button"
 					class="theme-btn"
-					onclick={() => theme.cycle()}
-					aria-label="Téma váltás"
-					title={sidebarCollapsed ? 'Téma váltás' : undefined}
+					onclick={() => theme.toggle()}
+					aria-label={theme.resolved === 'dark'
+						? 'Világos téma bekapcsolása'
+						: 'Sötét téma bekapcsolása'}
+					title={sidebarExpanded
+						? undefined
+						: theme.resolved === 'dark'
+							? 'Világos téma'
+							: 'Sötét téma'}
 				>
 					{#if theme.resolved === 'dark'}
-						<Moon class="h-4 w-4" />
-					{:else if theme.mode === 'system'}
-						<Monitor class="h-4 w-4" />
-					{:else}
 						<Sun class="h-4 w-4" />
+					{:else}
+						<Moon class="h-4 w-4" />
 					{/if}
 				</button>
 			</div>
-			{#if !sidebarCollapsed}
+			{#if sidebarExpanded}
 				<p>Admin panel</p>
 			{/if}
 		</div>
@@ -399,6 +401,12 @@
 		z-index: 40;
 		display: flex;
 		flex-direction: column;
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior-x: none;
+		overscroll-behavior-y: contain;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: thin;
 		padding: 1.5rem 1rem;
 		transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	}
@@ -416,8 +424,8 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
-		margin-bottom: 2rem;
+		gap: 1rem;
+		margin-bottom: 1rem;
 	}
 
 	.mobile-brand {
@@ -454,10 +462,25 @@
 		color: var(--text-primary);
 	}
 
+	.dashboard-back-link {
+		gap: 0.5rem;
+		padding: 0.625rem 0.875rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: 10px;
+		background: var(--surface-2);
+		font-size: 0.85rem;
+		font-weight: 500;
+	}
+
+	.dashboard-back-link:hover {
+		background: var(--surface-1);
+	}
+
 	.sidebar-nav {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+		margin-bottom: 1rem;
 	}
 
 	.nav-section-title {
@@ -528,15 +551,15 @@
 		align-items: stretch;
 	}
 
-	.footer-buttons form {
+	.footer-buttons :global(form) {
 		flex: 1;
 	}
 
-	.footer-buttons .logout-btn {
+	.footer-buttons :global(.logout-btn) {
 		width: 100%;
 	}
 
-	.logout-btn {
+	.admin-layout :global(.logout-btn) {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -553,7 +576,7 @@
 		transition: all 0.2s;
 	}
 
-	.logout-btn:hover {
+	.admin-layout :global(.logout-btn:hover) {
 		background: var(--surface-2);
 		color: var(--text-primary);
 	}
@@ -614,18 +637,64 @@
 		padding: 1.5rem 0.5rem;
 	}
 
+	.admin-layout.collapsed .dashboard-back-link {
+		padding: 0.625rem;
+	}
+
+	.admin-layout.collapsed .dashboard-back-label {
+		display: none;
+	}
+
 	.admin-layout.collapsed .footer-buttons {
 		flex-direction: column;
 		align-items: stretch;
 		gap: 0.5rem;
 	}
 
-	.admin-layout.collapsed .logout-btn,
+	.admin-layout.collapsed :global(.logout-btn),
 	.admin-layout.collapsed .theme-btn,
 	.admin-layout.collapsed .collapse-btn {
 		width: 100%;
 		justify-content: center;
 		padding: 0.625rem;
+	}
+
+	@media (max-width: 768px) {
+		.admin-sidebar,
+		.admin-sidebar.collapsed {
+			width: 100vw;
+			max-width: 100%;
+		}
+
+		.admin-sidebar .sidebar-header > .inline-flex,
+		.admin-sidebar .collapse-btn {
+			display: none;
+		}
+
+		.admin-sidebar .dashboard-back-link {
+			padding: 0.5rem;
+			border: 0;
+			background: transparent;
+		}
+
+		.admin-sidebar .dashboard-back-label {
+			display: none;
+		}
+
+		.admin-sidebar.collapsed .nav-item {
+			justify-content: flex-start;
+			padding: 0.625rem 0.875rem;
+		}
+
+		.admin-sidebar.collapsed .nav-badge {
+			position: static;
+			margin-left: auto;
+		}
+
+		.admin-layout.collapsed .footer-buttons {
+			flex-direction: row;
+			align-items: stretch;
+		}
 	}
 
 	.collapse-btn {

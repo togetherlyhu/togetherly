@@ -32,7 +32,8 @@ export type ToastKey =
 	| 'changelog_duplicated'
 	| 'couple_name_updated'
 	| 'avatar_updated'
-	| 'banner_updated';
+	| 'banner_updated'
+	| 'banner_removed';
 
 export const TOAST_COOKIE = 'togetherly_toast';
 

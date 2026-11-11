@@ -18,7 +18,6 @@
 		Pencil,
 		X
 	} from 'lucide-svelte';
-	import Logo from '$lib/components/ui/Logo.svelte';
 	import { cn } from '$lib/utils/cn';
 	import { fly } from 'svelte/transition';
 	import type { PageData } from './$types';
@@ -128,7 +127,7 @@
 	const todayDate = $derived(new Date(today + 'T00:00:00'));
 	const upcomingDates = $derived(
 		data.dates
-			.filter((d) => d.preferredDate && d.preferredDate >= today)
+			.filter((d) => d.status !== 'completed' && d.preferredDate && d.preferredDate >= today)
 			.sort((a, b) => (a.preferredDate ?? '').localeCompare(b.preferredDate ?? ''))
 	);
 	const nextDate = $derived(upcomingDates[0] ?? null);
@@ -152,7 +151,6 @@
 			{#if data.bannerUrl}
 				<div class="banner">
 					<img src={data.bannerUrl} alt="Borítókép" class="banner-img" />
-					<div class="banner-fade"></div>
 				</div>
 			{/if}
 
@@ -169,12 +167,6 @@
 					</div>
 				{/each}
 			</div>
-
-			<header class="header">
-				<div class="logo">
-					<Logo size="sm" showText />
-				</div>
-			</header>
 
 			<div class="welcome">
 				<h1 class="title">{getGreeting(hour)}, {data.participantName || ' kedves'}!</h1>
@@ -402,7 +394,7 @@
 		position: relative;
 		min-height: 100vh;
 		background: var(--page-gradient);
-		padding: 4rem 1rem 6rem;
+		padding: 0 1rem 6rem;
 	}
 
 	.container {
@@ -410,12 +402,6 @@
 		z-index: 10;
 		max-width: 600px;
 		margin: 0 auto;
-	}
-
-	.header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
 	}
 
 	.hero {
@@ -426,39 +412,35 @@
 
 	.banner {
 		position: relative;
-		width: 100%;
-		height: 10rem;
+		left: 50%;
+		width: min(100vw, 1200px);
+		height: clamp(12rem, 55vw, 32rem);
+		transform: translateX(-50%);
 		overflow: hidden;
 		border-radius: 0 0 1.5rem 1.5rem;
+		background: var(--surface-2);
 	}
 
 	.banner-img {
+		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-	}
-
-	.banner-fade {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		right: 0;
-		height: 3rem;
-		background: linear-gradient(transparent, var(--page-gradient, #fdf2f8));
+		object-position: center;
 	}
 
 	.avatar-row {
 		display: flex;
 		justify-content: center;
 		gap: 0;
-		margin-top: -2rem;
+		margin-top: -2.5rem;
 		position: relative;
 		z-index: 11;
 	}
 
 	.avatar-wrap {
-		width: 4.5rem;
-		height: 4.5rem;
+		width: 6rem;
+		height: 6rem;
 		border-radius: 50%;
 		overflow: hidden;
 		border: 3px solid var(--surface, white);
@@ -486,12 +468,6 @@
 		font-weight: 700;
 		color: var(--text-muted);
 		background: var(--color-mist-100, #f1f5f9);
-	}
-
-	.logo {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
 	}
 
 	.welcome {
@@ -839,5 +815,27 @@
 		font-size: 0.9rem;
 		color: var(--text-secondary);
 		margin: 0;
+	}
+
+	@media (max-width: 640px) {
+		.banner {
+			height: clamp(11rem, 58vw, 20rem);
+			border-radius: 0 0 1rem 1rem;
+		}
+
+		.avatar-row {
+			margin-top: -2.25rem;
+		}
+
+		.avatar-wrap {
+			width: 5rem;
+			height: 5rem;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.banner {
+			border-radius: 0 0 2rem 2rem;
+		}
 	}
 </style>

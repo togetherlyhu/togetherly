@@ -240,8 +240,23 @@ export async function markAllNotificationsRead(): Promise<void> {
 	});
 }
 
-export async function deleteNotification(notificationId: string): Promise<void> {
-	await db.delete(adminNotifications).where(eq(adminNotifications.id, notificationId));
+export async function deleteNotification(
+	notificationId: string
+): Promise<{ deleted: boolean; wasUnread: boolean }> {
+	const [deleted] = await db
+		.delete(adminNotifications)
+		.where(eq(adminNotifications.id, notificationId))
+		.returning({ read: adminNotifications.read });
+
+	if (!deleted) return { deleted: false, wasUnread: false };
+
+	const wasUnread = deleted.read === 'false';
+	broadcastSSE({
+		type: 'notification_deleted',
+		payload: { notificationId, wasUnread }
+	});
+
+	return { deleted: true, wasUnread };
 }
 
 export async function getUnreadNotificationCount(): Promise<number> {
