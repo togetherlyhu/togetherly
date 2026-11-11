@@ -654,3 +654,186 @@ export async function sendCoupleNameChangedNotification(
 		metadata: { messageId: info.messageId, recipients: recipients.map((r) => r.email).join(', ') }
 	});
 }
+
+// ─── Billing Emails ─────────────────────────────────────────────────────────
+
+export async function sendSubscriptionActivatedEmail(
+	recipientEmail: string,
+	recipientName: string,
+	_coupleId: string
+): Promise<void> {
+	const body = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek aktiválva lett. ♥
+    </p>
+    <p style="margin:0 0 24px;font-size:15px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Mindkét résztvevő élvezheti a Plus előnyöket. A számlázást a vásárló partner kezeli.
+    </p>
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard/billing`, 'Előfizetés kezelése')}
+    </div>
+  `);
+	const html = wrap('Togetherly Plus aktiválva ♥', body);
+	const text = `Togetherly Plus aktiválva.\n\nMindkét résztvevő élvezheti a Plus előnyöket.\n\nKezelés: ${config.app.baseUrl}/dashboard/billing`;
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly Plus — Előfizetés aktiválva ♥',
+		html,
+		text
+	});
+	logger.info({ category: 'Email', event: 'Subscription activated email sent', metadata: { messageId: info.messageId, recipientEmail } });
+}
+
+export async function sendSubscriptionRenewedEmail(
+	recipientEmail: string,
+	recipientName: string,
+	validUntil: Date | null
+): Promise<void> {
+	const until = validUntil ? new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }).format(validUntil) : '';
+	const body = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek megújult. ♥
+    </p>
+    ${until ? `<p style="margin:0 0 24px;font-size:15px;color:${T.ink600};font-family:${SANS};text-align:center;">Következő számlázási időszak vége: ${until}</p>` : ''}
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard/billing`, 'Előfizetés kezelése')}
+    </div>
+  `);
+	const html = wrap('Togetherly Plus megújítva ♥', body);
+	const text = `Togetherly Plus megújítva.${until ? ` Következő időszak vége: ${until}` : ''}`;
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly Plus — Előfizetés megújítva ♥',
+		html,
+		text
+	});
+	logger.info({ category: 'Email', event: 'Subscription renewed email sent', metadata: { messageId: info.messageId, recipientEmail } });
+}
+
+export async function sendPaymentFailedEmail(recipientEmail: string, recipientName: string): Promise<void> {
+	const body = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek utolsó fizetése nem sikerült. ♥
+    </p>
+    <p style="margin:0 0 24px;font-size:15px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Kérjük, frissítsd a fizetési módot, hogy az előfizetés aktív maradhasson.
+    </p>
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard/billing`, 'Fizetési mód frissítése')}
+    </div>
+  `);
+	const html = wrap('Fizetési probléma ♥', body);
+	const text = `A Togetherly Plus fizetése nem sikerült. Frissítsd a fizetési módot: ${config.app.baseUrl}/dashboard/billing`;
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly Plus — Fizetési probléma',
+		html,
+		text
+	});
+	logger.info({ category: 'Email', event: 'Payment failed email sent', metadata: { messageId: info.messageId, recipientEmail } });
+}
+
+export async function sendPaymentActionRequiredEmail(recipientEmail: string, recipientName: string): Promise<void> {
+	const body = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Szia ${recipientName || ''}! A bankod további hitelesítést kér a Togetherly Plus fizetéséhez. ♥
+    </p>
+    <p style="margin:0 0 24px;font-size:15px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Kérjük, fejezd be a fizetést a megadott linken.
+    </p>
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard/billing`, 'Fizetés befejezése')}
+    </div>
+  `);
+	const html = wrap('Hitelesítés szükséges ♥', body);
+	const text = `További hitelesítés szükséges a Togetherly Plus fizetéséhez: ${config.app.baseUrl}/dashboard/billing`;
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly Plus — Hitelesítés szükséges',
+		html,
+		text
+	});
+	logger.info({ category: 'Email', event: 'Payment action required email sent', metadata: { messageId: info.messageId, recipientEmail } });
+}
+
+export async function sendSubscriptionCanceledEmail(
+	recipientEmail: string,
+	recipientName: string,
+	periodEnd: Date | null
+): Promise<void> {
+	const until = periodEnd ? new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }).format(periodEnd) : '';
+	const body = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek lemondásra került. ♥
+    </p>
+    <p style="margin:0 0 24px;font-size:15px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      ${until ? `A Plus előnyök ${until} dátumig még elérhetők.` : 'A Plus előnyök a fizetett időszak végéig elérhetők.'}
+    </p>
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard/billing`, 'Előfizetés kezelése')}
+    </div>
+  `);
+	const html = wrap('Előfizetés lemondva ♥', body);
+	const text = `Togetherly Plus lemondva.${until ? ` Előnyök ${until} dátumig elérhetők.` : ''}`;
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly Plus — Előfizetés lemondva',
+		html,
+		text
+	});
+	logger.info({ category: 'Email', event: 'Subscription canceled email sent', metadata: { messageId: info.messageId, recipientEmail } });
+}
+
+export async function sendSubscriptionExpiredEmail(recipientEmail: string, recipientName: string): Promise<void> {
+	const body = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek lejárt. ♥
+    </p>
+    <p style="margin:0 0 24px;font-size:15px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Bármikor újra aktiválhatjátok a Plus előnyöket.
+    </p>
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard/billing`, 'Újraaktiválás')}
+    </div>
+  `);
+	const html = wrap('Előfizetés lejárt ♥', body);
+	const text = `Togetherly Plus lejárt. Újraaktiválás: ${config.app.baseUrl}/dashboard/billing`;
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly Plus — Előfizetés lejárt',
+		html,
+		text
+	});
+	logger.info({ category: 'Email', event: 'Subscription expired email sent', metadata: { messageId: info.messageId, recipientEmail } });
+}
+
+export async function sendPlanChangedEmail(
+	recipientEmail: string,
+	recipientName: string,
+	plan: string
+): Promise<void> {
+	const body = card(`
+    <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
+      Szia ${recipientName || ''}! A Togetherly Plus csomagotok megváltozott: ${plan}. ♥
+    </p>
+    <div style="text-align:center;">
+      ${primaryButton(`${config.app.baseUrl}/dashboard/billing`, 'Előfizetés kezelése')}
+    </div>
+  `);
+	const html = wrap('Csomag megváltozott ♥', body);
+	const text = `Togetherly Plus csomag megváltozott: ${plan}`;
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipientEmail,
+		subject: 'Togetherly Plus — Csomag megváltozott',
+		html,
+		text
+	});
+	logger.info({ category: 'Email', event: 'Plan changed email sent', metadata: { messageId: info.messageId, recipientEmail } });
+}

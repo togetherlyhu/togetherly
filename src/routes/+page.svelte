@@ -325,7 +325,7 @@
 						</li>
 						<li class="flex items-start gap-2">
 							<Server class="mt-0.5 h-4 w-4 shrink-0 text-blush-600" aria-hidden="true" />
-							<span>5 GB tárhely</span>
+							<span>500 MB tárhely</span>
 						</li>
 						<li class="flex items-start gap-2">
 							<Heart class="mt-0.5 h-4 w-4 shrink-0 text-blush-600" aria-hidden="true" />
@@ -357,7 +357,7 @@
 						</li>
 						<li class="flex items-start gap-2">
 							<Wand class="mt-0.5 h-4 w-4 shrink-0 text-ink-400" aria-hidden="true" />
-							<span>AI randi generálás <span class="text-ink-400">—</span></span>
+							<span>AI randi generálás **</span>
 						</li>
 					</ul>
 
@@ -423,7 +423,7 @@
 						</li>
 						<li class="flex items-start gap-2">
 							<Server class="mt-0.5 h-4 w-4 shrink-0 text-blush-600" aria-hidden="true" />
-							<span>20 GB tárhely</span>
+							<span>5 GB tárhely</span>
 						</li>
 						<li class="flex items-start gap-2">
 							<Heart class="mt-0.5 h-4 w-4 shrink-0 text-blush-600" aria-hidden="true" />
@@ -455,26 +455,28 @@
 						</li>
 						<li class="flex items-start gap-2">
 							<Wand class="mt-0.5 h-4 w-4 shrink-0 text-blush-600" aria-hidden="true" />
-							<span>AI randi generálás</span>
+							<span>AI randi generálás **</span>
 						</li>
 					</ul>
 
 					<div class="mt-auto pt-8">
 						<AnimatedButton
-							href="https://github.com/sponsors/togetherly"
-							disabled
-							class="w-full shadow-glow group [&>span]:whitespace-normal [&>span]:break-words [&>svg]:transition-transform group-hover:[&>svg]:translate-x-1"
+							href="/dashboard/billing"
+							disabled={!data.plusEnabled}
+							class="w-full shadow-glow group [&>span]:whitespace-pre-line [&>span]:break-words [&>svg]:transition-transform group-hover:[&>svg]:translate-x-1"
 							icon={HeartHandshake}
 							iconPosition="left"
 						>
-							Támogatás (hamarosan)
+							{data.plusEnabled ? 'Togetherly Plus' : 'Togetherly Plus\n(nem elérhető)'}
 						</AnimatedButton>
 					</div>
 				</AnimatedCard>
 			</div>
 
 			<p class="mt-10 text-center text-xs text-ink-400">
-				* Self-hosted esetén a saját AI-szolgáltató (Google Gemini API) beállítása szükséges.
+				* Self-hosted esetén a saját AI-szolgáltató (Google Gemini API) beállítása szükséges.<br />
+				** Az AI randi generálás a Google Gemini Flash API-t használja; a Google a beküldött adatokat a modelljei
+				tanítására felhasználhatja.
 			</p>
 
 			<div

@@ -35,11 +35,13 @@ export const actions = {
 		const baseUrl = formData.get('baseUrl')?.toString()?.trim() || '';
 		const maxMemoriesPerDate = Number(formData.get('maxMemoriesPerDate')) || 0;
 		const maintenanceMode = formData.get('maintenanceMode') === 'true';
+		const plusEnabled = formData.get('plusEnabled') === 'true';
 
 		await setSetting('appName', appName);
 		await setSetting('baseUrl', baseUrl);
 		await setSetting('maxMemoriesPerDate', maxMemoriesPerDate);
 		await setSetting('maintenanceMode', maintenanceMode);
+		await setSetting('plusEnabled', plusEnabled);
 
 		logger.audit({
 			category: 'Admin',

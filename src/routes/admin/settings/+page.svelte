@@ -1,10 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { onMount } from 'svelte';
+	import { consumeToast } from '$lib/utils/toast';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	onMount(() => {
+		consumeToast();
+	});
 
 	let selectedCoupleId = $state('');
 	let overrideValues = $state<Record<string, string>>({});
@@ -31,7 +37,17 @@
 	<AnimatedCard>
 		<h2 class="mb-4 font-serif text-xl text-text-primary">Alkalmazás beállításai</h2>
 
-		<form method="POST" action="?/updateSettings" use:enhance class="space-y-4">
+		<form
+			method="POST"
+			action="?/updateSettings"
+			use:enhance={() => {
+				return async ({ update }) => {
+					await update();
+					consumeToast();
+				};
+			}}
+			class="space-y-4"
+		>
 			<div class="field">
 				<label for="appName" class="label">Alkalmazás neve</label>
 				<input
@@ -79,6 +95,22 @@
 				</label>
 				<p class="mt-1 text-xs text-text-muted">
 					Bekapcsolva csak az adminok tudnak bejelentkezni.
+				</p>
+			</div>
+
+			<div class="field">
+				<label class="label flex items-center gap-2">
+					<input
+						type="checkbox"
+						name="plusEnabled"
+						value="true"
+						checked={data.settings.plusEnabled}
+						class="h-4 w-4 rounded border-border-subtle text-status-planned focus:ring-blush-500"
+					/>
+					Togetherly Plus engedélyezve
+				</label>
+				<p class="mt-1 text-xs text-text-muted">
+					Kikapcsolva a Plus csomag és számlázás elrejtésre kerül az oldalon.
 				</p>
 			</div>
 

@@ -407,7 +407,7 @@
 	.hero {
 		position: relative;
 		margin: 0 -1rem 2rem;
-		padding-top: 0;
+		padding-top: 4rem;
 	}
 
 	.banner {
@@ -417,7 +417,7 @@
 		height: clamp(12rem, 55vw, 32rem);
 		transform: translateX(-50%);
 		overflow: hidden;
-		border-radius: 0 0 1.5rem 1.5rem;
+		border-radius: 1.5rem;
 		background: var(--surface-2);
 	}
 
@@ -435,7 +435,7 @@
 		gap: 0;
 		margin-top: -2.5rem;
 		position: relative;
-		z-index: 11;
+		z-index: 100;
 	}
 
 	.avatar-wrap {
@@ -818,9 +818,13 @@
 	}
 
 	@media (max-width: 640px) {
+		.hero {
+			padding-top: 0;
+		}
+
 		.banner {
 			height: clamp(11rem, 58vw, 20rem);
-			border-radius: 0 0 1rem 1rem;
+			border-radius: 1rem;
 		}
 
 		.avatar-row {
@@ -835,7 +839,7 @@
 
 	@media (min-width: 1200px) {
 		.banner {
-			border-radius: 0 0 2rem 2rem;
+			border-radius: 2rem;
 		}
 	}
 </style>

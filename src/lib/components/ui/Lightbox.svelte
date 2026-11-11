@@ -25,6 +25,7 @@
 
 	let dialogRef: HTMLDivElement | undefined = $state();
 	let videoUrl = $state<string | null>(null);
+	let imageUrl = $state<string | null>(null);
 	let videoLoading = $state(false);
 
 	async function loadVideoUrl(item: Item) {
@@ -49,11 +50,27 @@
 		videoLoading = false;
 	}
 
+	async function loadImageUrl(item: Item) {
+		imageUrl = null;
+		try {
+			const res = await fetch(`/api/files/${item.id}/url?variant=large`);
+			if (res.ok) {
+				const d = await res.json();
+				if (d.url) {
+					imageUrl = d.url;
+					return;
+				}
+			}
+		} catch {}
+		imageUrl = item.url;
+	}
+
 	$effect(() => {
 		if (!open || !current) return;
 		if (current.mimeType.startsWith('video/')) {
 			loadVideoUrl(current);
 		} else {
+			imageUrl = null;
 			videoUrl = null;
 			videoLoading = false;
 		}
@@ -137,7 +154,7 @@
 						{/if}
 					{:else}
 						<img
-							src={current.url}
+							src={imageUrl || current.url}
 							alt={current.name}
 							class="max-h-[75vh] max-w-full rounded-lg object-contain"
 						/>

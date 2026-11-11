@@ -32,13 +32,24 @@
 
 	function handleKeydown(e: KeyboardEvent) {
 		const allowed = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
-		if (allowed.includes(e.key) || (e.metaKey && e.key === 'v')) return;
+		if (allowed.includes(e.key) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v')) return;
 		if (!/^\d$/.test(e.key)) e.preventDefault();
 	}
 
 	function handleInput(e: Event) {
 		const val = (e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 6);
 		code = val;
+		if (val.length === 6) {
+			inputEl?.closest('form')?.requestSubmit();
+		}
+	}
+
+	function handlePaste(e: ClipboardEvent) {
+		e.preventDefault();
+		const text = e.clipboardData?.getData('text') ?? '';
+		const val = text.replace(/\D/g, '').slice(0, 6);
+		code = val;
+		if (inputEl) inputEl.value = val;
 		if (val.length === 6) {
 			inputEl?.closest('form')?.requestSubmit();
 		}
@@ -125,6 +136,7 @@
 							value={code}
 							onkeydown={handleKeydown}
 							oninput={handleInput}
+							onpaste={handlePaste}
 							required
 							class="w-full rounded-2xl border-2 border-blush-200 bg-surface px-5 py-4 text-center font-serif text-3xl tracking-[0.3em] text-text-primary outline-none transition-colors placeholder:text-text-muted placeholder:tracking-normal focus:border-blush-500"
 						/>

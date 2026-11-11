@@ -5,6 +5,7 @@
  * a clear error message at server boot if something required is missing.
  */
 import { env } from '$env/dynamic/private';
+import { dev } from '$app/environment';
 
 function required(name: string, value: string | undefined): string {
 	if (!value || value.trim() === '') {
@@ -33,7 +34,7 @@ export const config = {
 	},
 	app: {
 		name: 'Togetherly',
-		baseUrl: required('APP_BASE_URL', env.APP_BASE_URL),
+		baseUrl: dev ? 'http://localhost:5173' : required('APP_BASE_URL', env.APP_BASE_URL),
 		timezone: 'Europe/Budapest'
 	},
 	logging: {
@@ -58,9 +59,9 @@ export const config = {
 		presignedDownloadUrlExpiry: Number(env.PRESIGNED_DOWNLOAD_URL_EXPIRY ?? 300),
 		sessionExpiryHours: Number(env.UPLOAD_SESSION_EXPIRY_HOURS ?? 24),
 		multipartPartSizeMb: Number(env.MULTIPART_PART_SIZE_MB ?? 5),
-		maxImageSizeMb: Number(env.MAX_IMAGE_SIZE_MB ?? 10),
-		maxVideoSizeMb: Number(env.MAX_VIDEO_SIZE_MB ?? 100),
-		maxCoupleStorageGb: Number(env.MAX_COUPLE_STORAGE_GB ?? 5),
+		maxImageSizeMb: Number(env.MAX_IMAGE_SIZE_MB ?? 1024),
+		maxVideoSizeMb: Number(env.MAX_VIDEO_SIZE_MB ?? 1024),
+		maxCoupleStorageGb: Number(env.MAX_COUPLE_STORAGE_GB ?? 0.5),
 		rateLimitPerMinute: Number(env.UPLOAD_RATE_LIMIT ?? 60),
 		cdnBaseUrl: env.CDN_BASE_URL?.trim() || null
 	},
@@ -69,6 +70,14 @@ export const config = {
 		videoConcurrency: Number(env.VIDEO_PROCESSING_CONCURRENCY ?? 1),
 		transcodePreset: env.TRANSCODE_PRESET?.trim() || 'fast',
 		transcodeCrf: Number(env.TRANSCODE_CRF ?? 23)
+	},
+	stripe: {
+		secretKey: env.STRIPE_SECRET_KEY?.trim() || undefined,
+		publishableKey: env.STRIPE_PUBLISHABLE_KEY?.trim() || undefined,
+		webhookSecret: env.STRIPE_WEBHOOK_SECRET?.trim() || undefined,
+		priceMonthly: env.STRIPE_PRICE_MONTHLY?.trim() || undefined,
+		priceYearly: env.STRIPE_PRICE_YEARLY?.trim() || undefined,
+		paymentMethodConfiguration: env.STRIPE_PAYMENT_METHOD_CONFIGURATION?.trim() || undefined
 	}
 };
 

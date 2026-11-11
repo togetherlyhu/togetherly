@@ -4,6 +4,10 @@
 		originalName: string;
 		mimeType: string;
 		previewUrl?: string | null;
+		largeUrl?: string | null;
+		originalUrl?: string | null;
+		uploaderName?: string | null;
+		uploaderAvatarUrl?: string | null;
 	}
 	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
 	import { Maximize2, Trash2, Download } from 'lucide-svelte';
@@ -41,18 +45,21 @@
 		{#each files as file (file.id)}
 			<div
 				class="group relative aspect-square overflow-hidden rounded-xl bg-surface-2 transition-transform duration-200 hover:scale-[1.02]"
+				class:ring-2={selectionMode && selected.has(file.id)}
+				class:ring-status-completed={selectionMode && selected.has(file.id)}
 			>
 				{#if selectionMode}
 					<button
 						type="button"
-						class="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-white/80 transition-colors"
-						class:bg-status-planned={selected.has(file.id)}
-						class:border-status-planned={selected.has(file.id)}
+						class="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-ink-900/50 shadow-md ring-1 ring-ink-900/40 transition-colors"
+						class:bg-status-completed={selected.has(file.id)}
+						class:border-status-completed={selected.has(file.id)}
 						onclick={(e) => {
 							e.stopPropagation();
 							onselect?.(file.id);
 						}}
-						aria-label="Kiválasztás"
+						aria-label={selected.has(file.id) ? 'Kiválasztva' : 'Kiválasztás'}
+						aria-pressed={selected.has(file.id)}
 					>
 						{#if selected.has(file.id)}
 							<svg
@@ -109,6 +116,24 @@
 						<Maximize2 class="h-5 w-5 text-white" />
 					</div>
 				</button>
+
+				{#if file.uploaderAvatarUrl || file.uploaderName}
+					<div class="pointer-events-none absolute bottom-2 left-2">
+						{#if file.uploaderAvatarUrl}
+							<img
+								src={file.uploaderAvatarUrl}
+								alt={file.uploaderName ?? ''}
+								class="h-6 w-6 rounded-full border-2 border-white object-cover shadow-sm"
+							/>
+						{:else}
+							<div
+								class="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-ink-900/70 text-[10px] font-bold text-white shadow-sm"
+							>
+								{(file.uploaderName ?? '?')[0].toUpperCase()}
+							</div>
+						{/if}
+					</div>
+				{/if}
 
 				{#if showActions && ondelete}
 					<button

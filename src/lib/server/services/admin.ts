@@ -38,13 +38,15 @@ export type AppSettings = {
 	maintenanceMode: boolean;
 	appName: string;
 	baseUrl: string;
+	plusEnabled: boolean;
 };
 
 const DEFAULTS: AppSettings = {
 	maxMemoriesPerDate: 0,
 	maintenanceMode: false,
 	appName: 'Togetherly',
-	baseUrl: ''
+	baseUrl: '',
+	plusEnabled: true
 };
 
 export async function getAppSettings(): Promise<AppSettings> {
@@ -54,7 +56,8 @@ export async function getAppSettings(): Promise<AppSettings> {
 		maxMemoriesPerDate: Number(map.get('maxMemoriesPerDate') ?? DEFAULTS.maxMemoriesPerDate),
 		maintenanceMode: map.get('maintenanceMode') === 'true',
 		appName: String(map.get('appName') ?? DEFAULTS.appName),
-		baseUrl: String(map.get('baseUrl') ?? DEFAULTS.baseUrl)
+		baseUrl: String(map.get('baseUrl') ?? DEFAULTS.baseUrl),
+		plusEnabled: map.get('plusEnabled') !== 'false'
 	};
 }
 
@@ -63,11 +66,12 @@ export async function updateAppSetting(key: string, value: unknown): Promise<voi
 	const now = new Date();
 
 	try {
-		await pool.query('UPDATE app_settings SET value = $1, updated_at = $2 WHERE key = $3', [
-			textValue,
-			now,
-			key
-		]);
+		await pool.query(
+			`INSERT INTO app_settings (key, value, updated_at)
+			 VALUES ($1, $2, $3)
+			 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at`,
+			[key, textValue, now]
+		);
 	} catch (err: unknown) {
 		const error = err instanceof Error ? err : new Error(String(err));
 		logger.error({

@@ -49,6 +49,18 @@
 
 	const completedCount = $derived($uploadQueue.filter((u) => u.status === 'completed').length);
 
+	const activeSpeed = $derived(
+		$uploadQueue
+			.filter((u) => u.status === 'uploading')
+			.reduce((sum, u) => sum + (u.speed ?? 0), 0)
+	);
+
+	function formatSpeed(bytesPerSec: number): string {
+		if (bytesPerSec <= 0) return '';
+		if (bytesPerSec < 1024 * 1024) return `${(bytesPerSec / 1024).toFixed(0)} KB/s`;
+		return `${(bytesPerSec / (1024 * 1024)).toFixed(1)} MB/s`;
+	}
+
 	const totalCount = $derived($uploadQueue.length);
 	const hasActiveUploads = $derived($uploadingCount > 0);
 	const hasCompleted = $derived(completedCount > 0);
@@ -93,6 +105,9 @@
 				<span class="whitespace-nowrap text-sm font-medium text-text-primary">
 					{#if hasActiveUploads}
 						Feltöltés... ({completedCount}/{totalCount})
+						{#if activeSpeed > 0}
+							<span class="ml-2 text-xs font-normal text-text-muted">{formatSpeed(activeSpeed)}</span>
+						{/if}
 					{:else}
 						{completedCount}/{totalCount} fájl
 					{/if}

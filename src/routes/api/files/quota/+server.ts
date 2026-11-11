@@ -4,6 +4,7 @@ import { db } from '$lib/server/db';
 import { files } from '$lib/server/db/schema';
 import { eq, and, isNull, sql } from 'drizzle-orm';
 import { config } from '$lib/server/config/env';
+import { hasPlusAccess } from '$lib/server/services/entitlements';
 
 export const GET: RequestHandler = async ({ locals }) => {
 	const participant = locals.participant;
@@ -27,7 +28,9 @@ export const GET: RequestHandler = async ({ locals }) => {
 			)
 		);
 
-	const maxBytes = config.upload.maxCoupleStorageGb * 1024 * 1024 * 1024;
+	const plus = await hasPlusAccess(couple.id);
+	const maxStorageGb = plus ? 5 : config.upload.maxCoupleStorageGb;
+	const maxBytes = maxStorageGb * 1024 * 1024 * 1024;
 	const usedBytes = Number(result?.usedBytes ?? 0);
 	const percent = Math.round((usedBytes / maxBytes) * 100);
 
@@ -37,7 +40,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 		percent,
 		fileCount: result?.fileCount ?? 0,
 		usedFormatted: formatBytes(usedBytes),
-		maxFormatted: `${config.upload.maxCoupleStorageGb} GB`
+		maxFormatted: `${maxStorageGb} GB`
 	});
 };
 

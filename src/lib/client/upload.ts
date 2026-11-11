@@ -11,6 +11,7 @@ export interface UploadItem {
 	status:
 		'queued' | 'initializing' | 'uploading' | 'completing' | 'completed' | 'failed' | 'cancelled';
 	progress: number;
+	speed?: number;
 	error?: string;
 	fileId?: string;
 	uploadSessionId?: string;
@@ -407,6 +408,7 @@ async function uploadParts(uploadId: string, initResponse: InitResponse): Promis
 
 	const completedParts: { partNumber: number; etag: string }[] = [];
 	let uploadedBytes = 0;
+	const startTime = Date.now();
 
 	const concurrentLimit = 3;
 	const partBatches: (typeof presignedUrls)[] = [];
@@ -450,7 +452,9 @@ async function uploadParts(uploadId: string, initResponse: InitResponse): Promis
 		}
 
 		const progress = Math.round((uploadedBytes / file.size) * 100);
-		updateItem(uploadId, { completedParts, progress });
+		const elapsed = (Date.now() - startTime) / 1000;
+		const speed = elapsed > 0 ? uploadedBytes / elapsed : 0;
+		updateItem(uploadId, { completedParts, progress, speed });
 		persistUploads();
 	}
 

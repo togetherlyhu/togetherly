@@ -17,6 +17,7 @@
 		Settings,
 		User,
 		Heart,
+		Sparkles,
 		Image as ImageIcon,
 		Upload,
 		Trash2
@@ -112,6 +113,12 @@
 		const file = input.files?.[0];
 		if (!file) return;
 
+		if (file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif')) {
+			handleBannerUpload(file);
+			input.value = '';
+			return;
+		}
+
 		bannerEditorFile = file;
 		input.value = '';
 	}
@@ -144,6 +151,46 @@
 		<PageHeader title="Beállítások" subtitle="A közös teretek beállításai" />
 
 		<div class="card-stack">
+			<AnimatedCard>
+				<div class="section-header">
+					<Sparkles class="h-5 w-5 text-blush-500" />
+					<h2 class="section-title">Togetherly Plus</h2>
+				</div>
+				{#if data.plus?.hasPlus}
+					<div class="plus-overview">
+						<div class="plus-badge">Plus aktív</div>
+						<p class="plus-highlight">
+							{data.plus.plan === 'yearly' ? 'Éves' : 'Havi'} csomag
+							{#if data.plus.cancelAtPeriodEnd}
+								· lemondva, aktív {data.plus.currentPeriodEnd ? new Date(data.plus.currentPeriodEnd).toLocaleDateString('hu-HU') : ''} dátumig
+							{:else if data.plus.currentPeriodEnd}
+								· következő számlázás {new Date(data.plus.currentPeriodEnd).toLocaleDateString('hu-HU')}
+							{/if}
+						</p>
+						{#if data.plus.cancelAtPeriodEnd}
+							<p class="plus-inactive">Lemondva — az előnyök a fizetett időszak végéig elérhetők.</p>
+						{/if}
+						<div class="plus-meta">
+							<span>Állapot: <strong>{data.plus.status === 'active' ? 'Aktív' : data.plus.status}</strong></span>
+							{#if data.plus.createdAt}
+								<span>Előfizetés kezdete: <strong>{new Date(data.plus.createdAt).toLocaleDateString('hu-HU')}</strong></span>
+							{/if}
+							<span>Számlázási tulajdonos: <strong>{data.plus.billingOwnerName ?? '—'}</strong></span>
+						</div>
+						{#if !data.plus.isBillingOwner}
+							<p class="avatar-hint">Az előfizetést a másik résztvevő kezeli; te élvezheted az előnyöket.</p>
+						{/if}
+					</div>
+				{:else}
+					<p class="plus-inactive">Jelenleg nincs aktív Togetherly Plus előfizetésetek.</p>
+				{/if}
+				<div class="billing-actions">
+					<AnimatedButton href="/dashboard/billing" variant="primary">
+						{data.plus?.hasPlus ? 'Előfizetés kezelése' : 'Togetherly Plus előfizetése'}
+					</AnimatedButton>
+				</div>
+			</AnimatedCard>
+
 			<AnimatedCard>
 				<div class="section-header">
 					<User class="h-5 w-5 text-blush-500" />
@@ -427,5 +474,52 @@
 
 	.banner-actions .banner-upload-btn {
 		flex: 1;
+	}
+
+	.plus-overview {
+		background: linear-gradient(135deg, rgba(232, 116, 158, 0.12), rgba(183, 110, 121, 0.12));
+		border: 1px solid rgba(232, 116, 158, 0.35);
+		border-radius: 0.75rem;
+		padding: 1rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.plus-badge {
+		display: inline-block;
+		background: linear-gradient(135deg, #e8749e, #b76e79);
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 700;
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		margin-bottom: 0.5rem;
+	}
+
+	.plus-highlight {
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--text-primary);
+		margin: 0 0 0.5rem;
+	}
+
+	.plus-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+	}
+
+	.plus-inactive {
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--text-primary);
+		margin: 0 0 0.75rem;
+	}
+
+	.billing-actions {
+		display: flex;
+		justify-content: center;
+		margin-top: 0.75rem;
 	}
 </style>

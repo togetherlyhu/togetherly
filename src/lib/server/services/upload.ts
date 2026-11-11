@@ -16,16 +16,17 @@ import { files, uploadSessions } from '$lib/server/db/schema';
 import { eq, and, isNull, sum, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { logger } from './logging/logger';
+import { hasPlusAccess } from './entitlements';
 import { enqueueProcessing } from './processingQueue';
 import { validateMimeMagicBytes, computeFileChecksum } from './fileValidation';
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
-const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'heic', 'heif'];
+const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'heic', 'heif'];
 const ALLOWED_VIDEO_EXTENSIONS = ['mp4', 'mov'];
 const ALL_ALLOWED_EXTENSIONS = [...ALLOWED_IMAGE_EXTENSIONS, ...ALLOWED_VIDEO_EXTENSIONS];
 
-const IMAGE_MIME_PREFIXES = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
+const IMAGE_MIME_PREFIXES = ['image/jpeg', 'image/png', 'image/gif', 'image/heic', 'image/heif'];
 const VIDEO_MIME_PREFIXES = ['video/mp4', 'video/quicktime'];
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
@@ -108,7 +109,9 @@ export async function initMultipartUpload(
 		);
 	}
 
-	const maxStorageBytes = config.upload.maxCoupleStorageGb * 1024 * 1024 * 1024;
+	const plus = await hasPlusAccess(coupleId);
+	const maxStorageGb = plus ? 5 : config.upload.maxCoupleStorageGb;
+	const maxStorageBytes = maxStorageGb * 1024 * 1024 * 1024;
 	const [storageResult] = await db
 		.select({ total: sum(files.fileSize) })
 		.from(files)
@@ -124,7 +127,7 @@ export async function initMultipartUpload(
 	if (currentStorage + input.fileSize > maxStorageBytes) {
 		throw new UploadError(
 			'STORAGE_QUOTA_EXCEEDED',
-			`Storage quota exceeded. Used ${Math.round((currentStorage / 1024 / 1024 / 1024) * 100) / 100}GB of ${config.upload.maxCoupleStorageGb}GB`
+			`Storage quota exceeded. Used ${Math.round((currentStorage / 1024 / 1024 / 1024) * 100) / 100}GB of ${maxStorageGb}GB`
 		);
 	}
 
@@ -837,7 +840,16 @@ export async function proxyUploadPart(
 		Body: body
 	});
 
-	const response = await r2.send(command);
+	let response;
+	try {
+		response = await r2.send(command);
+	} catch (err) {
+		const code = (err as { Code?: string; name?: string })?.Code ?? (err as { name?: string })?.name;
+		if (code === 'NoSuchUpload') {
+			throw new UploadError('SESSION_NOT_FOUND', 'Upload session not found or already cancelled');
+		}
+		throw err;
+	}
 
 	if (!response.ETag) {
 		throw new UploadError('UPLOAD_FAILED', 'No ETag returned from R2');

@@ -17,9 +17,10 @@
 
 	interface Props {
 		isAdmin?: boolean;
+		hasPlus?: boolean;
 	}
 
-	let { isAdmin = false }: Props = $props();
+	let { isAdmin = false, hasPlus = false }: Props = $props();
 
 	const navItems = [
 		{ href: '/dashboard', icon: Home, label: 'Kezdőlap' },
@@ -41,6 +42,9 @@
 	<div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
 		<a href="/" class="flex items-center gap-2" aria-label="Togetherly főoldal">
 			<Logo size="sm" showText />
+			{#if hasPlus}
+				<span class="plus-nav-badge">Plus</span>
+			{/if}
 		</a>
 
 		<nav class="flex items-center gap-1">
@@ -104,3 +108,17 @@
 		</div>
 	</div>
 </header>
+
+<style>
+	.plus-nav-badge {
+		display: inline-flex;
+		align-items: center;
+		background: linear-gradient(135deg, #e8749e, #b76e79);
+		color: #fff;
+		font-size: 0.65rem;
+		font-weight: 700;
+		padding: 0.15rem 0.45rem;
+		border-radius: 999px;
+		letter-spacing: 0.02em;
+	}
+</style>

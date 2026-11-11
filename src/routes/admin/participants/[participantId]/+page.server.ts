@@ -37,6 +37,53 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 };
 
 export const actions = {
+	updateName: async ({ request, locals, params }) => {
+		requirePermission(locals, 'users.edit');
+
+		const formData = await request.formData();
+		const name = formData.get('name')?.toString().trim();
+		if (!name) return fail(400, { error: 'A név nem lehet üres.' });
+
+		await db.update(participants).set({ name }).where(eq(participants.id, params.participantId));
+
+		logger.audit({
+			category: 'Admin',
+			event: 'Participant name updated',
+			userId: locals.participant!.id,
+			metadata: { participantId: params.participantId, newName: name }
+		});
+
+		return { success: true };
+	},
+
+	updateEmail: async ({ request, locals, params }) => {
+		requirePermission(locals, 'users.edit');
+
+		const formData = await request.formData();
+		const email = formData.get('email')?.toString().trim().toLowerCase();
+		if (!email || !email.includes('@')) return fail(400, { error: 'Érvénytelen email cím.' });
+
+		const [existing] = await db
+			.select({ id: participants.id })
+			.from(participants)
+			.where(eq(participants.email, email))
+			.limit(1);
+		if (existing && existing.id !== params.participantId) {
+			return fail(400, { error: 'Ez az email cím már használatban van.' });
+		}
+
+		await db.update(participants).set({ email }).where(eq(participants.id, params.participantId));
+
+		logger.audit({
+			category: 'Admin',
+			event: 'Participant email updated',
+			userId: locals.participant!.id,
+			metadata: { participantId: params.participantId, newEmail: email }
+		});
+
+		return { success: true };
+	},
+
 	updateRole: async ({ request, locals, params }) => {
 		requirePermission(locals, 'users.edit');
 

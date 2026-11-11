@@ -5,6 +5,7 @@ import { participants, couples, files } from '$lib/server/db/schema';
 import { eq, and, isNull, desc } from 'drizzle-orm';
 import { logger } from '$lib/server/services/logging/logger';
 import { setToastCookie } from '$lib/server/services/toast';
+import { getCoupleSubscription, hasPlusAccess } from '$lib/server/services/entitlements';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
@@ -78,6 +79,21 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.orderBy(desc(files.createdAt))
 		.limit(1);
 
+	const [subscription, plus] = await Promise.all([
+		getCoupleSubscription(locals.couple.id),
+		hasPlusAccess(locals.couple.id)
+	]);
+
+	let billingOwnerName: string | null = null;
+	if (subscription) {
+		const [owner] = await db
+			.select({ name: participants.name, email: participants.email })
+			.from(participants)
+			.where(eq(participants.id, subscription.billingOwnerParticipantId))
+			.limit(1);
+		billingOwnerName = owner?.name || owner?.email || null;
+	}
+
 	return {
 		participant,
 		couple,
@@ -86,7 +102,17 @@ export const load: PageServerLoad = async ({ locals }) => {
 			...p,
 			avatarFileId: partnerAvatars[p.id] || null
 		})),
-		bannerFileId: bannerFile?.id ?? null
+		bannerFileId: bannerFile?.id ?? null,
+		plus: {
+			hasPlus: plus,
+			plan: subscription?.plan ?? null,
+			status: subscription?.status ?? null,
+			currentPeriodEnd: subscription?.currentPeriodEnd ?? null,
+			cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd ?? false,
+			createdAt: subscription?.createdAt ?? null,
+			isBillingOwner: !!subscription && subscription.billingOwnerParticipantId === locals.participant.id,
+			billingOwnerName
+		}
 	};
 };
 

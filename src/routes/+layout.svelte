@@ -6,8 +6,23 @@
 	import { initErrorCapture } from '$lib/client/errorCapture';
 	import { motionPreference } from '$lib/stores/motionPreference.svelte';
 	import { theme } from '$lib/stores/theme.svelte';
+	import { beforeNavigate, afterNavigate } from '$app/navigation';
 
 	let { children } = $props();
+	let isNavigating = $state(false);
+	let navTimer: ReturnType<typeof setTimeout> | undefined;
+
+	beforeNavigate(() => {
+		isNavigating = true;
+		if (navTimer) clearTimeout(navTimer);
+		navTimer = setTimeout(() => {
+			isNavigating = false;
+		}, 1200);
+	});
+	afterNavigate(() => {
+		if (navTimer) clearTimeout(navTimer);
+		isNavigating = false;
+	});
 
 	$effect(() => {
 		motionPreference.init();
@@ -44,6 +59,10 @@
 
 <a href="#main-content" class="skip-link">Ugrás a tartalomhoz</a>
 
+{#if isNavigating}
+	<div class="nav-loading-bar" aria-hidden="true"></div>
+{/if}
+
 <main id="main-content">
 	{@render children()}
 </main>
@@ -67,5 +86,29 @@
 
 	.skip-link:focus {
 		top: 0;
+	}
+
+	.nav-loading-bar {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 3px;
+		z-index: 10000;
+		background: linear-gradient(90deg, #e8749e, #b76e79);
+		transform-origin: left;
+		animation: nav-loading 1.2s ease-in-out infinite;
+	}
+
+	@keyframes nav-loading {
+		0% {
+			transform: scaleX(0);
+		}
+		50% {
+			transform: scaleX(0.7);
+		}
+		100% {
+			transform: scaleX(1);
+		}
 	}
 </style>

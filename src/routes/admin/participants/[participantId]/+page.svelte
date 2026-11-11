@@ -48,6 +48,32 @@
 		</AnimatedCard>
 
 		<AnimatedCard>
+			<h2 class="mb-3 font-serif text-xl text-text-primary">Adatok szerkesztése</h2>
+			<div class="space-y-3">
+				<form method="POST" action="?/updateName" use:enhance class="flex gap-2">
+					<input
+						type="text"
+						name="name"
+						value={data.participant.name}
+						class="input flex-1"
+						placeholder="Név"
+					/>
+					<AnimatedButton type="submit" size="sm">Név mentése</AnimatedButton>
+				</form>
+				<form method="POST" action="?/updateEmail" use:enhance class="flex gap-2">
+					<input
+						type="email"
+						name="email"
+						value={data.participant.email}
+						class="input flex-1"
+						placeholder="Email"
+					/>
+					<AnimatedButton type="submit" size="sm">Email mentése</AnimatedButton>
+				</form>
+			</div>
+		</AnimatedCard>
+
+		<AnimatedCard>
 			<h2 class="mb-3 font-serif text-xl text-text-primary">Szerep</h2>
 			<form method="POST" action="?/updateRole" use:enhance class="flex gap-2">
 				<select name="role" class="input flex-1">

@@ -1,9 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { files } from '$lib/server/db/schema';
-import { eq, and, isNull, desc, sql } from 'drizzle-orm';
+import { files, participants } from '$lib/server/db/schema';
+import { eq, and, isNull, desc, sql, inArray } from 'drizzle-orm';
 import { getDownloadUrl } from '$lib/server/services/upload';
+import { hasPlusAccess } from '$lib/server/services/entitlements';
+import { config } from '$lib/server/config/env';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
@@ -41,6 +43,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			mimeType: files.mimeType,
 			fileSize: files.fileSize,
 			entityType: files.entityType,
+			uploaderId: files.uploaderId,
 			createdAt: files.createdAt,
 			processedKeys: files.processedKeys
 		})
@@ -49,6 +52,36 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.orderBy(desc(files.createdAt))
 		.limit(limit)
 		.offset(offset);
+
+	const uploaderIds = [...new Set(fileList.map((f) => f.uploaderId).filter(Boolean))] as string[];
+	const uploaderNameMap = new Map<string, string>();
+	const uploaderAvatarMap = new Map<string, string>();
+
+	if (uploaderIds.length > 0) {
+		const uploaderRows = await db
+			.select({ id: participants.id, name: participants.name })
+			.from(participants)
+			.where(inArray(participants.id, uploaderIds));
+		for (const u of uploaderRows) uploaderNameMap.set(u.id, u.name || '');
+
+		const avatarRows = await db
+			.select({ id: files.id, avatarOf: files.avatarOf })
+			.from(files)
+			.where(
+				and(
+					inArray(files.avatarOf, uploaderIds),
+					eq(files.entityType, 'avatar'),
+					eq(files.uploadStatus, 'completed'),
+					isNull(files.deletedAt)
+				)
+			)
+			.orderBy(desc(files.createdAt));
+		for (const a of avatarRows) {
+			if (a.avatarOf && !uploaderAvatarMap.has(a.avatarOf)) {
+				uploaderAvatarMap.set(a.avatarOf, a.id);
+			}
+		}
+	}
 
 	const filesWithUrls = await Promise.all(
 		fileList.map(async (file) => {
@@ -63,20 +96,113 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				} else if (file.mimeType.startsWith('image/')) {
 					variant = 'original';
 				}
-				if (!variant) return { ...file, previewUrl: null };
-				const { url: previewUrl } = await getDownloadUrl(locals.couple!.id, file.id, variant);
-				return { ...file, previewUrl };
+				if (!variant) {
+					const uploaderAvatarId = uploaderAvatarMap.get(file.uploaderId);
+					let uploaderAvatarUrl: string | null = null;
+					if (uploaderAvatarId) {
+						try {
+							const { url } = await getDownloadUrl(locals.couple!.id, uploaderAvatarId, 'small');
+							uploaderAvatarUrl = url;
+						} catch {
+							uploaderAvatarUrl = null;
+						}
+					}
+					return {
+						...file,
+						previewUrl: null,
+						largeUrl: null,
+						originalUrl: null,
+						uploaderName: uploaderNameMap.get(file.uploaderId) || null,
+						uploaderAvatarUrl
+					};
+				}
+				let previewUrl: string;
+				if (file.mimeType === 'image/gif' && !file.processedKeys) {
+					const { url } = await getDownloadUrl(locals.couple!.id, file.id, 'original');
+					previewUrl = url;
+				} else {
+					const { url } = await getDownloadUrl(locals.couple!.id, file.id, variant);
+					previewUrl = url;
+				}
+				let largeUrl: string | null = null;
+				if (file.mimeType.startsWith('image/') && file.mimeType !== 'image/gif') {
+					try {
+						const { url } = await getDownloadUrl(locals.couple!.id, file.id, 'large');
+						largeUrl = url;
+					} catch {
+						largeUrl = null;
+					}
+				}
+				const uploaderAvatarId = uploaderAvatarMap.get(file.uploaderId);
+				let uploaderAvatarUrl: string | null = null;
+				if (uploaderAvatarId) {
+					try {
+						const { url } = await getDownloadUrl(locals.couple!.id, uploaderAvatarId, 'small');
+						uploaderAvatarUrl = url;
+					} catch {
+						uploaderAvatarUrl = null;
+					}
+				}
+				let originalUrl: string | null = null;
+				if (file.mimeType === 'image/gif') {
+					try {
+						const { url } = await getDownloadUrl(locals.couple!.id, file.id, 'original');
+						originalUrl = url;
+					} catch {
+						originalUrl = null;
+					}
+				}
+				return {
+					...file,
+					previewUrl,
+					largeUrl: file.mimeType === 'image/gif' ? null : largeUrl,
+					originalUrl,
+					uploaderName: uploaderNameMap.get(file.uploaderId) || null,
+					uploaderAvatarUrl
+				};
 			} catch {
-				return { ...file, previewUrl: null };
+				return { ...file, previewUrl: null, largeUrl: null, originalUrl: null, uploaderName: null, uploaderAvatarUrl: null };
 			}
 		})
 	);
+
+	const [storageResult] = await db
+		.select({ total: sql<number>`COALESCE(SUM(${files.fileSize}), 0)::bigint` })
+		.from(files)
+		.where(
+			and(
+				eq(files.coupleId, locals.couple.id),
+				eq(files.uploadStatus, 'completed'),
+				isNull(files.deletedAt)
+			)
+		);
+
+	const plus = await hasPlusAccess(locals.couple.id);
+	const maxStorageGb = plus ? 20 : config.upload.maxCoupleStorageGb;
+	const usedBytes = Number(storageResult?.total ?? 0);
+	const maxBytes = maxStorageGb * 1024 * 1024 * 1024;
+	const percent = Math.round((usedBytes / maxBytes) * 100);
+
+	function formatBytes(bytes: number): string {
+		if (bytes === 0) return '0 B';
+		if (bytes < 1024) return `${bytes} B`;
+		if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+		if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+		return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+	}
 
 	return {
 		files: filesWithUrls,
 		total,
 		currentPage: page,
 		totalPages,
-		filter
+		filter,
+		storage: {
+			usedBytes,
+			maxBytes,
+			percent,
+			usedFormatted: formatBytes(usedBytes),
+			maxFormatted: `${maxStorageGb} GB`
+		}
 	};
 };

@@ -10,6 +10,8 @@ const SIGNATURES: { mime: string; bytes: number[]; mask?: number[]; offset?: num
 	{ mime: 'image/jpeg', bytes: [0xff, 0xd8, 0xff] },
 	// PNG
 	{ mime: 'image/png', bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+	// GIF
+	{ mime: 'image/gif', bytes: [0x47, 0x49, 0x46, 0x38] },
 	// HEIC/HEIF (ftyp box)
 	{ mime: 'image/heic', bytes: [0x00, 0x00, 0x00], offset: 4, mask: [0x00, 0x00, 0x00] },
 	// MP4 (ftyp box)
@@ -88,6 +90,11 @@ function detectMimeFromBytes(buffer: Buffer): string | null {
 		buffer[7] === 0x0a
 	) {
 		return 'image/png';
+	}
+
+	// Check GIF
+	if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x38) {
+		return 'image/gif';
 	}
 
 	// Check ftyp box (offset 4)

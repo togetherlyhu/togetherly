@@ -39,7 +39,7 @@
 	});
 </script>
 
-<TopNav isAdmin={data.isAdmin} />
+<TopNav isAdmin={data.isAdmin} hasPlus={data.hasPlus} />
 {#if tabTransitionKey}
 	{#key tabTransitionKey}
 		<div

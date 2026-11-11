@@ -8,7 +8,8 @@ import {
 	boolean,
 	bigint,
 	real,
-	primaryKey
+	primaryKey,
+	uniqueIndex
 } from 'drizzle-orm/pg-core';
 
 // ─── Couples ────────────────────────────────────────────────────────────────
@@ -459,3 +460,139 @@ export const participantAdminRoles = pgTable(
 
 export type ParticipantAdminRoleRecord = typeof participantAdminRoles.$inferSelect;
 export type NewParticipantAdminRoleRecord = typeof participantAdminRoles.$inferInsert;
+
+// ─── Stripe Customers ───────────────────────────────────────────────────────
+export const stripeCustomers = pgTable(
+	'stripe_customers',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		participantId: uuid('participant_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		stripeCustomerId: text('stripe_customer_id').notNull(),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: timestamp('updated_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		stripeCustomerUq: uniqueIndex('stripe_customers_stripe_customer_uq').on(table.stripeCustomerId),
+		participantUq: uniqueIndex('stripe_customers_participant_uq').on(table.participantId)
+	})
+);
+
+export type StripeCustomerRecord = typeof stripeCustomers.$inferSelect;
+export type NewStripeCustomerRecord = typeof stripeCustomers.$inferInsert;
+
+// ─── Subscriptions ──────────────────────────────────────────────────────────
+export const subscriptions = pgTable(
+	'subscriptions',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		billingOwnerParticipantId: uuid('billing_owner_participant_id')
+			.notNull()
+			.references(() => participants.id),
+		stripeCustomerId: text('stripe_customer_id').notNull(),
+		stripeSubscriptionId: text('stripe_subscription_id').notNull(),
+		stripePriceId: text('stripe_price_id').notNull(),
+		plan: text('plan').notNull(),
+		status: text('status').notNull(),
+		currentPeriodStart: timestamp('current_period_start', { mode: 'date' }),
+		currentPeriodEnd: timestamp('current_period_end', { mode: 'date' }),
+		cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
+		canceledAt: timestamp('canceled_at', { mode: 'date' }),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: timestamp('updated_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		stripeSubscriptionUq: uniqueIndex('subscriptions_stripe_subscription_uq').on(table.stripeSubscriptionId)
+	})
+);
+
+export type SubscriptionRecord = typeof subscriptions.$inferSelect;
+export type NewSubscriptionRecord = typeof subscriptions.$inferInsert;
+
+// ─── Stripe Events ──────────────────────────────────────────────────────────
+export const stripeEvents = pgTable(
+	'stripe_events',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		stripeEventId: text('stripe_event_id').notNull(),
+		eventType: text('event_type').notNull(),
+		processingStatus: text('processing_status').notNull().default('pending'),
+		payload: jsonb('payload'),
+		errorMessage: text('error_message'),
+		processedAt: timestamp('processed_at', { mode: 'date' }),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		stripeEventUq: uniqueIndex('stripe_events_stripe_event_uq').on(table.stripeEventId)
+	})
+);
+
+export type StripeEventRecord = typeof stripeEvents.$inferSelect;
+export type NewStripeEventRecord = typeof stripeEvents.$inferInsert;
+
+// ─── Subscription History ───────────────────────────────────────────────────
+export const subscriptionHistory = pgTable('subscription_history', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	subscriptionId: uuid('subscription_id').references(() => subscriptions.id, { onDelete: 'set null' }),
+	coupleId: uuid('couple_id').references(() => couples.id, { onDelete: 'set null' }),
+	eventType: text('event_type').notNull(),
+	previousStatus: text('previous_status'),
+	newStatus: text('new_status'),
+	metadata: jsonb('metadata'),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export type SubscriptionHistoryRecord = typeof subscriptionHistory.$inferSelect;
+export type NewSubscriptionHistoryRecord = typeof subscriptionHistory.$inferInsert;
+
+// ─── Couple Entitlements ────────────────────────────────────────────────────
+export const coupleEntitlements = pgTable(
+	'couple_entitlements',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		entitlementType: text('entitlement_type').notNull(),
+		active: boolean('active').notNull().default(false),
+		sourceSubscriptionId: uuid('source_subscription_id').references(() => subscriptions.id, {
+			onDelete: 'set null'
+		}),
+		validFrom: timestamp('valid_from', { mode: 'date' }),
+		validUntil: timestamp('valid_until', { mode: 'date' }),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: timestamp('updated_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		coupleEntitlementUq: uniqueIndex('couple_entitlements_couple_type_uq').on(
+			table.coupleId,
+			table.entitlementType
+		)
+	})
+);
+
+export type CoupleEntitlementRecord = typeof coupleEntitlements.$inferSelect;
+export type NewCoupleEntitlementRecord = typeof coupleEntitlements.$inferInsert;

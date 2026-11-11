@@ -3,6 +3,7 @@ import { couples } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
 import { getAppSettings, type AppSettings } from '../services/admin';
 import { config, updateConfigAppUrl } from './env';
+import { dev } from '$app/environment';
 import { logger } from '../services/logging/logger';
 
 // ─── App-wide Settings ──────────────────────────────────────────────────────
@@ -18,7 +19,7 @@ async function loadSettings(): Promise<AppSettings> {
 	cachedSettings = await getAppSettings();
 	cacheExpiry = now + CACHE_TTL_MS;
 
-	if (cachedSettings.baseUrl) {
+	if (!dev && cachedSettings.baseUrl) {
 		updateConfigAppUrl(cachedSettings.baseUrl);
 	}
 
@@ -31,6 +32,7 @@ export async function getSetting<K extends keyof AppSettings>(key: K): Promise<A
 }
 
 export async function getBaseUrl(): Promise<string> {
+	if (dev) return 'http://localhost:5173';
 	const dbUrl = await getSetting('baseUrl');
 	return dbUrl || config.app.baseUrl;
 }

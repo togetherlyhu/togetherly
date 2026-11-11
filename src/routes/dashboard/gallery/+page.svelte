@@ -94,7 +94,9 @@
 	const lightboxItems = $derived(
 		data.files.map((f) => ({
 			id: f.id,
-			url: f.previewUrl || `/api/files/${f.id}/url?variant=original`,
+			url: f.mimeType === 'image/gif'
+				? (f.originalUrl || `/api/files/${f.id}/url?variant=original`)
+				: f.largeUrl || f.previewUrl || `/api/files/${f.id}/url?variant=original`,
 			name: f.originalName,
 			mimeType: f.mimeType
 		}))
@@ -234,6 +236,16 @@
 			{/snippet}
 		</PageHeader>
 
+		<div class="storage-bar">
+			<div class="storage-label">
+				<span>Tárhely használat</span>
+				<span>{data.storage.usedFormatted} / {data.storage.maxFormatted}</span>
+			</div>
+			<div class="storage-track">
+				<div class="storage-fill" style="width: {Math.min(100, data.storage.percent)}%"></div>
+			</div>
+		</div>
+
 		<div class="filter-bar">
 			<button
 				class="filter-btn"
@@ -260,9 +272,10 @@
 				<span>Videók</span>
 			</button>
 			<button
-				class="filter-btn"
+				class="filter-btn select-btn"
 				class:active={selectionMode}
 				onclick={() => (selectionMode = !selectionMode)}
+				aria-pressed={selectionMode}
 			>
 				<span>Kiválasztás</span>
 			</button>
@@ -270,22 +283,33 @@
 
 		{#if selectionMode}
 			<div
-				class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-surface-1 p-3"
+				class="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-border-subtle bg-surface-1 p-3 shadow-sm"
 			>
-				<span class="text-sm text-text-secondary">{selected.size} kiválasztva</span>
+				<span
+					class="inline-flex items-center gap-2 rounded-full bg-status-completed-muted px-3 py-1.5 text-sm font-medium text-status-completed"
+				>
+					<span
+						class="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-status-completed px-1.5 text-xs font-bold text-white"
+						>{selected.size}</span
+					>
+					kiválasztva
+				</span>
 				<button
-					class="text-xs font-medium text-status-planned hover:text-status-idea"
-					onclick={selectAll}>Összes</button
+					class="rounded-lg px-3 py-2 text-sm font-medium text-status-completed transition-colors hover:bg-status-completed-muted"
+					onclick={selectAll}>Összes kijelölése</button
 				>
 				<button
-					class="text-xs font-medium text-text-muted hover:text-text-primary"
-					onclick={clearSelection}>Törlés</button
+					class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary"
+					onclick={clearSelection}>Kilépés</button
 				>
 				{#if selected.size > 0}
 					<button
-						class="ml-auto text-xs font-medium text-status-cancelled hover:text-status-cancelled/80"
-						onclick={bulkDelete}>Törlés</button
+						class="ml-auto inline-flex items-center gap-2 rounded-lg bg-status-cancelled-muted px-3 py-2 text-sm font-semibold text-status-cancelled transition-colors hover:brightness-95"
+						onclick={bulkDelete}
 					>
+						<Trash2 class="h-4 w-4" />
+						Kijelöltek törlése
+					</button>
 				{/if}
 			</div>
 		{/if}
@@ -357,6 +381,32 @@
 />
 
 <style>
+	.storage-bar {
+		margin-bottom: 1.5rem;
+	}
+
+	.storage-label {
+		display: flex;
+		justify-content: space-between;
+		font-size: 0.8rem;
+		color: var(--text-secondary);
+		margin-bottom: 0.4rem;
+	}
+
+	.storage-track {
+		height: 0.5rem;
+		border-radius: 999px;
+		background: var(--surface-2);
+		overflow: hidden;
+	}
+
+	.storage-fill {
+		height: 100%;
+		background: linear-gradient(90deg, #e8749e, #b76e79);
+		border-radius: 999px;
+		transition: width 0.3s ease;
+	}
+
 	.page {
 		position: relative;
 		min-height: 100vh;
@@ -402,6 +452,19 @@
 		background: var(--accent);
 		color: white;
 		border-color: var(--accent);
+	}
+
+	.filter-btn.select-btn {
+		border-color: var(--status-completed);
+		background: var(--status-completed-muted);
+		color: var(--status-completed);
+	}
+
+	.filter-btn.select-btn:hover,
+	.filter-btn.select-btn.active {
+		border-color: var(--status-completed);
+		background: var(--status-completed);
+		color: white;
 	}
 
 	.pagination {

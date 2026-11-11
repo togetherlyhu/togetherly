@@ -5,6 +5,7 @@
 		LayoutDashboard,
 		Users,
 		Heart,
+		CreditCard,
 		Calendar,
 		BookOpen,
 		Settings,
@@ -57,6 +58,7 @@
 			title: 'Kezelés',
 			items: [
 				{ href: '/admin/participants', label: 'Felhasználók', icon: Users },
+				{ href: '/admin/subscribers', label: 'Előfizetések', icon: CreditCard },
 				{ href: '/admin/couples', label: 'Párok', icon: Heart },
 				{ href: '/admin/invitations', label: 'Meghívók', icon: Mail },
 				{ href: '/admin/dates', label: 'Randik', icon: Calendar },
