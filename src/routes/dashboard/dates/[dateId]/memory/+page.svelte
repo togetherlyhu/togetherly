@@ -59,22 +59,35 @@
 	function removePendingFile(index: number) {
 		if (pendingPreviews[index]) URL.revokeObjectURL(pendingPreviews[index]);
 		const id = uploadIds[index];
-		if (id) cancelUpload(id);
+		if (id) {
+			const u = $uploadQueue.find((x) => x.id === id);
+			if (u?.fileId) {
+				readyFileIds = readyFileIds.filter((fid) => fid !== u.fileId);
+			}
+			cancelUpload(id);
+		}
 		pendingFiles = pendingFiles.filter((_, i) => i !== index);
 		pendingPreviews = pendingPreviews.filter((_, i) => i !== index);
 		uploadIds = uploadIds.filter((_, i) => i !== index);
 	}
 
-	const completedFileIds = $derived(
-		uploadIds
-			.map((id) => $uploadQueue.find((u) => u.id === id))
-			.filter((u) => u && u.status === 'completed' && u.fileId)
-			.map((u) => u!.fileId as string)
-	);
+	let readyFileIds = $state<string[]>([]);
+
+	$effect(() => {
+		for (const id of uploadIds) {
+			const u = $uploadQueue.find((x) => x.id === id);
+			if (u?.status === 'completed' && u.fileId && !readyFileIds.includes(u.fileId)) {
+				readyFileIds = [...readyFileIds, u.fileId];
+			}
+		}
+	});
+
+	const completedFileIds = $derived(readyFileIds);
 	const uploadsActive = $derived(
 		uploadIds.some((id) => {
 			const u = $uploadQueue.find((x) => x.id === id);
-			return !u || u.status !== 'completed';
+			// Once an upload is removed from the queue (processed) it is no longer active.
+			return !!u && u.status !== 'completed' && u.status !== 'cancelled';
 		})
 	);
 </script>

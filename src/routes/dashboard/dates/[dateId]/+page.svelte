@@ -11,6 +11,7 @@
 	import Section from '$lib/components/ui/Section.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
+	import Lightbox from '$lib/components/ui/Lightbox.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { toastStore } from '$lib/stores/toast.svelte';
 	import {
@@ -29,7 +30,9 @@
 		Pencil,
 		Trash2,
 		Image as ImageIcon,
-		BookHeart
+		BookHeart,
+		Video,
+		Maximize2
 	} from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
@@ -57,6 +60,8 @@
 
 	let updating = $state(false);
 	let showDeleteDialog = $state(false);
+	let lightboxOpen = $state(false);
+	let lightboxIndex = $state(0);
 	let showMemoryDeleteDialog = $state(false);
 	let deleting = $state(false);
 	let memoryToDelete = $state<string | null>(null);
@@ -67,6 +72,38 @@
 		completed: 'Megvalósítva',
 		cancelled: 'Lemondva'
 	};
+
+	const allPhotos = $derived(
+		data.memories.flatMap((m) =>
+			(m.photos ?? []).map((p: any) => ({
+				id: p.id,
+				fileId: p.fileId,
+				storageUrl: p.storageUrl,
+				alt: p.alt,
+				mimeType: p.mimeType ?? 'image/*',
+				originalName: p.originalName ?? p.alt ?? 'fájl'
+			}))
+		)
+	);
+
+	const lightboxItems = $derived(
+		allPhotos
+			.filter((p) => p.fileId)
+			.map((p) => ({
+				id: p.fileId as string,
+				url: p.storageUrl,
+				name: p.originalName,
+				mimeType: p.mimeType
+			}))
+	);
+
+	function openLightbox(fileId: string) {
+		const idx = lightboxItems.findIndex((it) => it.id === fileId);
+		if (idx >= 0) {
+			lightboxIndex = idx;
+			lightboxOpen = true;
+		}
+	}
 
 	onMount(() => {
 		consumeToast();
@@ -317,12 +354,34 @@
 								<div class="memory-photos">
 									{#each memory.photos as photo (photo.id)}
 										{#if photo.fileId}
-											<ImagePreview
-												fileId={photo.fileId}
-												alt={photo.alt ?? ''}
-												variant="small"
-												class="memory-photo"
-											/>
+											<button
+												type="button"
+												class="memory-photo-btn"
+												onclick={() => photo.fileId && openLightbox(photo.fileId)}
+												aria-label="Megnyitás nagyban"
+											>
+												{#if photo.mimeType?.startsWith('video/')}
+													<div class="video-thumb">
+														<ImagePreview
+															fileId={photo.fileId}
+															alt={photo.alt ?? ''}
+															variant="thumbnail"
+															class="memory-photo"
+														/>
+														<div class="video-badge">
+															<Video class="h-3.5 w-3.5 text-white" />
+														</div>
+													</div>
+												{:else}
+													<ImagePreview
+														fileId={photo.fileId}
+														alt={photo.alt ?? ''}
+														variant="small"
+														class="memory-photo"
+													/>
+												{/if}
+												<div class="open-overlay"><Maximize2 class="h-4 w-4 text-white" /></div>
+											</button>
 										{/if}
 									{/each}
 								</div>
@@ -370,6 +429,13 @@
 		{/if}
 	</div>
 </div>
+
+<Lightbox
+	items={lightboxItems}
+	bind:index={lightboxIndex}
+	open={lightboxOpen}
+	onClose={() => (lightboxOpen = false)}
+/>
 
 <Dialog
 	open={showMemoryDeleteDialog}
@@ -689,5 +755,45 @@
 		aspect-ratio: 1;
 		border-radius: 0.5rem;
 		overflow: hidden;
+	}
+
+	.memory-photo-btn {
+		position: relative;
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: none;
+		background: none;
+		cursor: pointer;
+	}
+
+	.open-overlay {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(0, 0, 0, 0.25);
+		opacity: 0;
+		transition: opacity 0.15s;
+		pointer-events: none;
+	}
+
+	.memory-photo-btn:hover .open-overlay {
+		opacity: 1;
+	}
+
+	.video-badge {
+		position: absolute;
+		bottom: 6px;
+		left: 6px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.6);
+		pointer-events: none;
 	}
 </style>

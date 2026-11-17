@@ -1,7 +1,7 @@
 import { error, redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { dates, memories, photos, participants } from '$lib/server/db/schema';
+import { dates, memories, photos, participants, files } from '$lib/server/db/schema';
 import { eq, and, desc, inArray } from 'drizzle-orm';
 import { formatBudget } from '$lib/utils/currency';
 import { formatHungarianDateLong } from '$lib/utils/date';
@@ -42,8 +42,19 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const memoryPhotos =
 		memoryIds.length > 0
 			? await db
-					.select()
+					.select({
+						id: photos.id,
+						memoryId: photos.memoryId,
+						storageUrl: photos.storageUrl,
+						alt: photos.alt,
+						fileId: photos.fileId,
+						sortOrder: photos.sortOrder,
+						uploadedAt: photos.uploadedAt,
+						mimeType: files.mimeType,
+						originalName: files.originalName
+					})
 					.from(photos)
+					.leftJoin(files, eq(photos.fileId, files.id))
 					.where(inArray(photos.memoryId, memoryIds))
 					.orderBy(photos.sortOrder)
 			: [];

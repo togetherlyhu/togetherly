@@ -598,12 +598,15 @@ export async function getDownloadUrl(
 		logger.info({
 			category: 'Storage',
 			event: 'File download URL generated',
+			message: `${fileRecord.originalName} (${fileId}) [${variant ?? 'original'}] -> ${url}`,
 			metadata: {
 				fileId,
+				fileName: fileRecord.originalName,
 				coupleId,
 				variant: variant ?? 'original',
 				fileSize: fileRecord.fileSize,
 				mimeType: fileRecord.mimeType,
+				url,
 				downloadCount: Number(fileRecord.downloadCount) + 1
 			}
 		});

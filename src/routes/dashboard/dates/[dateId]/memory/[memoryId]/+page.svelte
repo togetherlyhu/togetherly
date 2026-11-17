@@ -5,8 +5,11 @@
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import FileDropZone from '$lib/components/upload/FileDropZone.svelte';
 	import ImagePreview from '$lib/components/ui/ImagePreview.svelte';
-	import { addToQueue, uploadQueue } from '$lib/client/upload';
-	import { ArrowLeft, Heart, Plus, X, Image as ImageIcon, Trash2 } from 'lucide-svelte';
+	import Lightbox from '$lib/components/ui/Lightbox.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import { addToQueue, uploadQueue, cancelUpload } from '$lib/client/upload';
+	import { toastStore } from '$lib/stores/toast.svelte';
+	import { ArrowLeft, Heart, Plus, X, Image as ImageIcon, Trash2, Video, Maximize2, ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -22,11 +25,21 @@
 
 	let pendingFiles = $state<File[]>([]);
 	let pendingPreviews = $state<string[]>([]);
+	let uploadIds = $state<string[]>([]);
+	let readyFileIds = $state<string[]>([]);
+	let showDeletePhotoDialog = $state(false);
+	let photoToDelete = $state<string | null>(null);
+	// svelte-ignore state_referenced_locally
+	let orderedPhotos = $state([...data.photos]);
+	let lightboxOpen = $state(false);
+	let lightboxIndex = $state(0);
 	let fileInput: HTMLInputElement;
 
 	function handleDrop(droppedFiles: File[]) {
 		for (const file of droppedFiles) {
 			if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+				const id = addToQueue(file, 'memory', data.dateId);
+				uploadIds = [...uploadIds, id];
 				pendingFiles = [...pendingFiles, file];
 				if (file.type.startsWith('image/')) {
 					pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
@@ -41,11 +54,15 @@
 		const input = e.target as HTMLInputElement;
 		if (!input.files?.length) return;
 		for (const file of Array.from(input.files)) {
-			pendingFiles = [...pendingFiles, file];
-			if (file.type.startsWith('image/')) {
-				pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
-			} else {
-				pendingPreviews = [...pendingPreviews, ''];
+			if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+				const id = addToQueue(file, 'memory', data.dateId);
+				uploadIds = [...uploadIds, id];
+				pendingFiles = [...pendingFiles, file];
+				if (file.type.startsWith('image/')) {
+					pendingPreviews = [...pendingPreviews, URL.createObjectURL(file)];
+				} else {
+					pendingPreviews = [...pendingPreviews, ''];
+				}
 			}
 		}
 		input.value = '';
@@ -53,8 +70,98 @@
 
 	function removePendingFile(index: number) {
 		if (pendingPreviews[index]) URL.revokeObjectURL(pendingPreviews[index]);
+		const id = uploadIds[index];
+		if (id) {
+			const u = $uploadQueue.find((x) => x.id === id);
+			if (u?.fileId) {
+				readyFileIds = readyFileIds.filter((fid) => fid !== u.fileId);
+			}
+			cancelUpload(id);
+		}
 		pendingFiles = pendingFiles.filter((_, i) => i !== index);
 		pendingPreviews = pendingPreviews.filter((_, i) => i !== index);
+		uploadIds = uploadIds.filter((_, i) => i !== index);
+	}
+
+	$effect(() => {
+		for (const id of uploadIds) {
+			const u = $uploadQueue.find((x) => x.id === id);
+			if (u?.status === 'completed' && u.fileId && !readyFileIds.includes(u.fileId)) {
+				readyFileIds = [...readyFileIds, u.fileId];
+			}
+		}
+	});
+
+	const uploadsActive = $derived(
+		uploadIds.some((id) => {
+			const u = $uploadQueue.find((x) => x.id === id);
+			return !!u && u.status !== 'completed' && u.status !== 'cancelled';
+		})
+	);
+	async function deletePhoto(photoId: string) {
+		try {
+			const formData = new FormData();
+			formData.append('photoId', photoId);
+			const res = await fetch('?/deletePhoto', { method: 'POST', body: formData });
+			if (!res.ok) throw new Error('delete failed');
+			orderedPhotos = orderedPhotos.filter((p) => p.id !== photoId);
+			toastStore.push('Fotó törölve.', { variant: 'success' });
+		} catch {
+			toastStore.push('Nem sikerült törölni a fotót.', { variant: 'error' });
+		}
+	}
+
+	function movePhoto(index: number, dir: -1 | 1) {
+		const newIndex = index + dir;
+		if (newIndex < 0 || newIndex >= orderedPhotos.length) return;
+		const arr = [...orderedPhotos];
+		[arr[index], arr[newIndex]] = [arr[newIndex], arr[index]];
+		orderedPhotos = arr;
+	}
+
+	function movePending(index: number, dir: -1 | 1) {
+		const newIndex = index + dir;
+		if (newIndex < 0 || newIndex >= pendingFiles.length) return;
+		const files = [...pendingFiles];
+		const previews = [...pendingPreviews];
+		const ids = [...uploadIds];
+		[files[index], files[newIndex]] = [files[newIndex], files[index]];
+		[previews[index], previews[newIndex]] = [previews[newIndex], previews[index]];
+		[ids[index], ids[newIndex]] = [ids[newIndex], ids[index]];
+		pendingFiles = files;
+		pendingPreviews = previews;
+		uploadIds = ids;
+	}
+
+	const lightboxItems = $derived([
+		...orderedPhotos
+			.filter((p) => p.fileId)
+			.map((p) => ({
+				id: p.fileId as string,
+				url: p.storageUrl,
+				name: p.originalName ?? p.alt ?? 'fájl',
+				mimeType: p.mimeType ?? 'image/*'
+			})),
+		...uploadIds
+			.map((id, i) => {
+				const u = $uploadQueue.find((x) => x.id === id);
+				if (!u?.fileId) return null;
+				return {
+					id: u.fileId,
+					url: pendingPreviews[i] || `/api/files/${u.fileId}/url?variant=original`,
+					name: u.fileName,
+					mimeType: u.fileType
+				};
+			})
+			.filter((x): x is NonNullable<typeof x> => x !== null)
+	]);
+
+	function openLightbox(id: string) {
+		const idx = lightboxItems.findIndex((it) => it.id === id);
+		if (idx >= 0) {
+			lightboxIndex = idx;
+			lightboxOpen = true;
+		}
 	}
 </script>
 
@@ -89,6 +196,7 @@
 
 		<form
 			method="POST"
+			action="?/update"
 			use:enhance={() => {
 				submitting = true;
 				return async ({ update }) => {
@@ -156,37 +264,92 @@
 						<!-- svelte-ignore a11y_label_has_associated_control -->
 						<label class="label">Fotók</label>
 
-						{#if data.photos.length > 0}
-							<div class="existing-photos">
-								{#each data.photos as photo (photo.id)}
-									<div class="photo-item">
+						<div class="photos-grid">
+							{#each orderedPhotos as photo, idx (photo.id)}
+								<div class="photo-item group">
+									<button
+										type="button"
+										class="photo-open"
+										onclick={() => photo.fileId && openLightbox(photo.fileId)}
+										aria-label="Megnyitás nagyban"
+									>
 										{#if photo.fileId}
 											<ImagePreview
 												fileId={photo.fileId}
 												alt={photo.alt ?? ''}
-												variant="small"
+												variant={photo.mimeType?.startsWith('video/') ? 'thumbnail' : 'small'}
 												class="photo-preview"
 											/>
+											{#if photo.mimeType?.startsWith('video/')}
+												<div class="video-badge">
+													<Video class="h-3.5 w-3.5 text-white" />
+												</div>
+											{/if}
 										{:else}
 											<div class="photo-placeholder">
 												<ImageIcon class="h-5 w-5" />
 											</div>
 										{/if}
-										<form
-											method="POST"
-											action="?/deletePhoto"
-											use:enhance
-											class="photo-delete-form"
-										>
-											<input type="hidden" name="photoId" value={photo.id} />
-											<button type="submit" class="photo-delete-btn" title="Fotó törlése">
-												<Trash2 class="h-3 w-3" />
-											</button>
-										</form>
+										<div class="open-overlay"><Maximize2 class="h-4 w-4 text-white" /></div>
+									</button>
+									<div class="photo-actions">
+										<button type="button" class="reorder-btn" onclick={() => movePhoto(idx, -1)} disabled={idx === 0} aria-label="Balra">‹</button>
+										<button type="button" class="reorder-btn" onclick={() => movePhoto(idx, 1)} disabled={idx === orderedPhotos.length - 1} aria-label="Jobbra">›</button>
 									</div>
-								{/each}
-							</div>
-						{/if}
+									<button
+										type="button"
+										class="photo-delete-btn photo-delete-form"
+										title="Fotó törlése"
+										onclick={() => {
+											photoToDelete = photo.id;
+											showDeletePhotoDialog = true;
+										}}
+									>
+										<Trash2 class="h-3 w-3" />
+									</button>
+								</div>
+							{/each}
+
+							{#each pendingPreviews as preview, i (i)}
+								<div class="photo-item group">
+									<button
+										type="button"
+										class="photo-open"
+										onclick={() => {
+											const u = $uploadQueue.find((x) => x.id === uploadIds[i]);
+											if (u?.fileId) openLightbox(u.fileId);
+										}}
+										aria-label="Megnyitás nagyban"
+									>
+										{#if pendingFiles[i]?.type?.startsWith('video/')}
+											<div class="video-thumb">
+												<Video class="h-6 w-6" />
+											</div>
+										{:else if preview}
+											<img src={preview} alt="Előnézet" class="preview-img" />
+										{:else}
+											<div class="preview-video">
+												<ImageIcon class="h-5 w-5" />
+											</div>
+										{/if}
+										<div class="open-overlay"><Maximize2 class="h-4 w-4 text-white" /></div>
+									</button>
+									<div class="photo-actions">
+										<button type="button" class="reorder-btn" onclick={() => movePending(i, -1)} disabled={i === 0} aria-label="Balra">‹</button>
+										<button type="button" class="reorder-btn" onclick={() => movePending(i, 1)} disabled={i === pendingPreviews.length - 1} aria-label="Jobbra">›</button>
+									</div>
+									<button
+										type="button"
+										class="preview-remove"
+										onclick={() => removePendingFile(i)}
+									>
+										<X class="h-3 w-3" />
+									</button>
+								</div>
+							{/each}
+						</div>
+
+						<input type="hidden" name="photoOrder" value={orderedPhotos.map((p) => p.id).join(',')} />
 
 						<input
 							bind:this={fileInput}
@@ -197,28 +360,7 @@
 							onchange={handleFileSelect}
 						/>
 
-						{#if pendingPreviews.length > 0}
-							<div class="preview-grid">
-								{#each pendingPreviews as preview, i (i)}
-									<div class="preview-item">
-										{#if preview}
-											<img src={preview} alt="Előnézet" class="preview-img" />
-										{:else}
-											<div class="preview-video">
-												<ImageIcon class="h-5 w-5" />
-											</div>
-										{/if}
-										<button
-											type="button"
-											class="preview-remove"
-											onclick={() => removePendingFile(i)}
-										>
-											<X class="h-3 w-3" />
-										</button>
-									</div>
-								{/each}
-							</div>
-						{/if}
+						<!-- merged into photos-grid above -->
 
 						<FileDropZone ondrop={handleDrop}>
 							<button type="button" class="dropzone-btn" onclick={() => fileInput?.click()}>
@@ -227,20 +369,68 @@
 							</button>
 						</FileDropZone>
 
-						{#each pendingFiles as file, i (i)}
-							<input type="hidden" name="pendingFile" value="{file.name}|{file.size}|{file.type}" />
+						{#each readyFileIds as fileId (fileId)}
+							<input type="hidden" name="fileIds" value={fileId} />
 						{/each}
 					</div>
 				</AnimatedCard>
 			</div>
 
 			<div class="actions">
-				<AnimatedButton type="submit" variant="primary" loading={submitting}>Mentés</AnimatedButton>
+				<AnimatedButton
+					type="submit"
+					variant="primary"
+					loading={submitting}
+					disabled={uploadsActive}
+				>
+					{uploadsActive ? 'Feltöltés folyamatban...' : 'Mentés'}
+				</AnimatedButton>
 				<AnimatedButton href="/dashboard/dates/{data.dateId}" variant="secondary">
 					Mégsem
 				</AnimatedButton>
 			</div>
 		</form>
+
+		<Dialog
+			open={showDeletePhotoDialog}
+			title="Fotó törlése"
+			description="Biztosan törölni szeretnéd ezt a fotót? Ez a művelet nem vonható vissza."
+			onClose={() => {
+				showDeletePhotoDialog = false;
+				photoToDelete = null;
+			}}
+		>
+			<div class="flex gap-3">
+				<AnimatedButton
+					variant="secondary"
+					onclick={() => {
+						showDeletePhotoDialog = false;
+						photoToDelete = null;
+					}}
+					fullWidth
+				>
+					Mégsem
+				</AnimatedButton>
+				<AnimatedButton
+					variant="primary"
+					onclick={async () => {
+						if (photoToDelete) await deletePhoto(photoToDelete);
+						showDeletePhotoDialog = false;
+						photoToDelete = null;
+					}}
+					fullWidth
+				>
+					Törlés
+				</AnimatedButton>
+			</div>
+		</Dialog>
+
+		<Lightbox
+			items={lightboxItems}
+			bind:index={lightboxIndex}
+			open={lightboxOpen}
+			onClose={() => (lightboxOpen = false)}
+		/>
 	</div>
 </div>
 
@@ -396,7 +586,7 @@
 		display: none;
 	}
 
-	.existing-photos {
+	.photos-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
 		gap: 0.5rem;
@@ -431,6 +621,90 @@
 		right: 4px;
 	}
 
+	.photo-open {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: none;
+		background: none;
+		padding: 0;
+		cursor: pointer;
+	}
+
+	.open-overlay {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(0, 0, 0, 0.25);
+		opacity: 0;
+		transition: opacity 0.15s;
+		pointer-events: none;
+	}
+
+	.photo-item:hover .open-overlay {
+		opacity: 1;
+	}
+
+	.photo-actions {
+		position: absolute;
+		bottom: 4px;
+		left: 4px;
+		display: flex;
+		gap: 2px;
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+
+	.photo-item:hover .photo-actions {
+		opacity: 1;
+	}
+
+	.reorder-btn {
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		border: none;
+		background: rgba(0, 0, 0, 0.5);
+		color: white;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		font-size: 0.75rem;
+		line-height: 1;
+	}
+
+	.reorder-btn:disabled {
+		opacity: 0.3;
+		cursor: not-allowed;
+	}
+
+	.video-thumb {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 100%;
+		background: var(--surface-2);
+		color: var(--text-muted);
+	}
+
+	.video-badge {
+		position: absolute;
+		bottom: 6px;
+		left: 6px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.6);
+		pointer-events: none;
+	}
+
 	.photo-delete-btn {
 		width: 20px;
 		height: 20px;
@@ -450,19 +724,9 @@
 		opacity: 1;
 	}
 
-	.preview-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-		gap: 0.5rem;
-		margin-bottom: 0.75rem;
-	}
 
-	.preview-item {
-		position: relative;
-		aspect-ratio: 1;
-		border-radius: 0.5rem;
-		overflow: hidden;
-	}
+
+
 
 	.preview-img {
 		width: 100%;

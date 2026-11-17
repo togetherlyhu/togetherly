@@ -27,6 +27,7 @@
 	let videoUrl = $state<string | null>(null);
 	let imageUrl = $state<string | null>(null);
 	let videoLoading = $state(false);
+	let imageLoaded = $state(false);
 
 	async function loadVideoUrl(item: Item) {
 		videoUrl = null;
@@ -67,12 +68,14 @@
 
 	$effect(() => {
 		if (!open || !current) return;
+		imageLoaded = false;
 		if (current.mimeType.startsWith('video/')) {
 			loadVideoUrl(current);
 		} else {
 			imageUrl = null;
 			videoUrl = null;
 			videoLoading = false;
+			loadImageUrl(current);
 		}
 	});
 
@@ -153,10 +156,18 @@
 							<p class="text-white">Nem sikerült betölteni a videót.</p>
 						{/if}
 					{:else}
+						{#if !imageLoaded}
+							<div class="flex h-32 w-32 items-center justify-center text-white">
+								<Loader2 class="h-8 w-8 animate-spin" />
+							</div>
+						{/if}
 						<img
 							src={imageUrl || current.url}
 							alt={current.name}
 							class="max-h-[75vh] max-w-full rounded-lg object-contain"
+							class:hidden={!imageLoaded}
+							onload={() => (imageLoaded = true)}
+							onerror={() => (imageLoaded = true)}
 						/>
 					{/if}
 				</div>

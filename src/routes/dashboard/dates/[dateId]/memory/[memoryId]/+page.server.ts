@@ -26,8 +26,19 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	if (!memory) throw redirect(302, `/dashboard/dates/${date.id}`);
 
 	const memoryPhotos = await db
-		.select()
+		.select({
+			id: photos.id,
+			memoryId: photos.memoryId,
+			storageUrl: photos.storageUrl,
+			alt: photos.alt,
+			fileId: photos.fileId,
+			sortOrder: photos.sortOrder,
+			uploadedAt: photos.uploadedAt,
+			mimeType: files.mimeType,
+			originalName: files.originalName
+		})
 		.from(photos)
+		.leftJoin(files, eq(photos.fileId, files.id))
 		.where(eq(photos.memoryId, memory.id))
 		.orderBy(photos.sortOrder);
 
@@ -45,7 +56,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions = {
-	default: async ({ request, params, locals, cookies }) => {
+	update: async ({ request, params, locals, cookies }) => {
 		if (!locals.participant || !locals.couple) throw redirect(302, '/auth');
 
 		const formData = await request.formData();
@@ -93,6 +104,21 @@ export const actions = {
 				.map((v) => v?.toString())
 				.filter((v): v is string => !!v && v.length > 0);
 
+			const photoOrderRaw = formData.get('photoOrder')?.toString();
+			const photoOrder = photoOrderRaw
+				? photoOrderRaw.split(',').map((v) => v.trim()).filter(Boolean)
+				: null;
+
+			// Reorder existing photos if an order was provided.
+			if (photoOrder && photoOrder.length > 0) {
+				for (let i = 0; i < photoOrder.length; i++) {
+					await db
+						.update(photos)
+						.set({ sortOrder: i })
+						.where(and(eq(photos.id, photoOrder[i]), eq(photos.memoryId, existing.id)));
+				}
+			}
+
 			if (fileIds.length > 0) {
 				const validFiles = await db
 					.select({ id: files.id, storedKey: files.storedKey })
@@ -110,7 +136,7 @@ export const actions = {
 						.select({ id: photos.id })
 						.from(photos)
 						.where(eq(photos.memoryId, existing.id));
-					const maxOrder = existingPhotos.length;
+					const maxOrder = photoOrder ? photoOrder.length : existingPhotos.length;
 
 					await db.insert(photos).values(
 						validFiles.map((f, i) => ({
