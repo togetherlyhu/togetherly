@@ -3,6 +3,65 @@
 	import { motionPreference } from '$lib/stores/motionPreference.svelte';
 	import Logo from '$lib/components/ui/Logo.svelte';
 	import { Heart } from 'lucide-svelte';
+	import packageJson from '../../../../package.json';
+
+	let version = $state(packageJson.version);
+	let versionUrl = $state('/changelog');
+	let hasUpdate = $state(false);
+	let updateUrl = $state('https://togetherly.hu/changelog');
+
+	function compareVersions(a: string, b: string): number {
+		const pa = a.split('.').map((n) => Number(n) || 0);
+		const pb = b.split('.').map((n) => Number(n) || 0);
+		const len = Math.max(pa.length, pb.length);
+		for (let i = 0; i < len; i++) {
+			const x = pa[i] ?? 0;
+			const y = pb[i] ?? 0;
+			if (x > y) return 1;
+			if (x < y) return -1;
+		}
+		return 0;
+	}
+
+	onMount(async () => {
+		// Resolve the changelog entry for the current version.
+		try {
+			const res = await fetch('/api/changelog?limit=20');
+			if (res.ok) {
+				const data = await res.json();
+				const entry = (data.entries ?? []).find(
+					(e: { version?: string; id?: string }) => e.version === version
+				);
+				if (entry?.id) versionUrl = `/changelog/${entry.id}`;
+			}
+		} catch {
+			// ignore
+		}
+
+		// Check the official API for a newer version.
+		try {
+			const controller = new AbortController();
+			const timeout = setTimeout(() => controller.abort(), 2000);
+			const res = await fetch('https://togetherly.hu/api/version', { signal: controller.signal });
+			clearTimeout(timeout);
+			if (res.ok) {
+				const remote = (await res.json()) as {
+					latest?: { version?: string; url?: string } | null;
+				};
+				const remoteVersion = remote?.latest?.version;
+				if (remoteVersion && compareVersions(remoteVersion, version) > 0) {
+					hasUpdate = true;
+					updateUrl = remote.latest?.url
+						? remote.latest.url.startsWith('http')
+							? remote.latest.url
+							: `https://togetherly.hu${remote.latest.url}`
+						: 'https://togetherly.hu/changelog';
+				}
+			}
+		} catch {
+			// ignore
+		}
+	});
 
 	interface FooterLink {
 		href: string;
@@ -120,7 +179,28 @@
 		<!-- Bottom bar -->
 		<div class="bottom-bar mt-8 border-t border-border-subtle pt-6">
 			<div class="grid gap-3 sm:grid-cols-3 sm:items-center text-center sm:text-left">
-				<p class="text-sm text-text-muted sm:justify-self-start">© 2026 Togetherly</p>
+				<p class="text-sm text-text-muted sm:justify-self-start">
+				© 2026 Togetherly ·
+				<a
+					href={versionUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					title="Changelog megnyitása"
+					class="transition-colors hover:text-accent hover:underline"
+				>
+					v{version}
+				</a>
+				{#if hasUpdate}
+					<a
+						href={updateUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="ml-1 font-medium text-accent hover:underline"
+					>
+						• Új frissítés elérhető
+					</a>
+				{/if}
+			</p>
 				<p
 					class="made-with inline-flex items-center justify-center gap-1.5 text-sm text-text-secondary sm:justify-self-center"
 				>

@@ -55,6 +55,22 @@
 		{@render children()}
 	</div>
 {/if}
+<footer class="py-3 pb-24 text-center text-[0.7rem] text-text-muted/60 md:pb-3">
+	<span>© 2026 Togetherly · </span>
+	<a
+		href={data.versionUrl}
+		target="_blank"
+		rel="noopener noreferrer"
+		title="Changelog megnyitása"
+		class="transition-colors hover:text-text-primary hover:underline"
+	>
+		v{data.version}
+	</a>
+	{#if data.hasUpdate}
+		<a href={data.updateUrl ?? '/changelog'} target="_blank" rel="noopener noreferrer" class="ml-2 font-medium text-accent hover:underline">• Új frissítés elérhető</a>
+	{/if}
+</footer>
+
 <BottomTabBar isAdmin={data.isAdmin} />
 <UploadDrawer bind:open={uploadDrawerOpen} />
 <UploadProgressPill onclick={() => (uploadDrawerOpen = true)} />

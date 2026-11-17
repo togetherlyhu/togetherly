@@ -25,6 +25,7 @@ export type ToastKey =
 	| 'setting_updated'
 	| 'admin_action_error'
 	| 'maintenance_blocked'
+	| 'registration_paused'
 	| 'changelog_created'
 	| 'changelog_updated'
 	| 'changelog_deleted'

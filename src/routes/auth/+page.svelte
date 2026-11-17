@@ -5,10 +5,16 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import { popIn } from '$lib/motion/transitions';
 	import { toastStore } from '$lib/stores/toast.svelte';
+	import { consumeToast } from '$lib/utils/toast';
+	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	let loading = $state(false);
+
+	onMount(() => {
+		consumeToast();
+	});
 </script>
 
 <svelte:head>
@@ -24,6 +30,12 @@
 			<h1 class="font-serif text-3xl text-text-primary">Togetherly</h1>
 			<p class="text-text-secondary">Add meg az email címedet a bejelentkezéshez.</p>
 		</div>
+
+		{#if data.registrationPaused}
+			<p class="text-sm text-amber-700 bg-amber-50 rounded-xl px-4 py-3">
+				Az új regisztrációk jelenleg szünetelnek. Csak a meglévő felhasználók tudnak bejelentkezni.
+			</p>
+		{/if}
 
 		<AnimatedCard padding="lg">
 			{#if data.maintenanceMode}

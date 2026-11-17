@@ -91,6 +91,7 @@
 		<PageHeader
 			title={data.date.title ?? 'Randi'}
 			subtitle={`Létrehozta: ${data.date.creatorName}`}
+			backHref="/dashboard"
 		>
 			{#snippet actions()}
 				<StatusBadge status={data.date.status} />

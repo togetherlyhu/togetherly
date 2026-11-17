@@ -114,6 +114,23 @@
 				</p>
 			</div>
 
+			<div class="field">
+				<label class="label flex items-center gap-2">
+					<input
+						type="checkbox"
+						name="registrationPaused"
+						value="true"
+						checked={data.settings.registrationPaused}
+						class="h-4 w-4 rounded border-border-subtle text-status-planned focus:ring-blush-500"
+					/>
+					Regisztrációk szüneteltetése
+				</label>
+				<p class="mt-1 text-xs text-text-muted">
+					Bekapcsolva csak a meglévő felhasználók tudnak bejelentkezni; az új regisztrációk le
+					vannak tiltva.
+				</p>
+			</div>
+
 			<AnimatedButton type="submit" size="sm">Beállítások mentése</AnimatedButton>
 		</form>
 	</AnimatedCard>

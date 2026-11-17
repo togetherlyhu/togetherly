@@ -39,6 +39,7 @@ export type AppSettings = {
 	appName: string;
 	baseUrl: string;
 	plusEnabled: boolean;
+	registrationPaused: boolean;
 };
 
 const DEFAULTS: AppSettings = {
@@ -46,7 +47,8 @@ const DEFAULTS: AppSettings = {
 	maintenanceMode: false,
 	appName: 'Togetherly',
 	baseUrl: '',
-	plusEnabled: true
+	plusEnabled: true,
+	registrationPaused: false
 };
 
 export async function getAppSettings(): Promise<AppSettings> {
@@ -57,7 +59,8 @@ export async function getAppSettings(): Promise<AppSettings> {
 		maintenanceMode: map.get('maintenanceMode') === 'true',
 		appName: String(map.get('appName') ?? DEFAULTS.appName),
 		baseUrl: String(map.get('baseUrl') ?? DEFAULTS.baseUrl),
-		plusEnabled: map.get('plusEnabled') !== 'false'
+		plusEnabled: map.get('plusEnabled') !== 'false',
+		registrationPaused: map.get('registrationPaused') === 'true'
 	};
 }
 

@@ -36,18 +36,20 @@ export const actions = {
 		const maxMemoriesPerDate = Number(formData.get('maxMemoriesPerDate')) || 0;
 		const maintenanceMode = formData.get('maintenanceMode') === 'true';
 		const plusEnabled = formData.get('plusEnabled') === 'true';
+		const registrationPaused = formData.get('registrationPaused') === 'true';
 
 		await setSetting('appName', appName);
 		await setSetting('baseUrl', baseUrl);
 		await setSetting('maxMemoriesPerDate', maxMemoriesPerDate);
 		await setSetting('maintenanceMode', maintenanceMode);
 		await setSetting('plusEnabled', plusEnabled);
+		await setSetting('registrationPaused', registrationPaused);
 
 		logger.audit({
 			category: 'Admin',
 			event: 'App settings updated',
 			userId: locals.participant!.id,
-			metadata: { appName, baseUrl, maxMemoriesPerDate, maintenanceMode }
+			metadata: { appName, baseUrl, maxMemoriesPerDate, maintenanceMode, registrationPaused }
 		});
 
 		setToastCookie(cookies, 'setting_updated');

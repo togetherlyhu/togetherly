@@ -9,6 +9,8 @@
 		Settings,
 		Shield,
 		ScrollText,
+		FileText,
+		Lock,
 		Sun,
 		Moon
 	} from 'lucide-svelte';
@@ -99,6 +101,20 @@
 					onclick={() => (moreOpen = false)}
 				>
 					<ScrollText class="h-4 w-4" /> Frissítések
+				</a>
+				<a
+					href="/terms"
+					class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-2"
+					onclick={() => (moreOpen = false)}
+				>
+					<FileText class="h-4 w-4" /> Felhasználási feltételek
+				</a>
+				<a
+					href="/privacy"
+					class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-surface-2"
+					onclick={() => (moreOpen = false)}
+				>
+					<Lock class="h-4 w-4" /> Adatvédelem
 				</a>
 				{#if isAdmin}
 					<a

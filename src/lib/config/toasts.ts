@@ -30,6 +30,11 @@ export const TOAST_MESSAGES: Record<string, ToastConfig> = {
 		message: 'Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.',
 		variant: 'error'
 	},
+	registration_paused: {
+		message:
+			'Az új regisztrációk jelenleg szünetelnek. Csak a meglévő felhasználók tudnak bejelentkezni.',
+		variant: 'error'
+	},
 	changelog_created: { message: 'Naplóbejegyzés létrehozva.', variant: 'success' },
 	changelog_updated: { message: 'Naplóbejegyzés frissítve.', variant: 'success' },
 	changelog_deleted: { message: 'Naplóbejegyzés törölve.', variant: 'success' },

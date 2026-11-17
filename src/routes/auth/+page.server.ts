@@ -13,13 +13,15 @@ export const load: PageServerLoad = async ({ locals }) => {
 	if (locals.participant) throw redirect(302, '/dashboard');
 
 	let maintenanceMode = false;
+	let registrationPaused = false;
 	try {
 		maintenanceMode = await getSetting('maintenanceMode');
+		registrationPaused = await getSetting('registrationPaused');
 	} catch {
 		// ignore
 	}
 
-	return { maintenanceMode };
+	return { maintenanceMode, registrationPaused };
 };
 
 export const actions = {
@@ -42,8 +44,10 @@ export const actions = {
 
 		try {
 			let maintenanceMode = false;
+			let registrationPaused = false;
 			try {
 				maintenanceMode = await getSetting('maintenanceMode');
+				registrationPaused = await getSetting('registrationPaused');
 			} catch {
 				// ignore
 			}
@@ -56,11 +60,24 @@ export const actions = {
 			}
 
 			const existingParticipant = await findParticipantByEmail(email);
+
+			if (registrationPaused && !existingParticipant && !isAdminEmail(email)) {
+				setToastCookie(cookies, 'registration_paused');
+				return fail(403, {
+					error:
+						'Az új regisztrációk jelenleg szünetelnek. Csak a meglévő felhasználók tudnak bejelentkezni.'
+				});
+			}
+
 			const participantId = existingParticipant?.id ?? null;
 
 			const code = await createVerificationCode(participantId, participantId ? undefined : email);
 			const deviceInfo = await getDeviceInfo(locals.ip, locals.userAgent);
 			await sendVerificationEmail(email, code, deviceInfo);
+
+			// Clear any stale toast cookie from a previous failed attempt so it
+			// doesn't leak onto the verification page.
+			cookies.delete('togetherly_toast', { path: '/' });
 
 			if (existingParticipant) {
 				throw redirect(302, `/auth/verify?participantId=${existingParticipant.id}`);

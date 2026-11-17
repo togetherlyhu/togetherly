@@ -90,6 +90,18 @@ export async function verifyCode(
 			.limit(1);
 
 		if (!existing) {
+			const { getSetting } = await import('$lib/server/config/settings');
+			const { isAdminEmail } = await import('./admin');
+			const paused = await getSetting('registrationPaused').catch(() => false);
+			if (paused && !isAdminEmail(email)) {
+				logger.info({
+					category: 'Authentication',
+					event: 'Registration blocked (paused)',
+					metadata: { email }
+				});
+				return { success: false };
+			}
+
 			[existing] = await db
 				.insert(participants)
 				.values({

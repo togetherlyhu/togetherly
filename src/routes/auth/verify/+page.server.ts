@@ -25,13 +25,15 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	if (!participantId && !email) throw redirect(302, '/auth');
 
 	let maintenanceMode = false;
+	let registrationPaused = false;
 	try {
 		maintenanceMode = await getSetting('maintenanceMode');
+		registrationPaused = await getSetting('registrationPaused');
 	} catch {
 		// ignore
 	}
 
-	return { participantId, email, coupleCreated, maintenanceMode };
+	return { participantId, email, coupleCreated, maintenanceMode, registrationPaused };
 };
 
 export const actions = {
@@ -57,8 +59,10 @@ export const actions = {
 
 		try {
 			let maintenanceMode = false;
+			let registrationPaused = false;
 			try {
 				maintenanceMode = await getSetting('maintenanceMode');
+				registrationPaused = await getSetting('registrationPaused');
 			} catch {
 				// ignore
 			}
@@ -89,6 +93,15 @@ export const actions = {
 						step: 'verify'
 					});
 				}
+			}
+
+			if (!participantId && email && registrationPaused && !isAdminEmail(email)) {
+				setToastCookie(cookies, 'registration_paused');
+				return fail(403, {
+					error:
+						'Az új regisztrációk jelenleg szünetelnek. Csak a meglévő felhasználók tudnak bejelentkezni.',
+					step: 'verify'
+				});
 			}
 		} catch (e) {
 			if (e && typeof e === 'object' && 'status' in e) throw e;
@@ -208,8 +221,10 @@ export const actions = {
 			}
 
 			let maintenanceMode = false;
+			let registrationPaused = false;
 			try {
 				maintenanceMode = await getSetting('maintenanceMode');
+				registrationPaused = await getSetting('registrationPaused');
 			} catch {
 				// ignore
 			}
@@ -218,6 +233,21 @@ export const actions = {
 				setToastCookie(cookies, 'maintenance_blocked');
 				return fail(403, {
 					error: 'Az oldal karbantartás alatt áll. Csak a rendszergazdák tudnak bejelentkezni.',
+					step: 'resend'
+				});
+			}
+
+			if (
+				!participantId &&
+				email &&
+				registrationPaused &&
+				!isAdminEmail(targetEmail) &&
+				!(await findParticipantByEmail(targetEmail))
+			) {
+				setToastCookie(cookies, 'registration_paused');
+				return fail(403, {
+					error:
+						'Az új regisztrációk jelenleg szünetelnek. Csak a meglévő felhasználók tudnak bejelentkezni.',
 					step: 'resend'
 				});
 			}
