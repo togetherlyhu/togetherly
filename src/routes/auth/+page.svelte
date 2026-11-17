@@ -4,6 +4,7 @@
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import { popIn } from '$lib/motion/transitions';
+	import { fly } from 'svelte/transition';
 	import { toastStore } from '$lib/stores/toast.svelte';
 	import { consumeToast } from '$lib/utils/toast';
 	import { onMount } from 'svelte';
@@ -23,6 +24,27 @@
 
 <div class="flex min-h-[100svh] items-center justify-center px-4" in:popIn={{ duration: 600 }}>
 	<div class="w-full max-w-sm space-y-6 text-center">
+		<div class="flex justify-start" in:fly={{ x: -12, duration: 400, delay: 100 }}>
+			<a
+				href="/"
+				class="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface-1/80 px-3 py-2 text-sm text-text-secondary backdrop-blur-xl transition-colors hover:text-text-primary"
+				aria-label="Vissza a főoldalra"
+			>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					class="h-4 w-4"
+				>
+					<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />
+				</svg>
+				Vissza
+			</a>
+		</div>
 		<div class="space-y-2">
 			<div class="mx-auto">
 				<Logo size="lg" />
