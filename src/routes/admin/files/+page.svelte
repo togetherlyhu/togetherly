@@ -9,7 +9,9 @@
 	import Drawer from '$lib/components/ui/Drawer.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { sseClient } from '$lib/client/sse';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { cubicOut } from 'svelte/easing';
+	import { fly } from 'svelte/transition';
 	import {
 		RefreshCw,
 		Trash2,
@@ -19,7 +21,8 @@
 		FileText,
 		Loader2,
 		FolderOpen,
-		XCircle
+		XCircle,
+		Download
 	} from 'lucide-svelte';
 
 	let { data, form }: { data: import('./$types').PageData; form: import('./$types').ActionData } =
@@ -27,12 +30,15 @@
 
 	let refreshing = $state(false);
 	// svelte-ignore state_referenced_locally
-	let searchValue = $state(data.filters.search ?? '');
+	let searchValue = $state(data.filters.q ?? '');
 	let drawerOpen = $state(false);
 	let selectedFile = $state<(typeof data.files)[0] | null>(null);
 	let previewUrl = $state<string | null>(null);
 	let previewLoading = $state(false);
 	let previewError = $state<string | null>(null);
+	let openDownloadMenuId = $state<string | null>(null);
+	let menuPosition = $state<{ top: number; left: number } | null>(null);
+	let downloadError = $state<string | null>(null);
 	let pendingDeletion = $state<{
 		fileId: string;
 		fileName: string;
@@ -99,13 +105,16 @@
 
 	function handleSearch() {
 		const url = new URL($page.url);
-		if (searchValue) {
-			url.searchParams.set('search', searchValue);
+		const value = searchValue.trim();
+		if (value) {
+			url.searchParams.set('q', value);
 		} else {
-			url.searchParams.delete('search');
+			url.searchParams.delete('q');
 		}
+		url.searchParams.delete('search');
+		url.searchParams.delete('couple');
 		url.searchParams.delete('cursor');
-		goto(url.toString());
+		goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
 	}
 
 	function updateFilter(key: string, value: string | null) {
@@ -116,36 +125,174 @@
 			url.searchParams.delete(key);
 		}
 		url.searchParams.delete('cursor');
-		goto(url.toString());
+		goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
 	}
 
 	function loadMore() {
 		if (!data.nextCursor) return;
 		const url = new URL($page.url);
 		url.searchParams.set('cursor', data.nextCursor);
-		goto(url.toString());
+		goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
 	}
 
-	async function openFile(file: (typeof data.files)[0]) {
-		selectedFile = file;
-		drawerOpen = true;
-		previewUrl = null;
-		previewError = null;
-		if (file.uploadStatus !== 'completed' || file.deletedAt) return;
+	type DownloadableFile = {
+		id: string;
+		originalName?: string | null;
+		mimeType?: string | null;
+		processedKeys?: unknown;
+	};
 
-		previewLoading = true;
-		try {
-			const response = await fetch(`/api/admin/files/${file.id}/url`);
-			const result = await response.json();
-			if (!response.ok) throw new Error(result.error ?? 'A fájl nem nyitható meg.');
-			if (selectedFile?.id === file.id) previewUrl = result.url;
-		} catch (error) {
-			if (selectedFile?.id === file.id) {
-				previewError = error instanceof Error ? error.message : 'A fájl nem nyitható meg.';
-			}
-		} finally {
-			if (selectedFile?.id === file.id) previewLoading = false;
+	function thumbnailCacheKey(file: (typeof data.files)[number]): string {
+		const processed = file.processedKeys;
+		if (processed && typeof processed === 'object' && !Array.isArray(processed)) {
+			const keys = processed as Record<string, unknown>;
+			return String(keys.thumbnail ?? keys.thumb ?? file.createdAt ?? '');
 		}
+		return String(file.createdAt ?? '');
+	}
+
+	function variantLabel(key: string): string {
+		const labels: Record<string, string> = {
+			original: 'Eredeti',
+			thumb: 'Thumbnail (thumb)',
+			thumbnail: 'Thumbnail',
+			small: 'Small',
+			medium: 'Medium',
+			large: 'Large',
+			blur: 'Blur',
+			transcoded: 'Transcoded (MP4)'
+		};
+		return labels[key] ?? key;
+	}
+
+	function downloadOptions(file: DownloadableFile): Array<{ key: string; label: string; variant?: string }> {
+		const options: Array<{ key: string; label: string; variant?: string }> = [
+			{ key: 'original', label: 'Eredeti fájl' }
+		];
+		const processed = file.processedKeys && typeof file.processedKeys === 'object'
+			? (file.processedKeys as Record<string, unknown>)
+			: null;
+		if (processed) {
+			for (const [key, value] of Object.entries(processed)) {
+				if (typeof value === 'string' && value) {
+					options.push({ key, label: variantLabel(key), variant: key });
+				}
+			}
+		}
+		const seen = new Set<string>();
+		return options.filter((o) => (seen.has(o.key) ? false : (seen.add(o.key), true)));
+	}
+
+	function downloadMenuDomId(fileId: string): string {
+		return `download-menu-${fileId.replace(/^drawer:/, 'drawer-')}`;
+	}
+
+	async function fetchFileUrl(fileId: string, opts?: { download?: boolean; variant?: string }): Promise<string> {
+		const params = new URLSearchParams();
+		if (opts?.download) params.set('download', '1');
+		if (opts?.variant) params.set('variant', opts.variant);
+		const qs = params.toString();
+		const response = await fetch(`/api/admin/files/${fileId}/url${qs ? `?${qs}` : ''}`);
+		if (!response.ok) {
+			const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+			throw new Error(payload?.error ?? 'Nem sikerült lekérni a letöltési linket.');
+		}
+		const payload = (await response.json()) as { url?: string };
+		if (!payload.url) {
+			throw new Error('Hiányzó URL.');
+		}
+		return payload.url;
+	}
+
+	async function downloadVariant(file: DownloadableFile, variant?: string, event?: MouseEvent) {
+		event?.stopPropagation();
+		openDownloadMenuId = null;
+		downloadError = null;
+		try {
+			const url = await fetchFileUrl(file.id, { download: true, variant });
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = '';
+			a.rel = 'noopener';
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+		} catch (error) {
+			downloadError = error instanceof Error ? error.message : 'Nem sikerült letölteni a fájlt.';
+		}
+	}
+
+	function downloadAllVersions(file: DownloadableFile, event?: MouseEvent) {
+		event?.stopPropagation();
+		openDownloadMenuId = null;
+		downloadError = null;
+		const a = document.createElement('a');
+		a.href = `/api/admin/files/${encodeURIComponent(file.id)}/download-all`;
+		a.rel = 'noopener';
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+	}
+
+	async function toggleDownloadMenu(fileId: string, event?: MouseEvent) {
+		event?.stopPropagation();
+		downloadError = null;
+		const trigger = event?.currentTarget;
+		if (openDownloadMenuId === fileId) {
+			openDownloadMenuId = null;
+			return;
+		}
+		openDownloadMenuId = fileId;
+		await tick();
+		const menu = document.getElementById(downloadMenuDomId(fileId));
+		if (!(trigger instanceof HTMLElement) || !menu) return;
+
+		const triggerRect = trigger.getBoundingClientRect();
+		const menuRect = menu.getBoundingClientRect();
+		const top =
+			triggerRect.bottom + menuRect.height + 8 <= window.innerHeight
+				? triggerRect.bottom + 8
+				: Math.max(8, triggerRect.top - menuRect.height - 8);
+		const left = Math.max(
+			8,
+			Math.min(triggerRect.right - menuRect.width, window.innerWidth - menuRect.width - 8)
+		);
+		menuPosition = { top, left };
+		menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+	}
+
+	function handleDownloadWindowClick(event: MouseEvent) {
+		if (
+			openDownloadMenuId &&
+			event.target instanceof Element &&
+			!event.target.closest('.download-menu-wrap')
+		) {
+			openDownloadMenuId = null;
+		}
+	}
+
+	function handleDownloadKeydown(event: KeyboardEvent) {
+		if (!openDownloadMenuId) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			openDownloadMenuId = null;
+			return;
+		}
+
+		if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+		const menu = document.getElementById(downloadMenuDomId(openDownloadMenuId));
+		const items = [...(menu?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
+		if (!items.length || !items.includes(document.activeElement as HTMLButtonElement)) return;
+
+		event.preventDefault();
+		const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+		const nextIndex =
+			event.key === 'Home'
+				? 0
+				: event.key === 'End'
+					? items.length - 1
+					: (currentIndex + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+		items[nextIndex].focus();
 	}
 
 	function closeDrawer() {
@@ -153,8 +300,32 @@
 		selectedFile = null;
 		previewUrl = null;
 		previewError = null;
+		previewLoading = false;
+		openDownloadMenuId = null;
+		menuPosition = null;
+		downloadError = null;
 	}
 
+	async function openFile(file: (typeof data.files)[0]) {
+		if (navigating) return;
+		selectedFile = file;
+		drawerOpen = true;
+		previewUrl = null;
+		previewError = null;
+		previewLoading = false;
+		openDownloadMenuId = null;
+
+		if (file.uploadStatus !== 'completed' || file.deletedAt) return;
+
+		previewLoading = true;
+		try {
+			previewUrl = await fetchFileUrl(file.id);
+		} catch (error) {
+			previewError = error instanceof Error ? error.message : 'Nem sikerült megnyitni a fájlt.';
+		} finally {
+			previewLoading = false;
+		}
+	}
 	function confirmDelete(file: (typeof data.files)[0], permanent: boolean, event?: MouseEvent) {
 		event?.stopPropagation();
 		pendingDeletion = {
@@ -210,6 +381,17 @@
 	}
 </script>
 
+<svelte:window
+	onclick={handleDownloadWindowClick}
+	onkeydown={handleDownloadKeydown}
+	onscroll={() => {
+		openDownloadMenuId = null;
+	}}
+	onresize={() => {
+		openDownloadMenuId = null;
+	}}
+/>
+
 <svelte:head>
 	<title>Fájlok kezelése — Togetherly Admin</title>
 </svelte:head>
@@ -247,6 +429,9 @@
 				; {bulkActionResult.failed} művelet nem sikerült, ellenőrizd a naplókat.
 			{/if}
 		</p>
+	{/if}
+	{#if downloadError}
+		<p class="download-error" role="alert">{downloadError}</p>
 	{/if}
 
 	<div class="stats-grid">
@@ -314,7 +499,7 @@
 			<SearchInput
 				bind:value={searchValue}
 				onsearch={handleSearch}
-				placeholder="Fájlnév keresése..."
+				placeholder="Keresés (fájlnév, pár, UUID, típus...)"
 			/>
 
 			<select
@@ -331,14 +516,16 @@
 
 			<select
 				class="filter-select"
-				value={data.filters.coupleId ?? ''}
-				onchange={(e) => updateFilter('coupleId', (e.target as HTMLSelectElement).value || null)}
+				value={data.filters.media ?? ''}
+				onchange={(e) => updateFilter('media', (e.target as HTMLSelectElement).value || null)}
 			>
-				<option value="">Összes pár</option>
-				{#each data.allCouples as couple (couple.id)}
-					<option value={couple.id}>{couple.name}</option>
-				{/each}
+				<option value="">Összes típus</option>
+				<option value="image">Kép</option>
+				<option value="video">Videó</option>
+				<option value="other">Egyéb</option>
 			</select>
+
+
 
 			<label class="checkbox-label">
 				<input
@@ -382,13 +569,14 @@
 							</td>
 							<td>
 								<div class="file-name-cell">
-									{#if file.uploadStatus === 'completed' && file.mimeType.startsWith('image/')}
+									{#if file.uploadStatus === 'completed' && (file.mimeType.startsWith('image/') || file.mimeType.startsWith('video/'))}
 										<img
 											class="file-thumbnail"
-											src="/api/admin/files/{file.id}/thumbnail"
+											src="/api/admin/files/{file.id}/thumbnail?v={encodeURIComponent(thumbnailCacheKey(file))}"
 											alt=""
 											loading="lazy"
 											decoding="async"
+											onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
 										/>
 									{/if}
 									<div class="file-name-details">
@@ -417,6 +605,47 @@
 							<td>{formatTimestamp(file.createdAt)}</td>
 							<td>
 								<div class="row-actions">
+									{#if file.uploadStatus === 'completed' && !file.deletedAt}
+										<div class="download-menu-wrap">
+											<button
+												type="button"
+												class="icon-btn"
+												title="Letöltés"
+												aria-label="Letöltés"
+												aria-haspopup="menu"
+												aria-expanded={openDownloadMenuId === file.id}
+												aria-controls={openDownloadMenuId === file.id ? downloadMenuDomId(file.id) : undefined}
+												onclick={(event) => toggleDownloadMenu(file.id, event)}
+											>
+												<Download class="h-3.5 w-3.5" />
+											</button>
+											{#if openDownloadMenuId === file.id}
+												<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+												<div
+													id={downloadMenuDomId(file.id)}
+													class="download-menu"
+													role="menu"
+													tabindex="-1"
+													transition:fly={{ y: -6, duration: 150, easing: cubicOut }}
+													style={menuPosition
+														? `top: ${menuPosition.top}px; left: ${menuPosition.left}px`
+														: undefined}
+													onclick={(e) => e.stopPropagation()}
+												>
+													<div class="download-menu-title">Verzió letöltése</div>
+													{#each downloadOptions(file) as opt (opt.key)}
+														<button type="button" class="download-menu-item" role="menuitem" onclick={(e) => downloadVariant(file, opt.variant, e)}>
+															{opt.label}
+														</button>
+													{/each}
+													<div class="download-menu-divider"></div>
+													<button type="button" class="download-menu-item all" role="menuitem" onclick={(e) => downloadAllVersions(file, e)}>
+														Összes verzió (ZIP)
+													</button>
+												</div>
+											{/if}
+										</div>
+									{/if}
 									{#if file.deletedAt}
 										<button
 											type="button"
@@ -442,10 +671,15 @@
 							</td>
 						</tr>
 					{:else}
-						<tr>
-							<td colspan="8" class="empty-state">
-								<FolderOpen class="h-8 w-8" />
-								<span>Nem található fájl</span>
+						<tr class="empty-row">
+							<td colspan="8" class="empty-cell">
+								<div class="empty-state">
+									<div class="empty-icon">
+										<FolderOpen class="h-5 w-5" />
+									</div>
+									<span class="empty-title">Nem található fájl</span>
+									<span class="empty-desc">Próbálj más keresést vagy szűrőt.</span>
+								</div>
 							</td>
 						</tr>
 					{/each}
@@ -547,6 +781,46 @@
 			</div>
 
 			<div class="drawer-actions">
+				{#if selectedFile.uploadStatus === 'completed' && !selectedFile.deletedAt}
+					<div class="download-menu-wrap drawer-download-wrap">
+						<AnimatedButton
+							variant="secondary"
+							size="sm"
+							aria-haspopup="menu"
+							aria-expanded={openDownloadMenuId === 'drawer:' + selectedFile.id}
+							aria-controls={openDownloadMenuId === 'drawer:' + selectedFile.id ? downloadMenuDomId('drawer:' + selectedFile.id) : undefined}
+							onclick={(e) => toggleDownloadMenu('drawer:' + selectedFile!.id, e)}
+						>
+							<Download class="h-4 w-4" />
+							<span>Letöltés</span>
+						</AnimatedButton>
+						{#if openDownloadMenuId === 'drawer:' + selectedFile.id}
+							<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+							<div
+								id={downloadMenuDomId('drawer:' + selectedFile.id)}
+								class="download-menu drawer-menu"
+								role="menu"
+								tabindex="-1"
+								transition:fly={{ y: -6, duration: 150, easing: cubicOut }}
+								style={menuPosition
+									? `top: ${menuPosition.top}px; left: ${menuPosition.left}px`
+									: undefined}
+								onclick={(e) => e.stopPropagation()}
+							>
+								<div class="download-menu-title">Verzió letöltése</div>
+								{#each downloadOptions(selectedFile) as opt (opt.key)}
+									<button type="button" class="download-menu-item" role="menuitem" onclick={(e) => downloadVariant(selectedFile!, opt.variant, e)}>
+										{opt.label}
+									</button>
+								{/each}
+								<div class="download-menu-divider"></div>
+								<button type="button" class="download-menu-item all" role="menuitem" onclick={(e) => downloadAllVersions(selectedFile!, e)}>
+									Összes verzió (ZIP)
+								</button>
+							</div>
+						{/if}
+					</div>
+				{/if}
 				{#if selectedFile.deletedAt}
 					<AnimatedButton
 						variant="danger"
@@ -654,6 +928,14 @@
 
 	.bulk-result {
 		color: var(--text-secondary);
+		font-size: 0.875rem;
+	}
+
+	.download-error {
+		padding: 0.75rem 1rem;
+		border-radius: 10px;
+		background: var(--color-status-cancelled-muted);
+		color: var(--color-status-cancelled);
 		font-size: 0.875rem;
 	}
 
@@ -874,6 +1156,71 @@
 		justify-content: flex-end;
 	}
 
+	.download-menu-wrap {
+		display: inline-flex;
+	}
+
+	.download-menu {
+		position: fixed;
+		z-index: 1000;
+		display: flex;
+		width: max-content;
+		min-width: 13rem;
+		max-width: calc(100vw - 1rem);
+		max-height: min(24rem, calc(100vh - 1rem));
+		flex-direction: column;
+		overflow-y: auto;
+		padding: 0.375rem;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		background: var(--surface);
+		box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+	}
+
+	.download-menu-title {
+		padding: 0.5rem 0.625rem;
+		color: var(--text-muted);
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.download-menu-item {
+		width: 100%;
+		padding: 0.625rem;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--text-primary);
+		font: inherit;
+		font-size: 0.8rem;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.download-menu-item:hover,
+	.download-menu-item:focus-visible {
+		background: var(--bg-secondary);
+		outline: none;
+	}
+
+	.download-menu-item.all {
+		font-weight: 600;
+	}
+
+	.download-menu-divider {
+		height: 1px;
+		margin: 0.25rem 0.375rem;
+		background: var(--border);
+	}
+
+	.icon-btn:not(.danger, .warning):hover,
+	.icon-btn[aria-expanded='true'] {
+		background: var(--bg-secondary);
+		color: var(--text-primary);
+	}
+
 	.icon-btn {
 		display: flex;
 		align-items: center;
@@ -905,14 +1252,45 @@
 		background: var(--color-status-cancelled-muted);
 	}
 
+	.empty-row:hover td {
+		background: transparent;
+	}
+
+	.empty-cell {
+		padding: 2.5rem 1rem !important;
+	}
+
 	.empty-state {
-		text-align: center;
-		padding: 3rem 1rem !important;
-		color: var(--text-muted);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
+		justify-content: center;
+		gap: 0.35rem;
+		text-align: center;
+		color: var(--text-muted);
+	}
+
+	.empty-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin-bottom: 0.25rem;
+		border-radius: 12px;
+		background: var(--bg-secondary);
+		color: var(--text-secondary);
+	}
+
+	.empty-title {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--text-primary);
+	}
+
+	.empty-desc {
+		font-size: 0.8rem;
+		color: var(--text-muted);
 	}
 
 	.load-more {
@@ -1012,6 +1390,7 @@
 
 	.drawer-actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.75rem;
 		padding-top: 1rem;
 		border-top: 1px solid var(--border);
@@ -1172,6 +1551,21 @@
 		.couple-name {
 			text-align: right;
 			overflow-wrap: anywhere;
+		}
+
+		.admin-table .empty-row {
+			display: block;
+			padding: 0;
+			border-bottom: 0;
+		}
+
+		.admin-table .empty-row .empty-cell {
+			display: block;
+			padding: 2rem 1rem !important;
+		}
+
+		.admin-table .empty-row .empty-cell::before {
+			content: none;
 		}
 	}
 

@@ -21,7 +21,8 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
 
 	try {
 		const variant = url.searchParams.get('variant') ?? undefined;
-		const result = await getDownloadUrl(file.coupleId, params.fileId, variant, false, false);
+		const download = url.searchParams.get('download') === '1' || url.searchParams.get('download') === 'true';
+		const result = await getDownloadUrl(file.coupleId, params.fileId, variant, download, false);
 		return json(result);
 	} catch (error) {
 		if (error instanceof UploadError) {

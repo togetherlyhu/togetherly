@@ -17,6 +17,7 @@ class AdminNotificationStore {
 	private initialized = false;
 	private deletedNotificationIds = new Set<string>();
 	private unreadDeletionDelta = 0;
+	private deleteAllVersion = 0;
 
 	init(): void {
 		if (this.initialized) return;
@@ -71,14 +72,26 @@ class AdminNotificationStore {
 			const id = String(payload.notificationId ?? '');
 			this.removeDeletedNotification(id, payload.wasUnread === true);
 		});
+
+		sseClient.on('notification_deleted_all', () => {
+			for (const notification of this.notifications) {
+				this.deletedNotificationIds.add(notification.id);
+			}
+			this.notifications = [];
+			this.unreadCount = 0;
+			this.unreadDeletionDelta = 0;
+			this.deleteAllVersion++;
+		});
 	}
 
 	async fetchNotifications(): Promise<void> {
 		const deletionDeltaAtRequest = this.unreadDeletionDelta;
+		const deleteAllVersionAtRequest = this.deleteAllVersion;
 		try {
 			const res = await fetch('/api/admin/notifications');
 			if (!res.ok) return;
 			const data = await res.json();
+			if (this.deleteAllVersion !== deleteAllVersionAtRequest) return;
 			this.notifications = (data.notifications ?? []).filter(
 				(notification: AdminNotification) => !this.deletedNotificationIds.has(notification.id)
 			);
@@ -122,6 +135,23 @@ class AdminNotificationStore {
 			if (!response.ok) return false;
 			const result = (await response.json()) as { wasUnread?: boolean };
 			this.removeDeletedNotification(id, result.wasUnread === true);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	async deleteAllNotifications(): Promise<boolean> {
+		try {
+			const response = await fetch('/api/admin/notifications', { method: 'DELETE' });
+			if (!response.ok) return false;
+			for (const notification of this.notifications) {
+				this.deletedNotificationIds.add(notification.id);
+			}
+			this.notifications = [];
+			this.unreadCount = 0;
+			this.unreadDeletionDelta = 0;
+			this.deleteAllVersion++;
 			return true;
 		} catch {
 			return false;

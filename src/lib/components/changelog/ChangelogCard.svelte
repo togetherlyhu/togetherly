@@ -134,14 +134,19 @@
 		font-weight: 500;
 		color: var(--accent);
 		text-decoration: none;
-		transition:
-			color 0.2s,
-			gap 0.2s;
+		transition: color 0.2s;
+	}
+
+	.read-more-link :global(svg) {
+		transition: transform 0.2s;
 	}
 
 	.read-more-link:hover {
 		color: var(--accent-hover);
-		gap: 0.625rem;
+	}
+
+	.read-more-link:hover :global(svg) {
+		transform: rotate(-90deg);
 	}
 
 	@keyframes cardFadeIn {

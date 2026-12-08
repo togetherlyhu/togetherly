@@ -5,10 +5,22 @@ import { setToastCookie } from '$lib/server/services/toast';
 import { logger } from '$lib/server/services/logging/logger';
 import { db } from '$lib/server/db';
 import { memories, dates, couples } from '$lib/server/db/schema';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, ilike, or, sql } from 'drizzle-orm';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	requirePermission(locals, 'content.view');
+
+	const q = (url.searchParams.get('q') ?? url.searchParams.get('couple') ?? '').trim();
+	const searchCondition = q
+		? or(
+				ilike(dates.title, `%${q}%`),
+				ilike(couples.displayName, `%${q}%`),
+				ilike(couples.name, `%${q}%`),
+				sql`${memories.id}::text ilike ${'%' + q + '%'}`,
+				sql`${memories.dateId}::text ilike ${'%' + q + '%'}`,
+				sql`${dates.coupleId}::text ilike ${'%' + q + '%'}`
+			)
+		: undefined;
 
 	const enriched = await db
 		.select({
@@ -26,6 +38,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.from(memories)
 		.leftJoin(dates, eq(memories.dateId, dates.id))
 		.leftJoin(couples, eq(dates.coupleId, couples.id))
+		.where(searchCondition)
 		.orderBy(desc(memories.createdAt));
 
 	const memoriesWithNames = enriched.map((m) => ({
@@ -39,7 +52,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		coupleName: m.coupleName || m.coupleFallbackName || null
 	}));
 
-	return { memories: memoriesWithNames };
+	return { memories: memoriesWithNames, filters: { q } };
 };
 
 export const actions = {

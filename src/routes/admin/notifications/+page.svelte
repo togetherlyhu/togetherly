@@ -23,6 +23,8 @@
 	let deleteDialogOpen = $state(false);
 	let deleteTarget = $state<string | null>(null);
 	let deleteError = $state<string | null>(null);
+	let deleteAllDialogOpen = $state(false);
+	let deleteAllError = $state<string | null>(null);
 
 	function severityVariant(severity: string) {
 		switch (severity) {
@@ -88,6 +90,21 @@
 		}
 	}
 
+	function confirmDeleteAll() {
+		deleteAllError = null;
+		deleteAllDialogOpen = true;
+	}
+
+	async function executeDeleteAll() {
+		const deleted = await adminNotificationStore.deleteAllNotifications();
+		if (deleted) {
+			deleteAllDialogOpen = false;
+			await invalidateAll();
+		} else {
+			deleteAllError = 'Nem sikerült törölni az értesítéseket. Próbáld újra.';
+		}
+	}
+
 	onMount(() => {
 		adminNotificationStore.init();
 	});
@@ -105,11 +122,18 @@
 				<span class="unread-badge">{data.unreadCount}</span>
 			{/if}
 		</h1>
-		{#if data.unreadCount > 0}
-			<button class="action-btn read-all" onclick={markAllRead} aria-label="Összes elolvasva">
-				Összes elolvasva
-			</button>
-		{/if}
+		<div class="flex items-center gap-2">
+			{#if data.unreadCount > 0}
+				<button class="action-btn read-all" onclick={markAllRead} aria-label="Összes elolvasva">
+					Összes elolvasva
+				</button>
+			{/if}
+			{#if data.notifications.length > 0}
+				<button class="action-btn read-all danger-text" onclick={confirmDeleteAll} aria-label="Összes törlése">
+					Összes törlése
+				</button>
+			{/if}
+		</div>
 	</div>
 
 	<AnimatedCard>
@@ -254,6 +278,33 @@
 	</div>
 </Dialog>
 
+<Dialog
+	open={deleteAllDialogOpen}
+	title="Összes értesítés törlése"
+	description="Biztosan törlöd az összes értesítést? Ez a művelet nem vonható vissza, és az olvasatlan állapot is törlődik."
+	onClose={() => {
+		deleteAllDialogOpen = false;
+		deleteAllError = null;
+	}}
+>
+	{#if deleteAllError}
+		<p class="mb-3 text-sm text-status-cancelled" role="alert">{deleteAllError}</p>
+	{/if}
+	<div class="flex gap-3">
+		<AnimatedButton
+			variant="secondary"
+			onclick={() => {
+				deleteAllDialogOpen = false;
+				deleteAllError = null;
+			}}
+			fullWidth
+		>
+			Mégsem
+		</AnimatedButton>
+		<AnimatedButton variant="danger" fullWidth onclick={executeDeleteAll}>Összes törlése</AnimatedButton>
+	</div>
+</Dialog>
+
 <style>
 	.filter-select {
 		padding: 0.5rem 0.75rem;
@@ -394,5 +445,14 @@
 		font-size: 0.8rem;
 		font-weight: 600;
 		color: var(--text-secondary);
+	}
+
+	.action-btn.read-all.danger-text {
+		color: var(--color-status-cancelled);
+	}
+
+	.action-btn.read-all.danger-text:hover {
+		background: var(--color-status-cancelled-muted);
+		color: var(--color-status-cancelled);
 	}
 </style>

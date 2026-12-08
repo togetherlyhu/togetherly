@@ -85,6 +85,7 @@ export interface SSEEvent {
 		| 'notification_read'
 		| 'notification_read_all'
 		| 'notification_deleted'
+		| 'notification_deleted_all'
 		| 'log_resolved';
 	payload: unknown;
 }

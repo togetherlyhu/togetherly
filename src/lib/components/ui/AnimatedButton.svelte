@@ -20,6 +20,9 @@
 		iconPosition?: 'left' | 'right';
 		class?: string;
 		onclick?: (event: MouseEvent) => void;
+		'aria-haspopup'?: 'menu';
+		'aria-expanded'?: boolean;
+		'aria-controls'?: string;
 		children: Snippet;
 	}
 
@@ -36,6 +39,9 @@
 		icon: Icon,
 		iconPosition = 'left',
 		class: className,
+		'aria-haspopup': ariaHasPopup,
+		'aria-expanded': ariaExpanded,
+		'aria-controls': ariaControls,
 		onclick,
 		children
 	}: Props = $props();
@@ -128,6 +134,9 @@
 		{type}
 		{disabled}
 		class={sharedClass}
+		aria-haspopup={ariaHasPopup}
+		aria-expanded={ariaExpanded}
+		aria-controls={ariaControls}
 		onpointerdown={spawnRipple}
 		onclick={handleClick}
 		aria-busy={loading}

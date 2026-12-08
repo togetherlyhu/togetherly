@@ -5,7 +5,6 @@
 	import { quintOut } from 'svelte/easing';
 	import { Heart } from 'lucide-svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
-	import Logo from '$lib/components/ui/Logo.svelte';
 
 	interface Props {
 		eyebrow: string;
@@ -29,13 +28,6 @@
 	class="relative flex min-h-[92svh] flex-col items-center justify-center px-6 py-20 text-center"
 >
 	{#if mounted}
-		<span
-			in:fly={{ y: 14, duration: 500, easing: quintOut }}
-			class="mb-5 inline-flex items-center gap-2 rounded-full border border-blush-200 bg-[var(--surface)]/70 px-4 py-1.5 text-sm font-medium text-blush-700 shadow-soft backdrop-blur"
-		>
-			<Logo size="sm" />
-			{eyebrow}
-		</span>
 
 		<h1
 			in:fly={{ y: 22, duration: 600, delay: 90, easing: quintOut }}

@@ -2,7 +2,7 @@ import type { PageServerLoad } from './$types';
 import { requirePermission } from '$lib/server/services/admin';
 import { db } from '$lib/server/db';
 import { files, couples, uploadSessions } from '$lib/server/db/schema';
-import { eq, and, isNull, desc, ilike, sql, count } from 'drizzle-orm';
+import { eq, and, isNull, desc, ilike, or, sql, count } from 'drizzle-orm';
 import type { Actions } from './$types';
 import { fail } from '@sveltejs/kit';
 import {
@@ -16,8 +16,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	requirePermission(locals, 'content.view');
 
 	const statusFilter = url.searchParams.get('status');
-	const coupleFilter = url.searchParams.get('coupleId');
-	const search = url.searchParams.get('search');
+	const mediaFilter = (url.searchParams.get('media') ?? '').trim().toLowerCase();
+	const q = (url.searchParams.get('q') ?? url.searchParams.get('search') ?? url.searchParams.get('couple') ?? '').trim();
 	const cursor = url.searchParams.get('cursor');
 	const showTrashed = url.searchParams.get('trashed') === 'true';
 
@@ -29,12 +29,30 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		conditions.push(isNull(files.deletedAt));
 	}
 
-	if (coupleFilter) {
-		conditions.push(eq(files.coupleId, coupleFilter));
+	if (mediaFilter === 'image') {
+		conditions.push(sql`${files.mimeType} like 'image/%'`);
+	} else if (mediaFilter === 'video') {
+		conditions.push(sql`${files.mimeType} like 'video/%'`);
+	} else if (mediaFilter === 'other') {
+		conditions.push(sql`(${files.mimeType} not like 'image/%' and ${files.mimeType} not like 'video/%')`);
 	}
 
-	if (search) {
-		conditions.push(ilike(files.originalName, `%${search}%`));
+	if (q) {
+		const like = `%${q}%`;
+		conditions.push(
+			sql`(
+				${files.originalName} ilike ${like}
+				or ${files.id}::text ilike ${like}
+				or ${files.coupleId}::text ilike ${like}
+				or coalesce(${files.entityType}, '') ilike ${like}
+				or coalesce(${files.mimeType}, '') ilike ${like}
+				or exists (
+					select 1 from "couples" c
+					where c."id" = ${files.coupleId}
+					and (coalesce(c."display_name", '') ilike ${like} or coalesce(c."name", '') ilike ${like})
+				)
+			)`
+		);
 	}
 
 	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -139,19 +157,16 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.from(files)
 		.where(and(isNull(files.deletedAt), eq(files.uploadStatus, 'completed')));
 
-	const allCouples = await db.select({ id: couples.id, name: couples.name }).from(couples);
-
 	return {
 		files: fileRows,
 		coupleMap,
-		allCouples,
 		total,
 		hasMore,
 		nextCursor,
 		filters: {
 			status: statusFilter,
-			coupleId: coupleFilter,
-			search,
+			media: ['image', 'video', 'other'].includes(mediaFilter) ? mediaFilter : '',
+			q,
 			trashed: showTrashed
 		},
 		storageStats: {

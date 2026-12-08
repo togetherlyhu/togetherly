@@ -40,25 +40,26 @@
 	});
 </script>
 
-<TopNav isAdmin={data.isAdmin} hasPlus={data.hasPlus} />
-{#if tabTransitionKey}
-	{#key tabTransitionKey}
-		<div
-			class="dashboard-route-content"
-			in:fly={{ y: 8, duration: reducedMotion ? 0 : 180, easing: cubicOut }}
-			out:fade={{ duration: reducedMotion ? 0 : 90 }}
-		>
+<div class="dashboard-shell">
+	<TopNav isAdmin={data.isAdmin} hasPlus={data.hasPlus} />
+	{#if tabTransitionKey}
+		{#key tabTransitionKey}
+			<div
+				class="dashboard-route-content"
+				in:fly={{ y: 8, duration: reducedMotion ? 0 : 180, easing: cubicOut }}
+				out:fade={{ duration: reducedMotion ? 0 : 90 }}
+			>
+				{@render children()}
+			</div>
+		{/key}
+	{:else}
+		<div class="dashboard-route-content">
 			{@render children()}
 		</div>
-	{/key}
-{:else}
-	<div class="dashboard-route-content">
-		{@render children()}
-	</div>
-{/if}
+	{/if}
 	<footer class="dashboard-footer px-4 pb-24 md:px-6 md:pb-6">
 		<div
-			class="mx-auto flex max-w-6xl flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-1/80 px-4 py-3 shadow-soft backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:px-5"
+			class="mx-auto flex max-w-6xl flex-col gap-3 border-t border-border-subtle px-1 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-0"
 		>
 			<div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-secondary sm:justify-start">
 				<span class="inline-flex items-center gap-1.5 font-medium text-text-primary">
@@ -102,18 +103,30 @@
 			</div>
 		</div>
 	</footer>
+</div>
 
 <BottomTabBar isAdmin={data.isAdmin} />
 <UploadDrawer bind:open={uploadDrawerOpen} />
 <UploadProgressPill onclick={() => (uploadDrawerOpen = true)} />
 
 <style>
+	.dashboard-shell {
+		min-height: 100vh;
+		background: var(--surface-1);
+	}
+
 	.dashboard-route-content {
 		min-width: 0;
 	}
 
+	.dashboard-route-content :global(.page) {
+		background: transparent;
+		min-height: auto;
+	}
+
+
 	.dashboard-footer {
-		margin-top: 2rem;
+		margin-top: 1rem;
 	}
 
 	.brand-dot {

@@ -4,6 +4,34 @@
 
 ---
 
+## v0.2.3.2 — Adminisztrációs, média- és platformfejlesztések
+
+**Dátum:** 2026. december 8.
+
+Ez a kiadás adminisztrációs keresési és tömeges kezelési lehetőségeket bővíti, továbbfejleszti a média- és értesítéskezelést, valamint számos felületi és hozzáférhetőségi hibát javít.
+
+### ✨ Új funkciók
+
+- A rádi és memória adminfelületeken keresőmező segíti a párok, létrehozók és rekordok gyors megtalálását
+- Az admin fájlkezelőben további tömeges műveletek, elemzések és letöltési lehetőségek érhetők el
+- Az összes admin értesítés törlése és valós idejű SSE-frissítése elérhető lett
+- A dashboard navigáció és az alsó mobilnavigáció sorrendje és összetétele egységesebb lett
+- A felületi komponensek hozzáférhetőségi állapotjelzésekkel, például `aria-haspopup`, `aria-expanded` és `aria-controls` attribútumokkal bővültek
+
+### 🐛 Javítások és megbízhatóság
+
+- A fájlelérési URL-ek a feldolgozott médiafájl típusának megfelelő tartalomtípust használják
+- A hibaoldal stabilabb háttérrel és fő tartalomelrendezéssel jelenik meg
+- A changelog és admin felületek kapcsolódó megjelenési, keresési és olvasási állapotai finomodtak
+- A felvételi és galériafolyamatokhoz tartozó hibakezelés, hibajavítások és rendszerinformációk javultak
+
+### 🔧 Technikai változások
+
+- A csomag verziója 0.2.3.2-ra frissült
+- Az alkalmazás az aktuális verziót a csomag és a telepítési környezet adatai alapján szolgáltatja
+
+---
+
 ## v0.2.1 — Felületfrissítés, adminisztráció és megbízhatóság
 
 **Dátum:** 2026. november 11.

@@ -549,9 +549,15 @@ export async function getDownloadUrl(
 
 	if (variant && variant !== 'original' && fileRecord.processedKeys) {
 		const processedKeys = fileRecord.processedKeys as Record<string, string>;
-		if (processedKeys[variant]) {
-			key = processedKeys[variant];
-			contentType = 'image/webp';
+		const variantKey = processedKeys[variant];
+		if (variantKey) {
+			key = variantKey;
+			if (variantKey.endsWith('.webp')) contentType = 'image/webp';
+			else if (variantKey.endsWith('.jpg') || variantKey.endsWith('.jpeg')) contentType = 'image/jpeg';
+			else if (variantKey.endsWith('.png')) contentType = 'image/png';
+			else if (variantKey.endsWith('.mp4')) contentType = 'video/mp4';
+			else if (variantKey.endsWith('.webm')) contentType = 'video/webm';
+			else contentType = fileRecord.mimeType;
 		}
 	}
 

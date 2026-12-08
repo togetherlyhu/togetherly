@@ -134,6 +134,13 @@
       "when": 1794800000000,
       "tag": "0019_seed_v0_2_3_1_changelog_entry",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796712000000,
+      "tag": "0020_seed_v0_2_3_2_changelog_entry",
+      "breakpoints": true
     }
   ]
 }

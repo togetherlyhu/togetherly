@@ -12,6 +12,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 
 	const [file] = await db
 		.select({
+			coupleId: files.coupleId,
 			storedKey: files.storedKey,
 			mimeType: files.mimeType,
 			uploadStatus: files.uploadStatus,
@@ -21,19 +22,39 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 		.where(and(eq(files.id, params.fileId), isNull(files.deletedAt)))
 		.limit(1);
 
-	if (!file || file.uploadStatus !== 'completed' || !file.mimeType.startsWith('image/')) {
+	const isImage = file?.mimeType.startsWith('image/') ?? false;
+	const isVideo = file?.mimeType.startsWith('video/') ?? false;
+	if (!file || file.uploadStatus !== 'completed' || (!isImage && !isVideo)) {
 		return json({ error: 'Thumbnail not found' }, { status: 404 });
 	}
 
-	const processedKeys = file.processedKeys;
-	const thumbKey =
-		processedKeys &&
-		typeof processedKeys === 'object' &&
-		'thumb' in processedKeys &&
-		typeof processedKeys.thumb === 'string'
-			? processedKeys.thumb
+	const processedKeys =
+		file.processedKeys && typeof file.processedKeys === 'object'
+			? (file.processedKeys as Record<string, unknown>)
 			: null;
-	const thumbnailKey = thumbKey ?? file.storedKey;
+	let thumbKey: string | null = null;
+	if (processedKeys) {
+		for (const k of ['thumb', 'thumbnail', 'small', 'preview', 'poster']) {
+			const v = processedKeys[k];
+			if (typeof v === 'string' && v) {
+				thumbKey = v;
+				break;
+			}
+		}
+		if (!thumbKey) {
+			for (const [k, v] of Object.entries(processedKeys)) {
+				if (typeof v === 'string' && /thumb/i.test(k)) {
+					thumbKey = v;
+					break;
+				}
+			}
+		}
+	}
+	const conventionalVideoThumb = isVideo ? `processed/${file.coupleId}/${params.fileId}/video-thumb.jpg` : null;
+	const thumbnailKey = thumbKey ?? (isImage ? file.storedKey : conventionalVideoThumb);
+	if (!thumbnailKey) {
+		return json({ error: 'Thumbnail not found' }, { status: 404 });
+	}
 	const contentType =
 		thumbnailKey === file.storedKey
 			? file.mimeType
@@ -41,24 +62,44 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 				? 'image/jpeg'
 				: 'image/webp';
 
-	try {
-		const result = await r2.send(new GetObjectCommand({ Bucket: BUCKET, Key: thumbnailKey }));
-		if (!result.Body) {
-			return json({ error: 'Thumbnail is empty' }, { status: 502 });
-		}
-
-		return new Response(result.Body.transformToWebStream(), {
-			headers: {
-				'Content-Type': contentType,
-				'Cache-Control': 'private, max-age=300',
-				'X-Content-Type-Options': 'nosniff',
-				...(result.ContentLength !== undefined
-					? { 'Content-Length': String(result.ContentLength) }
-					: {})
-			}
-		});
-	} catch (error) {
-		console.error('Admin file thumbnail error:', error);
-		return json({ error: 'Failed to load thumbnail' }, { status: 502 });
+	const keysToTry = [thumbnailKey];
+	if (isVideo && conventionalVideoThumb && conventionalVideoThumb !== thumbnailKey) {
+		keysToTry.push(conventionalVideoThumb);
 	}
+
+	for (const key of keysToTry) {
+		try {
+			const result = await r2.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+			if (!result.Body) continue;
+			const ct =
+				key === file.storedKey
+					? file.mimeType
+					: key.endsWith('.jpg') || key.endsWith('.jpeg')
+						? 'image/jpeg'
+						: key.endsWith('.png')
+							? 'image/png'
+							: 'image/webp';
+
+			return new Response(result.Body.transformToWebStream(), {
+				headers: {
+					'Content-Type': ct,
+					'Cache-Control': 'private, max-age=300',
+					'X-Content-Type-Options': 'nosniff',
+					...(result.ContentLength !== undefined
+						? { 'Content-Length': String(result.ContentLength) }
+						: {})
+				}
+			});
+		} catch (error) {
+			const code = (error as { name?: string; $metadata?: { httpStatusCode?: number } })?.name;
+			const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+			if (code === 'NoSuchKey' || code === 'NotFound' || status === 404) {
+				continue;
+			}
+			console.error('Admin file thumbnail error:', error);
+			return json({ error: 'Failed to load thumbnail' }, { status: 502 });
+		}
+	}
+
+	return json({ error: 'Thumbnail not found' }, { status: 404 });
 };

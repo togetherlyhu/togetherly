@@ -30,8 +30,8 @@
 	const tabs = [
 		{ href: '/dashboard', icon: Home, label: 'Kezdőlap' },
 		{ href: '/dashboard/calendar', icon: Calendar, label: 'Naptár' },
-		{ href: '/plan', icon: Wand, label: 'Tervezés' },
-		{ href: '/dashboard/gallery', icon: ImageIcon, label: 'Galéria' }
+		{ href: '/dashboard/gallery', icon: ImageIcon, label: 'Galéria' },
+		{ href: '/plan', icon: Wand, label: 'Tervezés' }
 	];
 
 	function isActive(href: string): boolean {

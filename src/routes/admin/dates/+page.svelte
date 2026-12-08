@@ -1,8 +1,22 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
+	import SearchInput from '$lib/components/ui/SearchInput.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+	// svelte-ignore state_referenced_locally
+	let searchValue = $state(data.filters.q ?? '');
+
+	function handleSearch() {
+		const url = new URL($page.url);
+		const value = searchValue.trim();
+		if (value) url.searchParams.set('q', value);
+		else url.searchParams.delete('q');
+		url.searchParams.delete('couple');
+		goto(url.toString(), { replaceState: true, keepFocus: true, noScroll: true });
+	}
 
 	const statusColors: Record<string, string> = {
 		idea: 'bg-purple-100 text-purple-700',
@@ -26,9 +40,21 @@
 <div class="space-y-6">
 	<h1 class="font-serif text-3xl text-text-primary">Randik</h1>
 
+	<AnimatedCard>
+		<div class="flex flex-wrap items-center gap-3">
+			<SearchInput
+				bind:value={searchValue}
+				onsearch={handleSearch}
+				placeholder="Keresés (cím, pár, létrehozó, UUID...)"
+			/>
+		</div>
+	</AnimatedCard>
+
 	{#if data.dates.length === 0}
 		<AnimatedCard>
-			<p class="text-center text-text-muted">Még nincsenek randik.</p>
+			<p class="text-center text-text-muted">
+				{data.filters.q ? 'Nincs találat a keresésre.' : 'Még nincsenek randik.'}
+			</p>
 		</AnimatedCard>
 	{:else}
 		<div class="overflow-x-auto">

@@ -33,15 +33,14 @@
 	<title>{status} hiba — Togetherly</title>
 </svelte:head>
 
-<div class="relative overflow-hidden">
+<div class="relative flex min-h-svh flex-col overflow-hidden bg-surface-0">
 	<AnimatedBackground variant="subtle" />
-</div>
 
-<main
-	class="relative flex flex-1 flex-col items-center justify-center px-6 pt-24 pb-16 text-center"
-	role="alert"
-	aria-live="assertive"
->
+	<main
+		class="relative flex min-h-svh flex-1 flex-col items-center justify-center px-6 pt-24 pb-16 text-center"
+		role="alert"
+		aria-live="assertive"
+	>
 	<span
 		class="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blush-100 text-blush-600"
 	>
@@ -79,6 +78,7 @@
 			</AnimatedButton>
 		</div>
 	{/if}
-</main>
+	</main>
 
-<Footer />
+	<Footer />
+</div>

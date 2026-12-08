@@ -259,6 +259,22 @@ export async function deleteNotification(
 	return { deleted: true, wasUnread };
 }
 
+export async function deleteAllNotifications(): Promise<{ deletedCount: number; deletedUnreadCount: number }> {
+	const deleted = await db
+		.delete(adminNotifications)
+		.returning({ read: adminNotifications.read });
+
+	const deletedCount = deleted.length;
+	const deletedUnreadCount = deleted.filter((row) => row.read === 'false').length;
+
+	broadcastSSE({
+		type: 'notification_deleted_all',
+		payload: { deletedCount, deletedUnreadCount }
+	});
+
+	return { deletedCount, deletedUnreadCount };
+}
+
 export async function getUnreadNotificationCount(): Promise<number> {
 	const { count } = await import('drizzle-orm');
 	const [result] = await db
