@@ -47,11 +47,15 @@
 				class="group relative aspect-square overflow-hidden rounded-xl bg-surface-2 transition-transform duration-200 hover:scale-[1.02]"
 				class:ring-2={selectionMode && selected.has(file.id)}
 				class:ring-status-completed={selectionMode && selected.has(file.id)}
+				class:ring-offset-2={selectionMode && selected.has(file.id)}
 			>
+				{#if selectionMode && selected.has(file.id)}
+					<div class="pointer-events-none absolute inset-0 z-1 bg-status-completed/15"></div>
+				{/if}
 				{#if selectionMode}
 					<button
 						type="button"
-						class="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-ink-900/50 shadow-md ring-1 ring-ink-900/40 transition-colors"
+						class="absolute top-2 left-2 z-20 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-ink-900/60 shadow-md ring-1 ring-ink-900/40 transition-colors"
 						class:bg-status-completed={selected.has(file.id)}
 						class:border-status-completed={selected.has(file.id)}
 						onclick={(e) => {
@@ -62,13 +66,11 @@
 						aria-pressed={selected.has(file.id)}
 					>
 						{#if selected.has(file.id)}
-							<svg
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="white"
-								stroke-width="3"
-								class="h-3.5 w-3.5"><polyline points="20 6 9 17 4 12" /></svg
+							<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" class="h-4 w-4"
+								><polyline points="20 6 9 17 4 12" /></svg
 							>
+						{:else}
+							<span class="h-2.5 w-2.5 rounded-full bg-white/40"></span>
 						{/if}
 					</button>
 				{/if}
@@ -110,11 +112,13 @@
 							</div>
 						{/if}
 					{/if}
-					<div
-						class="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink-900/30 opacity-0 transition-opacity group-hover:opacity-100"
-					>
-						<Maximize2 class="h-5 w-5 text-white" />
-					</div>
+					{#if !selectionMode}
+						<div
+							class="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink-900/30 opacity-0 transition-opacity group-hover:opacity-100"
+						>
+							<Maximize2 class="h-5 w-5 text-white" />
+						</div>
+					{/if}
 				</button>
 
 				{#if file.uploaderAvatarUrl || file.uploaderName}
@@ -135,7 +139,7 @@
 					</div>
 				{/if}
 
-				{#if showActions && ondelete}
+				{#if showActions && ondelete && !selectionMode}
 					<button
 						type="button"
 						class="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-ink-900/60 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-status-cancelled"

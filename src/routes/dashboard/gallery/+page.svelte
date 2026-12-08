@@ -15,17 +15,22 @@
 		Trash2,
 		ChevronLeft,
 		ChevronRight,
-		Upload
+		Upload,
+		CheckSquare,
+		Share2,
+		X
 	} from 'lucide-svelte';
 	import type { PageData } from './$types';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { addToQueue } from '$lib/client/upload';
+	import { toastStore } from '$lib/stores/toast.svelte';
 
 	let { data }: { data: PageData } = $props();
 
 	let lightboxOpen = $state(false);
 	let isDragging = $state(false);
 	let fileInput: HTMLInputElement;
+	let dragCounter = $state(0);
 
 	function handleFileSelect(e: Event) {
 		const input = e.target as HTMLInputElement;
@@ -35,7 +40,6 @@
 		}
 		input.value = '';
 	}
-	let dragCounter = $state(0);
 
 	function handleDragEnter(e: DragEvent) {
 		e.preventDefault();
@@ -64,6 +68,19 @@
 	let lightboxIndex = $state(0);
 	let selectionMode = $state(false);
 	let selected = $state<Set<string>>(new Set());
+	let fileMeta = $state<Map<string, { originalName: string; mimeType: string }>>(new Map());
+	let busyAction = $state<'delete' | 'download' | 'share' | null>(null);
+	let deleteConfirm = $state(false);
+	let deleteConfirmTimer: ReturnType<typeof setTimeout> | null = null;
+
+	$effect(() => {
+		const prev = untrack(() => fileMeta);
+		const next = new Map(prev);
+		for (const f of data.files) {
+			next.set(f.id, { originalName: f.originalName, mimeType: f.mimeType });
+		}
+		fileMeta = next;
+	});
 
 	function toggleSelect(id: string) {
 		const next = new Set(selected);
@@ -72,31 +89,185 @@
 		selected = next;
 	}
 
-	function selectAll() {
-		selected = new Set(data.files.map((f) => f.id));
+	function selectAllPage() {
+		const next = new Set(selected);
+		for (const f of data.files) next.add(f.id);
+		selected = next;
 	}
 
-	function clearSelection() {
-		selected = new Set();
+	async function selectAllAll() {
+		if (busyAction) return;
+		try {
+			const res = await fetch(`/api/files/ids?filter=${encodeURIComponent(data.filter)}`);
+			if (!res.ok) throw new Error('ids');
+			const { ids } = (await res.json()) as { ids: string[] };
+			selected = new Set(ids);
+		} catch {
+			toastStore.error('Nem sikerült az összes fájl kijelölése');
+		}
+	}
+
+	function exitSelectionMode() {
 		selectionMode = false;
+		selected = new Set();
+		deleteConfirm = false;
+		if (deleteConfirmTimer) {
+			clearTimeout(deleteConfirmTimer);
+			deleteConfirmTimer = null;
+		}
+	}
+
+	function requestDelete() {
+		if (busyAction || selected.size === 0) return;
+		deleteConfirm = true;
+		if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
+		deleteConfirmTimer = setTimeout(() => {
+			deleteConfirm = false;
+			deleteConfirmTimer = null;
+		}, 5000);
+	}
+
+	function cancelDelete() {
+		deleteConfirm = false;
+		if (deleteConfirmTimer) {
+			clearTimeout(deleteConfirmTimer);
+			deleteConfirmTimer = null;
+		}
+	}
+
+	async function ensureMeta(id: string) {
+		const existing = fileMeta.get(id);
+		if (existing) return existing;
+		try {
+			const res = await fetch(`/api/files/${id}`);
+			if (!res.ok) throw new Error('meta');
+			const rec = await res.json();
+			const meta = {
+				originalName: rec.originalName ?? id,
+				mimeType: rec.mimeType ?? 'application/octet-stream'
+			};
+			const next = new Map(fileMeta);
+			next.set(id, meta);
+			fileMeta = next;
+			return meta;
+		} catch {
+			const meta = { originalName: id, mimeType: 'application/octet-stream' };
+			const next = new Map(fileMeta);
+			next.set(id, meta);
+			fileMeta = next;
+			return meta;
+		}
+	}
+
+	async function fetchDownloadUrl(id: string) {
+		const res = await fetch(`/api/files/${id}/url?variant=original&download`);
+		if (!res.ok) throw new Error('url');
+		const d = await res.json();
+		if (!d.url) throw new Error('url');
+		return d.url as string;
 	}
 
 	async function bulkDelete() {
-		if (selected.size === 0) return;
-		if (!confirm(`Biztosan törlöd a ${selected.size} kiválasztott fájlt?`)) return;
-		for (const id of selected) {
-			await fetch(`/api/files/${id}`, { method: 'DELETE' });
+		if (selected.size === 0 || busyAction) return;
+		busyAction = 'delete';
+		const ids = [...selected];
+		const results = await Promise.allSettled(
+			ids.map(async (id) => {
+				const res = await fetch(`/api/files/${id}`, { method: 'DELETE' });
+				if (!res.ok) throw new Error(id);
+				return id;
+			})
+		);
+		const succeeded = ids.filter((_, i) => results[i].status === 'fulfilled');
+		const failed = ids.filter((_, i) => results[i].status === 'rejected');
+		const next = new Set(selected);
+		for (const id of succeeded) next.delete(id);
+		selected = next;
+		deleteConfirm = false;
+		cancelDelete();
+		busyAction = null;
+		if (failed.length > 0) {
+			toastStore.error(`${failed.length} fájl törlése sikertelen`);
+		} else {
+			toastStore.success(`${succeeded.length} fájl törölve`);
 		}
-		clearSelection();
-		goto($page.url.toString(), { invalidateAll: true });
+		await goto($page.url.toString(), { invalidateAll: true });
+		if (data.currentPage > data.totalPages && data.totalPages > 0) {
+			goToPage(data.totalPages);
+		}
+	}
+
+	async function bulkDownload() {
+		if (selected.size === 0 || busyAction) return;
+		busyAction = 'download';
+		toastStore.push(`Letöltés indítása (${selected.size})`, { variant: 'info' });
+		let ok = 0;
+		for (const id of selected) {
+			try {
+				await downloadFile(id);
+				ok++;
+				await new Promise((r) => setTimeout(r, 150));
+			} catch {
+				// continue
+			}
+		}
+		busyAction = null;
+		toastStore.success(`${ok} fájl letöltve`);
+	}
+
+	async function bulkShare() {
+		if (selected.size === 0 || busyAction) return;
+		busyAction = 'share';
+		const ids = [...selected];
+		try {
+			const metas = await Promise.all(ids.map(ensureMeta));
+			if (
+				ids.length <= 5 &&
+				typeof navigator !== 'undefined' &&
+				typeof navigator.canShare === 'function'
+			) {
+				try {
+					const fileObjs = await Promise.all(
+						ids.map(async (id, i) => {
+							const url = await fetchDownloadUrl(id);
+							const res = await fetch(url);
+							const blob = await res.blob();
+							return new File([blob], metas[i].originalName || id, {
+								type: metas[i].mimeType || blob.type || 'application/octet-stream'
+							});
+						})
+					);
+					if (navigator.canShare({ files: fileObjs })) {
+						await navigator.share({ files: fileObjs, title: 'Togetherly galéria' });
+						toastStore.success('Megosztás elküldve');
+						busyAction = null;
+						return;
+					}
+				} catch (e) {
+					if ((e as { name?: string })?.name === 'AbortError') throw e;
+				}
+			}
+			const urls = await Promise.all(ids.map(fetchDownloadUrl));
+			await navigator.clipboard.writeText(urls.join('\n'));
+			toastStore.success('Letöltési linkek vágólapra másolva');
+		} catch (e) {
+			if ((e as { name?: string })?.name === 'AbortError') {
+				toastStore.push('Megosztás megszakítva', { variant: 'info' });
+			} else {
+				toastStore.error('Megosztás sikertelen');
+			}
+		} finally {
+			busyAction = null;
+		}
 	}
 
 	const lightboxItems = $derived(
 		data.files.map((f) => ({
 			id: f.id,
-			url: f.mimeType === 'image/gif'
-				? (f.originalUrl || `/api/files/${f.id}/url?variant=original`)
-				: f.largeUrl || f.previewUrl || `/api/files/${f.id}/url?variant=original`,
+			url:
+				f.mimeType === 'image/gif'
+					? f.originalUrl || `/api/files/${f.id}/url?variant=original`
+					: f.largeUrl || f.previewUrl || `/api/files/${f.id}/url?variant=original`,
 			name: f.originalName,
 			mimeType: f.mimeType
 		}))
@@ -121,6 +292,8 @@
 	});
 
 	function updateFilter(f: string) {
+		selected = new Set();
+		deleteConfirm = false;
 		const url = new URL($page.url);
 		url.searchParams.set('filter', f);
 		url.searchParams.delete('page');
@@ -183,10 +356,28 @@
 		if (item) downloadFile(item.id);
 	}
 
+	function handleKeydown(e: KeyboardEvent) {
+		if (!selectionMode) return;
+		const target = e.target as HTMLElement | null;
+		if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			exitSelectionMode();
+		} else if (e.key === 'Delete' || e.key === 'Backspace') {
+			e.preventDefault();
+			requestDelete();
+		} else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+			e.preventDefault();
+			selectAllPage();
+		}
+	}
+
 	onMount(() => {
 		// keyboard handled by Lightbox component
 	});
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <svelte:head>
 	<title>Fájl galéria — Togetherly</title>
@@ -274,45 +465,17 @@
 			<button
 				class="filter-btn select-btn"
 				class:active={selectionMode}
-				onclick={() => (selectionMode = !selectionMode)}
+				onclick={() => (selectionMode ? exitSelectionMode() : (selectionMode = true))}
 				aria-pressed={selectionMode}
 			>
+				<CheckSquare class="h-4 w-4" />
 				<span>Kiválasztás</span>
+				{#if selectionMode && selected.size > 0}
+					<span class="ml-1 rounded-full bg-white/20 px-1.5 text-xs font-bold">{selected.size}</span
+					>
+				{/if}
 			</button>
 		</div>
-
-		{#if selectionMode}
-			<div
-				class="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-border-subtle bg-surface-1 p-3 shadow-sm"
-			>
-				<span
-					class="inline-flex items-center gap-2 rounded-full bg-status-completed-muted px-3 py-1.5 text-sm font-medium text-status-completed"
-				>
-					<span
-						class="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-status-completed px-1.5 text-xs font-bold text-white"
-						>{selected.size}</span
-					>
-					kiválasztva
-				</span>
-				<button
-					class="rounded-lg px-3 py-2 text-sm font-medium text-status-completed transition-colors hover:bg-status-completed-muted"
-					onclick={selectAll}>Összes kijelölése</button
-				>
-				<button
-					class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary"
-					onclick={clearSelection}>Kilépés</button
-				>
-				{#if selected.size > 0}
-					<button
-						class="ml-auto inline-flex items-center gap-2 rounded-lg bg-status-cancelled-muted px-3 py-2 text-sm font-semibold text-status-cancelled transition-colors hover:brightness-95"
-						onclick={bulkDelete}
-					>
-						<Trash2 class="h-4 w-4" />
-						Kijelöltek törlése
-					</button>
-				{/if}
-			</div>
-		{/if}
 
 		{#if data.files.length === 0}
 			<EmptyState
@@ -369,8 +532,115 @@
 				</div>
 			{/if}
 		{/if}
+
+		{#if selectionMode}
+			<div class="h-24 md:h-20" aria-hidden="true"></div>
+		{/if}
 	</div>
 </div>
+
+{#if selectionMode}
+	<div
+		class="fixed inset-x-0 bottom-20 z-50 px-3 md:bottom-4"
+		role="toolbar"
+		aria-label="Kijelölési műveletek"
+	>
+		<div
+			class="mx-auto max-w-3xl rounded-2xl border border-border-subtle bg-surface-1/95 p-3 shadow-card backdrop-blur-xl"
+		>
+			<div class="flex flex-wrap items-center gap-2">
+				<span
+					class="inline-flex items-center gap-2 rounded-full bg-status-completed-muted px-3 py-1.5 text-sm font-medium text-status-completed"
+					aria-live="polite"
+				>
+					<span
+						class="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-status-completed px-1.5 text-xs font-bold text-white"
+						>{selected.size}</span
+					>
+					kiválasztva
+				</span>
+				<div class="flex flex-wrap items-center gap-2 md:ml-auto">
+					<button
+						type="button"
+						class="rounded-lg px-3 py-2 text-sm font-medium text-status-completed transition-colors hover:bg-status-completed-muted disabled:opacity-40"
+						onclick={selectAllPage}
+						disabled={busyAction !== null}
+					>
+						Összes (oldal)
+					</button>
+					{#if selected.size < data.total}
+						<button
+							type="button"
+							class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary disabled:opacity-40"
+							onclick={selectAllAll}
+							disabled={busyAction !== null}
+						>
+							Összes {data.total}
+						</button>
+					{/if}
+					<button
+						type="button"
+						class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary disabled:opacity-40"
+						onclick={bulkDownload}
+						disabled={selected.size === 0 || busyAction !== null}
+					>
+						<Download class="h-4 w-4" />
+						Letöltés
+					</button>
+					<button
+						type="button"
+						class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary disabled:opacity-40"
+						onclick={bulkShare}
+						disabled={selected.size === 0 || busyAction !== null}
+					>
+						<Share2 class="h-4 w-4" />
+						Megosztás
+					</button>
+					{#if !deleteConfirm}
+						<button
+							type="button"
+							class="inline-flex items-center gap-1.5 rounded-lg bg-status-cancelled-muted px-3 py-2 text-sm font-semibold text-status-cancelled transition-colors hover:brightness-95 disabled:opacity-40"
+							onclick={requestDelete}
+							disabled={selected.size === 0 || busyAction !== null}
+						>
+							<Trash2 class="h-4 w-4" />
+							Törlés
+						</button>
+					{:else}
+						<span class="text-sm font-medium text-status-cancelled"
+							>Törlöd a {selected.size} fájlt?</span
+						>
+						<button
+							type="button"
+							class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2"
+							onclick={cancelDelete}
+							disabled={busyAction !== null}
+						>
+							Mégse
+						</button>
+						<button
+							type="button"
+							class="inline-flex items-center gap-1.5 rounded-lg bg-status-cancelled px-3 py-2 text-sm font-semibold text-white transition-colors hover:brightness-95 disabled:opacity-40"
+							onclick={bulkDelete}
+							disabled={busyAction !== null}
+						>
+							<Trash2 class="h-4 w-4" />
+							Igen, törlés
+						</button>
+					{/if}
+					<button
+						type="button"
+						class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary"
+						onclick={exitSelectionMode}
+					>
+						<X class="h-4 w-4" />
+						Kész
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <Lightbox
 	items={lightboxItems}

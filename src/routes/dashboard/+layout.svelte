@@ -9,6 +9,7 @@
 	import UploadDrawer from '$lib/components/upload/UploadDrawer.svelte';
 	import UploadProgressPill from '$lib/components/upload/UploadProgressPill.svelte';
 	import { resumePersistedUploads, onFilesChanged } from '$lib/client/upload';
+	import { Heart } from 'lucide-svelte';
 	import { onMount } from 'svelte';
 	import type { LayoutData } from './$types';
 
@@ -55,21 +56,52 @@
 		{@render children()}
 	</div>
 {/if}
-<footer class="py-3 pb-24 text-center text-[0.7rem] text-text-muted/60 md:pb-3">
-	<span>© 2026 Togetherly · </span>
-	<a
-		href={data.versionUrl}
-		target="_blank"
-		rel="noopener noreferrer"
-		title="Changelog megnyitása"
-		class="transition-colors hover:text-text-primary hover:underline"
-	>
-		v{data.version}
-	</a>
-	{#if data.hasUpdate}
-		<a href={data.updateUrl ?? '/changelog'} target="_blank" rel="noopener noreferrer" class="ml-2 font-medium text-accent hover:underline">• Új frissítés elérhető</a>
-	{/if}
-</footer>
+	<footer class="dashboard-footer px-4 pb-24 md:px-6 md:pb-6">
+		<div
+			class="mx-auto flex max-w-6xl flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-1/80 px-4 py-3 shadow-soft backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:px-5"
+		>
+			<div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-secondary sm:justify-start">
+				<span class="inline-flex items-center gap-1.5 font-medium text-text-primary">
+					<span class="brand-dot" aria-hidden="true"></span>
+					Togetherly
+				</span>
+				<span class="text-text-muted/50" aria-hidden="true">·</span>
+				<span class="text-text-muted">© 2026</span>
+				<span class="text-text-muted/50" aria-hidden="true">·</span>
+				<a
+					href={data.versionUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					title="Changelog megnyitása"
+					class="footer-link text-text-muted transition-colors hover:text-accent"
+				>
+					v{data.version}
+				</a>
+				{#if data.hasUpdate}
+					<a
+						href={data.updateUrl ?? '/changelog'}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="update-pill"
+						aria-label="Új frissítés elérhető"
+					>
+						Frissítés
+					</a>
+				{/if}
+			</div>
+
+			<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-text-secondary sm:justify-end">
+				<span class="made-with hidden items-center gap-1 text-text-muted sm:inline-flex">
+					Szeretettel készült
+					<Heart class="h-3 w-3 text-accent" aria-hidden="true" />
+				</span>
+				<span class="hidden text-text-muted/40 sm:inline" aria-hidden="true">·</span>
+				<a href="/changelog" class="footer-link transition-colors hover:text-accent">Változásnapló</a>
+				<a href="/privacy" class="footer-link transition-colors hover:text-accent">Adatvédelem</a>
+				<a href="/terms" class="footer-link transition-colors hover:text-accent">Feltételek</a>
+			</div>
+		</div>
+	</footer>
 
 <BottomTabBar isAdmin={data.isAdmin} />
 <UploadDrawer bind:open={uploadDrawerOpen} />
@@ -78,5 +110,54 @@
 <style>
 	.dashboard-route-content {
 		min-width: 0;
+	}
+
+	.dashboard-footer {
+		margin-top: 2rem;
+	}
+
+	.brand-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: linear-gradient(135deg, var(--accent), var(--status-idea));
+		box-shadow: 0 0 0 3px var(--accent-muted);
+		flex-shrink: 0;
+	}
+
+	.footer-link {
+		text-decoration: none;
+	}
+
+	.footer-link:hover {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.update-pill {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.1rem 0.5rem;
+		border-radius: 999px;
+		background: var(--status-planned-muted);
+		color: var(--status-planned);
+		font-size: 0.65rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.update-pill:hover {
+		filter: brightness(0.98);
+		text-decoration: none;
+	}
+
+	.made-with :global(svg) {
+		transition: transform var(--duration-fast) var(--ease-out-soft);
+	}
+
+	.made-with:hover :global(svg) {
+		transform: scale(1.2);
 	}
 </style>
