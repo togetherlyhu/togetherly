@@ -716,29 +716,35 @@ export const christmasGifts = pgTable(
 	})
 );
 
-export const christmasWishlistItems = pgTable('christmas_wishlist_items', {
-	id: uuid('id').defaultRandom().primaryKey(),
-	coupleId: uuid('couple_id')
-		.notNull()
-		.references(() => couples.id, { onDelete: 'cascade' }),
-	ownerId: uuid('owner_id')
-		.notNull()
-		.references(() => participants.id, { onDelete: 'cascade' }),
-	title: text('title').notNull(),
-	note: text('note'),
-	productUrl: text('product_url'),
-	imageUrl: text('image_url'),
-	priority: integer('priority').notNull().default(2),
-	visibility: text('visibility').notNull().default('shared'),
-	reservedById: uuid('reserved_by_id').references(() => participants.id, {
-		onDelete: 'set null'
-	}),
-	reservedAt: timestamp('reserved_at', { mode: 'date' }),
-	purchased: boolean('purchased').notNull().default(false),
-	createdAt: timestamp('created_at', { mode: 'date' })
-		.notNull()
-		.$defaultFn(() => new Date())
-});
+export const christmasWishlistItems = pgTable(
+	'christmas_wishlist_items',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		ownerId: uuid('owner_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		title: text('title').notNull(),
+		note: text('note'),
+		productUrl: text('product_url'),
+		imageUrl: text('image_url'),
+		priority: integer('priority').notNull().default(2),
+		visibility: text('visibility').notNull().default('shared'),
+		reservedById: uuid('reserved_by_id').references(() => participants.id, {
+			onDelete: 'set null'
+		}),
+		reservedAt: timestamp('reserved_at', { mode: 'date' }),
+		purchased: boolean('purchased').notNull().default(false),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		wishlistOwnerIdx: index('christmas_wishlist_owner_idx').on(table.ownerId, table.createdAt)
+	})
+);
 
 export const christmasChallengeLibrary = pgTable('christmas_challenge_library', {
 	id: uuid('id').defaultRandom().primaryKey(),
@@ -796,7 +802,7 @@ export const christmasLetters = pgTable(
 			.$defaultFn(() => new Date())
 	},
 	(table) => ({
-		letterRecipientIdx: uniqueIndex('christmas_letter_recipient_idx').on(
+		letterRecipientIdx: index('christmas_letter_recipient_idx').on(
 			table.recipientId,
 			table.scheduledAt
 		)

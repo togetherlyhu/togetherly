@@ -28,34 +28,3 @@ export const GET: RequestHandler = async ({ locals }) => {
 		);
 	return json({ achievements });
 };
-
-export const POST: RequestHandler = async ({ locals, request }) => {
-	if (!locals.participant || !locals.couple)
-		return json({ error: 'Bejelentkezés szükséges.' }, { status: 401 });
-	const body = await request.json();
-	const key = String(body.key ?? '').trim();
-	if (!key) return json({ error: 'Hiányzó jelvény.' }, { status: 400 });
-	const [achievement] = await db
-		.select()
-		.from(christmasAchievements)
-		.where(eq(christmasAchievements.key, key))
-		.limit(1);
-	if (!achievement) return json({ error: 'A jelvény nem található.' }, { status: 404 });
-	await db
-		.insert(christmasParticipantAchievements)
-		.values({
-			coupleId: locals.couple.id,
-			participantId: locals.participant.id,
-			achievementId: achievement.id,
-			progress: 1,
-			unlockedAt: new Date()
-		})
-		.onConflictDoUpdate({
-			target: [
-				christmasParticipantAchievements.participantId,
-				christmasParticipantAchievements.achievementId
-			],
-			set: { progress: 1, unlockedAt: new Date() }
-		});
-	return json({ achievement: achievement.key });
-};

@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS "christmas_wishlist_items" (
 ALTER TABLE "christmas_wishlist_items" ADD CONSTRAINT "christmas_wishlist_couple_fk" FOREIGN KEY ("couple_id") REFERENCES "couples"("id") ON DELETE cascade;
 ALTER TABLE "christmas_wishlist_items" ADD CONSTRAINT "christmas_wishlist_owner_fk" FOREIGN KEY ("owner_id") REFERENCES "participants"("id") ON DELETE cascade;
 ALTER TABLE "christmas_wishlist_items" ADD CONSTRAINT "christmas_wishlist_reserved_fk" FOREIGN KEY ("reserved_by_id") REFERENCES "participants"("id") ON DELETE set null;
+CREATE INDEX IF NOT EXISTS "christmas_wishlist_owner_idx" ON "christmas_wishlist_items" ("owner_id", "created_at");
 
 CREATE TABLE IF NOT EXISTS "christmas_challenges" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

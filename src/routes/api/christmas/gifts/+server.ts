@@ -4,6 +4,7 @@ import { db } from '$lib/server/db';
 import { christmasGifts, participants } from '$lib/server/db/schema';
 import { and, eq, or } from 'drizzle-orm';
 import { hasPlusAccess } from '$lib/server/services/entitlements';
+import { awardChristmasAchievement } from '$lib/server/services/christmasAchievements';
 import { sendChristmasGiftNotification } from '$lib/server/services/email';
 import { logger } from '$lib/server/services/logging/logger';
 
@@ -74,6 +75,7 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 			plusDesign
 		})
 		.returning();
+	await awardChristmasAchievement(locals.couple.id, locals.participant.id, 'gift-giver');
 	let emailNotificationSent = true;
 	try {
 		await sendChristmasGiftNotification(

@@ -44,12 +44,15 @@ export const GET: RequestHandler = async ({ locals }) => {
 	return json({
 		year,
 		availableDay,
-		content: content.map((item) => ({
-			dayNumber: item.dayNumber,
-			title: item.title,
-			body: item.body,
-			unlocked: Boolean(item.dayNumber && item.dayNumber <= availableDay),
-			opened: progress.some((entry) => entry.dayNumber === item.dayNumber)
-		}))
+		content: content.map((item) => {
+			const unlocked = Boolean(item.dayNumber && item.dayNumber <= availableDay);
+			return {
+				dayNumber: item.dayNumber,
+				title: item.title,
+				body: unlocked ? item.body : null,
+				unlocked,
+				opened: progress.some((entry) => entry.dayNumber === item.dayNumber)
+			};
+		})
 	});
 };

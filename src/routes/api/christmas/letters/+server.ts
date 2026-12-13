@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { db } from '$lib/server/db';
 import { christmasLetters, participants } from '$lib/server/db/schema';
+import { awardChristmasAchievement } from '$lib/server/services/christmasAchievements';
 import { and, eq, or } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ locals }) => {
@@ -69,5 +70,6 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 			scheduledAt
 		})
 		.returning();
+	await awardChristmasAchievement(locals.couple.id, locals.participant.id, 'letter-sender');
 	return json({ letter: { id: letter.id, scheduledAt: letter.scheduledAt } }, { status: 201 });
 };

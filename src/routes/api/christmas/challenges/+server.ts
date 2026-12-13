@@ -6,6 +6,7 @@ import {
 	christmasChallenges,
 	participants
 } from '$lib/server/db/schema';
+import { awardChristmasAchievement } from '$lib/server/services/christmasAchievements';
 import { and, asc, desc, eq, lt } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ locals }) => {
@@ -132,6 +133,9 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 		.where(eq(christmasChallenges.id, challenge.id))
 		.returning();
 	const complete = updated.completedByA && updated.completedByB;
+	if (complete) {
+		await awardChristmasAchievement(locals.couple.id, locals.participant.id, 'challenge-complete');
+	}
 	if (complete && !updated.completedAt) {
 		const [finished] = await db
 			.update(christmasChallenges)

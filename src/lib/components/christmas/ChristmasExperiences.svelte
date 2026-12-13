@@ -28,7 +28,7 @@
 	interface AdventDay {
 		dayNumber: number;
 		title: string | null;
-		body: string;
+		body: string | null;
 		unlocked: boolean;
 		opened: boolean;
 	}
@@ -341,11 +341,8 @@
 		await perform(
 			async () => {
 				const response = await request(`/api/christmas/advent/${day.dayNumber}`, 'POST');
-				const message = (await response.json()) as Pick<AdventDay, 'title' | 'body'>;
+				const message = (await response.json()) as { title: string | null; body: string };
 				openedMessage = { ...message, dayNumber: day.dayNumber, kind: 'advent' };
-				if (!day.opened) {
-					await request('/api/christmas/achievements', 'POST', { key: 'advent-opener' });
-				}
 			},
 			day.opened
 				? 'Újra megnézted ezt az adventi ablakot.'
@@ -367,7 +364,6 @@
 				plusDesign
 			});
 			const result = (await response.json()) as { emailNotificationSent: boolean };
-			await request('/api/christmas/achievements', 'POST', { key: 'gift-giver' });
 			giftMessage = '';
 			if (!result.emailNotificationSent) {
 				return 'Az ajándékot elküldtük, de az e-mail értesítőt nem sikerült kézbesíteni.';
@@ -441,7 +437,6 @@
 		const dateKey = challenge.dateKey;
 		await perform(async () => {
 			await request('/api/christmas/challenges', 'POST', { dateKey });
-			await request('/api/christmas/achievements', 'POST', { key: 'challenge-complete' });
 		}, 'A részvételedet elmentettük.');
 	}
 
@@ -454,7 +449,6 @@
 				body: letterBody,
 				scheduledAt: letterDate ? new Date(letterDate).toISOString() : undefined
 			});
-			await request('/api/christmas/achievements', 'POST', { key: 'letter-sender' });
 			letterBody = '';
 			letterTitle = '';
 		}, 'A leveledet elmentettük a megfelelő pillanatra.');
