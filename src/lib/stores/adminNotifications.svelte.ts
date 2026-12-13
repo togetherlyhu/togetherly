@@ -104,28 +104,32 @@ class AdminNotificationStore {
 		}
 	}
 
-	async markRead(id: string): Promise<void> {
+	async markRead(id: string): Promise<boolean> {
 		try {
-			await fetch(`/api/admin/notifications/${id}/read`, { method: 'POST' });
+			const response = await fetch(`/api/admin/notifications/${id}/read`, { method: 'POST' });
+			if (!response.ok) return false;
 			const item = this.notifications.find((n) => n.id === id);
 			if (item && !item.read) {
 				item.read = true;
 				this.unreadCount = Math.max(0, this.unreadCount - 1);
 			}
+			return true;
 		} catch {
-			// Ignore
+			return false;
 		}
 	}
 
-	async markAllRead(): Promise<void> {
+	async markAllRead(): Promise<boolean> {
 		try {
-			await fetch('/api/admin/notifications/read-all', { method: 'POST' });
+			const response = await fetch('/api/admin/notifications/read-all', { method: 'POST' });
+			if (!response.ok) return false;
 			for (const item of this.notifications) {
 				item.read = true;
 			}
 			this.unreadCount = 0;
+			return true;
 		} catch {
-			// Ignore
+			return false;
 		}
 	}
 

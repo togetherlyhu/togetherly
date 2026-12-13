@@ -65,7 +65,7 @@
 <svelte:window onkeydown={open ? handleKeydown : undefined} />
 
 {#if open}
-	<div class="fixed inset-0 z-[200] flex items-end justify-center p-0 sm:items-center sm:p-6">
+	<div class="fixed inset-0 z-200 flex items-end justify-center p-0 sm:items-center sm:p-6">
 		<button
 			type="button"
 			aria-label="Bezárás"
@@ -85,7 +85,7 @@
 			<button
 				type="button"
 				aria-label="Bezárás"
-				class="absolute top-4 right-4 rounded-full p-1.5 text-text-muted transition-colors hover:bg-surface-2 hover:text-text-primary"
+				class="dialog-close absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-colors"
 				onclick={onClose}
 			>
 				<X class="h-5 w-5" aria-hidden="true" />
@@ -102,3 +102,20 @@
 		</div>
 	</div>
 {/if}
+
+<style>
+	.dialog-close {
+		border: 1px solid var(--border-strong);
+		background: var(--surface-1);
+		color: var(--text-primary);
+	}
+
+	.dialog-close:hover {
+		background: var(--surface-3);
+	}
+
+	.dialog-close:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+</style>

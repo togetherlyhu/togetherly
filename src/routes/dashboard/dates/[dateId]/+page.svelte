@@ -36,7 +36,7 @@
 	} from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 
 	const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> =
 		{
@@ -135,10 +135,6 @@
 			{/snippet}
 		</PageHeader>
 
-		{#if form?.error}
-			<div class="error">{form.error}</div>
-		{/if}
-
 		<div class="status-bar">
 			{#each Object.entries(statusConfig) as [status, config] (status)}
 				<form
@@ -146,9 +142,17 @@
 					action="?/updateStatus"
 					use:enhance={() => {
 						updating = true;
-						return async ({ update }) => {
+						return async ({ result, update }) => {
 							updating = false;
-							toastStore.success(`Státusz frissítve: ${statusLabels[status] ?? status}`);
+							if (result.type === 'failure') {
+								toastStore.error(
+									typeof result.data?.error === 'string'
+										? result.data.error
+										: 'Nem sikerült frissíteni a státuszt.'
+								);
+							} else if (result.type === 'success') {
+								toastStore.success(`Státusz frissítve: ${statusLabels[status] ?? status}`);
+							}
 							await update();
 						};
 					}}
@@ -461,8 +465,16 @@
 			method="POST"
 			action="?/deleteMemory"
 			use:enhance={() => {
-				return async ({ update }) => {
-					toastStore.success('Emlék törölve.');
+				return async ({ result, update }) => {
+					if (result.type === 'failure') {
+						toastStore.error(
+							typeof result.data?.error === 'string'
+								? result.data.error
+								: 'Nem sikerült törölni az emléket.'
+						);
+					} else if (result.type === 'success') {
+						toastStore.success('Emlék törölve.');
+					}
 					showMemoryDeleteDialog = false;
 					memoryToDelete = null;
 					await update();
@@ -499,8 +511,17 @@
 			action="?/deleteDate"
 			use:enhance={() => {
 				deleting = true;
-				return async ({ update }) => {
+				return async ({ result, update }) => {
 					deleting = false;
+					if (result.type === 'failure') {
+						toastStore.error(
+							typeof result.data?.error === 'string'
+								? result.data.error
+								: 'Nem sikerült törölni a randit.'
+						);
+					} else if (result.type === 'success') {
+						toastStore.success('Randi törölve.');
+					}
 					showDeleteDialog = false;
 					await update();
 				};

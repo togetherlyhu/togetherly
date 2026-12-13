@@ -6,6 +6,7 @@
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import SearchInput from '$lib/components/ui/SearchInput.svelte';
 	import { getRoleLabel, isStaffRole } from '$lib/shared/roles';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import type { PageData } from './$types';
 
@@ -15,12 +16,23 @@
 	let searchValue = $state(data.filters.search ?? '');
 	let selected = new SvelteSet<string>();
 	let confirmOpen = $state(false);
+	let lastFormResult: typeof form | undefined;
 
 	$effect(() => {
-		if (form?.success) {
-			selected.clear();
-			confirmOpen = false;
+		if (!form || form === lastFormResult) return;
+		lastFormResult = form;
+		if (form?.error) {
+			toastStore.error(form.error);
+			return;
 		}
+		if (!form?.success) return;
+		selected.clear();
+		confirmOpen = false;
+		toastStore.success(
+			typeof form.deleted === 'number'
+				? `${form.deleted} felhasználó törölve.`
+				: 'A felhasználók törölve.'
+		);
 	});
 
 	const allSelected = $derived(
@@ -69,7 +81,7 @@
 
 	<AnimatedCard>
 		<div class="flex flex-wrap items-center gap-3">
-			<div class="min-w-[200px] flex-1">
+			<div class="min-w-50 flex-1">
 				<SearchInput
 					bind:value={searchValue}
 					onsearch={handleSearch}

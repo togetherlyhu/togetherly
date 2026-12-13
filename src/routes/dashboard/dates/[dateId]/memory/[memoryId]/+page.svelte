@@ -9,10 +9,21 @@
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { addToQueue, uploadQueue, cancelUpload } from '$lib/client/upload';
 	import { toastStore } from '$lib/stores/toast.svelte';
-	import { ArrowLeft, Heart, Plus, X, Image as ImageIcon, Trash2, Video, Maximize2, ChevronLeft, ChevronRight } from 'lucide-svelte';
-	import type { PageData, ActionData } from './$types';
+	import {
+		ArrowLeft,
+		Heart,
+		Plus,
+		X,
+		Image as ImageIcon,
+		Trash2,
+		Video,
+		Maximize2,
+		ChevronLeft,
+		ChevronRight
+	} from 'lucide-svelte';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 
 	// svelte-ignore state_referenced_locally
 	let rating = $state(data.memory.rating ?? 0);
@@ -182,7 +193,7 @@
 
 		<div class="title-section">
 			<span
-				class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blush-400 to-rosegold-500 text-white shadow-glow"
+				class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-linear-to-br from-blush-400 to-rosegold-500 text-white shadow-glow"
 			>
 				<Heart class="h-8 w-8" strokeWidth={2} />
 			</span>
@@ -190,17 +201,22 @@
 			<p class="subtitle">{data.dateTitle ?? 'Randi'}</p>
 		</div>
 
-		{#if form?.error}
-			<div class="error">{form.error}</div>
-		{/if}
-
 		<form
 			method="POST"
 			action="?/update"
 			use:enhance={() => {
 				submitting = true;
-				return async ({ update }) => {
+				return async ({ result, update }) => {
 					submitting = false;
+					if (result.type === 'failure') {
+						toastStore.error(
+							typeof result.data?.error === 'string'
+								? result.data.error
+								: 'Nem sikerült frissíteni az emléket.'
+						);
+					} else if (result.type === 'success') {
+						toastStore.success('Az emlék frissítve.');
+					}
 					await update();
 				};
 			}}
@@ -293,8 +309,20 @@
 										<div class="open-overlay"><Maximize2 class="h-4 w-4 text-white" /></div>
 									</button>
 									<div class="photo-actions">
-										<button type="button" class="reorder-btn" onclick={() => movePhoto(idx, -1)} disabled={idx === 0} aria-label="Balra">‹</button>
-										<button type="button" class="reorder-btn" onclick={() => movePhoto(idx, 1)} disabled={idx === orderedPhotos.length - 1} aria-label="Jobbra">›</button>
+										<button
+											type="button"
+											class="reorder-btn"
+											onclick={() => movePhoto(idx, -1)}
+											disabled={idx === 0}
+											aria-label="Balra">‹</button
+										>
+										<button
+											type="button"
+											class="reorder-btn"
+											onclick={() => movePhoto(idx, 1)}
+											disabled={idx === orderedPhotos.length - 1}
+											aria-label="Jobbra">›</button
+										>
 									</div>
 									<button
 										type="button"
@@ -335,21 +363,33 @@
 										<div class="open-overlay"><Maximize2 class="h-4 w-4 text-white" /></div>
 									</button>
 									<div class="photo-actions">
-										<button type="button" class="reorder-btn" onclick={() => movePending(i, -1)} disabled={i === 0} aria-label="Balra">‹</button>
-										<button type="button" class="reorder-btn" onclick={() => movePending(i, 1)} disabled={i === pendingPreviews.length - 1} aria-label="Jobbra">›</button>
+										<button
+											type="button"
+											class="reorder-btn"
+											onclick={() => movePending(i, -1)}
+											disabled={i === 0}
+											aria-label="Balra">‹</button
+										>
+										<button
+											type="button"
+											class="reorder-btn"
+											onclick={() => movePending(i, 1)}
+											disabled={i === pendingPreviews.length - 1}
+											aria-label="Jobbra">›</button
+										>
 									</div>
-									<button
-										type="button"
-										class="preview-remove"
-										onclick={() => removePendingFile(i)}
-									>
+									<button type="button" class="preview-remove" onclick={() => removePendingFile(i)}>
 										<X class="h-3 w-3" />
 									</button>
 								</div>
 							{/each}
 						</div>
 
-						<input type="hidden" name="photoOrder" value={orderedPhotos.map((p) => p.id).join(',')} />
+						<input
+							type="hidden"
+							name="photoOrder"
+							value={orderedPhotos.map((p) => p.id).join(',')}
+						/>
 
 						<input
 							bind:this={fileInput}
@@ -484,16 +524,6 @@
 		font-size: 1rem;
 		color: var(--text-secondary);
 		margin: 0;
-	}
-
-	.error {
-		background: #fee;
-		color: var(--danger);
-		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
-		margin-bottom: 1rem;
-		font-size: 0.9rem;
-		text-align: center;
 	}
 
 	.form-group {
@@ -723,10 +753,6 @@
 	.photo-item:hover .photo-delete-btn {
 		opacity: 1;
 	}
-
-
-
-
 
 	.preview-img {
 		width: 100%;

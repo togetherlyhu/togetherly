@@ -8,6 +8,7 @@
 	import BottomTabBar from '$lib/components/navigation/BottomTabBar.svelte';
 	import UploadDrawer from '$lib/components/upload/UploadDrawer.svelte';
 	import UploadProgressPill from '$lib/components/upload/UploadProgressPill.svelte';
+	import ChristmasIntro from '$lib/components/christmas/ChristmasIntro.svelte';
 	import { resumePersistedUploads, onFilesChanged } from '$lib/client/upload';
 	import { Heart } from 'lucide-svelte';
 	import { onMount } from 'svelte';
@@ -18,8 +19,21 @@
 	let uploadDrawerOpen = $state(false);
 	let mounted = $state(false);
 	let reducedMotion = $state(false);
-	const tabPaths = new Set(['/dashboard', '/dashboard/calendar', '/plan', '/dashboard/gallery']);
-	const tabTransitionKey = $derived(tabPaths.has(page.url.pathname) ? page.url.pathname : null);
+	const tabPaths = new Set([
+		'/dashboard',
+		'/dashboard/calendar',
+		'/dashboard/plans',
+		'/dashboard/together',
+		'/plan',
+		'/dashboard/gallery'
+	]);
+	const tabTransitionKey = $derived(
+		[...tabPaths].some(
+			(path) => page.url.pathname === path || page.url.pathname.startsWith(`${path}/`)
+		)
+			? page.url.pathname
+			: null
+	);
 
 	onMount(() => {
 		resumePersistedUploads();
@@ -61,7 +75,9 @@
 		<div
 			class="mx-auto flex max-w-6xl flex-col gap-3 border-t border-border-subtle px-1 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-0"
 		>
-			<div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-secondary sm:justify-start">
+			<div
+				class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-text-secondary sm:justify-start"
+			>
 				<span class="inline-flex items-center gap-1.5 font-medium text-text-primary">
 					<span class="brand-dot" aria-hidden="true"></span>
 					Togetherly
@@ -91,13 +107,17 @@
 				{/if}
 			</div>
 
-			<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-text-secondary sm:justify-end">
+			<div
+				class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-text-secondary sm:justify-end"
+			>
 				<span class="made-with hidden items-center gap-1 text-text-muted sm:inline-flex">
 					Szeretettel készült
 					<Heart class="h-3 w-3 text-accent" aria-hidden="true" />
 				</span>
 				<span class="hidden text-text-muted/40 sm:inline" aria-hidden="true">·</span>
-				<a href="/changelog" class="footer-link transition-colors hover:text-accent">Változásnapló</a>
+				<a href="/changelog" class="footer-link transition-colors hover:text-accent"
+					>Változásnapló</a
+				>
 				<a href="/privacy" class="footer-link transition-colors hover:text-accent">Adatvédelem</a>
 				<a href="/terms" class="footer-link transition-colors hover:text-accent">Feltételek</a>
 			</div>
@@ -108,6 +128,7 @@
 <BottomTabBar isAdmin={data.isAdmin} />
 <UploadDrawer bind:open={uploadDrawerOpen} />
 <UploadProgressPill onclick={() => (uploadDrawerOpen = true)} />
+<ChristmasIntro />
 
 <style>
 	.dashboard-shell {
@@ -123,7 +144,6 @@
 		background: transparent;
 		min-height: auto;
 	}
-
 
 	.dashboard-footer {
 		margin-top: 1rem;

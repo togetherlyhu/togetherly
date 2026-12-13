@@ -25,10 +25,12 @@
 	import type { PageData, ActionData } from './$types';
 	import { onMount } from 'svelte';
 	import { sseClient } from '$lib/client/sse';
+	import { toastStore } from '$lib/stores/toast.svelte';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let refreshing = $state(false);
+	let exportingLogs = $state(false);
 	// svelte-ignore state_referenced_locally
 	let searchValue = $state(data.filters.search ?? '');
 	let drawerOpen = $state(false);
@@ -39,6 +41,7 @@
 	let copyingJson = $state(false);
 	let copyingStack = $state(false);
 	let navigating = $state(false);
+	let lastFormResult: typeof form | undefined;
 
 	beforeNavigate(() => {
 		navigating = true;
@@ -168,6 +171,47 @@
 		refreshing = false;
 	}
 
+	async function exportLogs() {
+		if (exportingLogs) return;
+		exportingLogs = true;
+
+		try {
+			const query = new URLSearchParams(
+				Object.entries(data.filters)
+					.filter(([, value]) => value)
+					.map(([key, value]) => [key, String(value)])
+			).toString();
+			const response = await fetch(`/api/admin/logs/export${query ? `?${query}` : ''}`);
+			if (!response.ok) {
+				throw new Error(
+					response.status === 401 || response.status === 403
+						? 'Nincs jogosultságod a naplóexport letöltéséhez.'
+						: 'Nem sikerült létrehozni a naplóexportot.'
+				);
+			}
+
+			const blob = await response.blob();
+			const filename =
+				response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/i)?.[1] ??
+				`togetherly-audit-logs-${new Date().toISOString().replace(/[:.]/g, '-')}.xlsx`;
+			const downloadUrl = URL.createObjectURL(blob);
+			const link = document.createElement('a');
+			link.href = downloadUrl;
+			link.download = filename;
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+			toastStore.success('A naplóexport elkészült, a letöltés elindult.');
+		} catch (error) {
+			toastStore.error(
+				error instanceof Error ? error.message : 'Nem sikerült létrehozni a naplóexportot.'
+			);
+		} finally {
+			exportingLogs = false;
+		}
+	}
+
 	async function copyJson() {
 		if (!selectedLog) return;
 		try {
@@ -175,7 +219,7 @@
 			copyingJson = true;
 			setTimeout(() => (copyingJson = false), 2000);
 		} catch {
-			// Ignore
+			toastStore.error('Nem sikerült másolni a naplóbejegyzést.');
 		}
 	}
 
@@ -186,7 +230,7 @@
 			copyingStack = true;
 			setTimeout(() => (copyingStack = false), 2000);
 		} catch {
-			// Ignore
+			toastStore.error('Nem sikerült másolni a veremnyomot.');
 		}
 	}
 
@@ -205,8 +249,17 @@
 	});
 
 	$effect(() => {
+		if (!form || form === lastFormResult) return;
+		lastFormResult = form;
+		if (form?.error) {
+			toastStore.error(form.error);
+			return;
+		}
 		if (form?.success) {
-			invalidateAll().catch(() => {});
+			toastStore.success('A naplóbejegyzés megoldottnak jelölve.');
+			invalidateAll().catch(() => {
+				toastStore.error('Nem sikerült frissíteni a naplóbejegyzéseket.');
+			});
 		}
 	});
 
@@ -224,24 +277,25 @@
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
 		<h1 class="font-serif text-3xl text-text-primary">Naplók</h1>
-		<a
-			href={`/api/admin/logs/export?${new URLSearchParams(
-				Object.entries(data.filters)
-					.filter(([, value]) => value)
-					.map(([key, value]) => [key, String(value)])
-			).toString()}`}
-			class="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned"
-			aria-label="CSV export"
-		>
-			<ArrowDown class="h-5 w-5" />
-		</a>
-		<button
-			onclick={refresh}
-			disabled={refreshing}
-			class="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned disabled:opacity-50"
-		>
-			<RefreshCw class="h-5 w-5 {refreshing ? 'animate-spin' : ''}" />
-		</button>
+		<div class="flex items-center gap-2">
+			<AnimatedButton
+				onclick={exportLogs}
+				variant="secondary"
+				size="sm"
+				icon={ArrowDown}
+				disabled={exportingLogs}
+				loading={exportingLogs}
+			>
+				{exportingLogs ? 'Exportálás...' : 'Excel exportálása'}
+			</AnimatedButton>
+			<button
+				onclick={refresh}
+				disabled={refreshing}
+				class="rounded-full p-2 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned disabled:opacity-50"
+			>
+				<RefreshCw class="h-5 w-5 {refreshing ? 'animate-spin' : ''}" />
+			</button>
+		</div>
 	</div>
 
 	<AnimatedCard>
@@ -330,14 +384,14 @@
 							<td class="text-sm text-text-secondary">
 								{#if log.userName}<span>{log.userName}</span>{/if}
 								{#if log.userId}
-									<span class="block max-w-[9rem] truncate font-mono text-[0.65rem] text-text-muted"
+									<span class="block max-w-36 truncate font-mono text-[0.65rem] text-text-muted"
 										>{log.userId}</span
 									>
 								{:else if !log.userName}
 									<span>—</span>
 								{/if}
 							</td>
-							<td class="max-w-[200px] truncate text-xs text-text-muted">{log.route ?? '—'}</td>
+							<td class="max-w-50 truncate text-xs text-text-muted">{log.route ?? '—'}</td>
 							<td>
 								<button
 									class="rounded-full p-1.5 text-text-muted transition-colors hover:bg-surface-2 hover:text-status-planned"

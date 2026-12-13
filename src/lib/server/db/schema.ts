@@ -9,6 +9,7 @@ import {
 	bigint,
 	real,
 	primaryKey,
+	index,
 	uniqueIndex
 } from 'drizzle-orm/pg-core';
 
@@ -517,7 +518,9 @@ export const subscriptions = pgTable(
 			.$defaultFn(() => new Date())
 	},
 	(table) => ({
-		stripeSubscriptionUq: uniqueIndex('subscriptions_stripe_subscription_uq').on(table.stripeSubscriptionId)
+		stripeSubscriptionUq: uniqueIndex('subscriptions_stripe_subscription_uq').on(
+			table.stripeSubscriptionId
+		)
 	})
 );
 
@@ -550,7 +553,9 @@ export type NewStripeEventRecord = typeof stripeEvents.$inferInsert;
 // ─── Subscription History ───────────────────────────────────────────────────
 export const subscriptionHistory = pgTable('subscription_history', {
 	id: uuid('id').defaultRandom().primaryKey(),
-	subscriptionId: uuid('subscription_id').references(() => subscriptions.id, { onDelete: 'set null' }),
+	subscriptionId: uuid('subscription_id').references(() => subscriptions.id, {
+		onDelete: 'set null'
+	}),
 	coupleId: uuid('couple_id').references(() => couples.id, { onDelete: 'set null' }),
 	eventType: text('event_type').notNull(),
 	previousStatus: text('previous_status'),
@@ -596,3 +601,272 @@ export const coupleEntitlements = pgTable(
 
 export type CoupleEntitlementRecord = typeof coupleEntitlements.$inferSelect;
 export type NewCoupleEntitlementRecord = typeof coupleEntitlements.$inferInsert;
+
+// ─── Christmas Mode ─────────────────────────────────────────────────────────
+
+export const christmasPreferences = pgTable(
+	'christmas_preferences',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		participantId: uuid('participant_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		mode: text('mode').notNull().default('auto'),
+		snowfall: boolean('snowfall').notNull().default(true),
+		decorations: boolean('decorations').notNull().default(true),
+		fairyLights: boolean('fairy_lights').notNull().default(true),
+		soundEffects: boolean('sound_effects').notNull().default(true),
+		backgroundMusic: boolean('background_music').notNull().default(false),
+		magicParticles: boolean('magic_particles').notNull().default(false),
+		animations: boolean('animations').notNull().default(true),
+		countdown: boolean('countdown').notNull().default(false),
+		musicVolume: integer('music_volume').notNull().default(35),
+		sfxVolume: integer('sfx_volume').notNull().default(70),
+		christmasNotifications: boolean('christmas_notifications').notNull().default(true),
+		quietHoursStart: text('quiet_hours_start').notNull().default('22:00'),
+		quietHoursEnd: text('quiet_hours_end').notNull().default('08:00'),
+		introSeen: boolean('intro_seen').notNull().default(false),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: timestamp('updated_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		participantUq: uniqueIndex('christmas_preferences_participant_uq').on(table.participantId)
+	})
+);
+
+export const christmasContent = pgTable(
+	'christmas_content',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		type: text('type').notNull(),
+		locale: text('locale').notNull().default('hu-HU'),
+		title: text('title'),
+		body: text('body').notNull(),
+		category: text('category'),
+		dayNumber: integer('day_number'),
+		assetUrl: text('asset_url'),
+		startsAt: timestamp('starts_at', { mode: 'date' }),
+		endsAt: timestamp('ends_at', { mode: 'date' }),
+		status: text('status').notNull().default('draft'),
+		plusOnly: boolean('plus_only').notNull().default(false),
+		createdBy: uuid('created_by').references(() => participants.id),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: timestamp('updated_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		typeDayUq: uniqueIndex('christmas_content_type_day_uq').on(table.type, table.dayNumber)
+	})
+);
+
+export const christmasAdventProgress = pgTable(
+	'christmas_advent_progress',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		participantId: uuid('participant_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		dayNumber: integer('day_number').notNull(),
+		openedAt: timestamp('opened_at', { mode: 'date' }).notNull(),
+		year: integer('year').notNull()
+	},
+	(table) => ({
+		adventProgressUq: uniqueIndex('christmas_advent_progress_uq').on(
+			table.coupleId,
+			table.participantId,
+			table.year,
+			table.dayNumber
+		)
+	})
+);
+
+export const christmasGifts = pgTable(
+	'christmas_gifts',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		senderId: uuid('sender_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		recipientId: uuid('recipient_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		giftType: text('gift_type').notNull(),
+		message: text('message'),
+		plusDesign: boolean('plus_design').notNull().default(false),
+		openedAt: timestamp('opened_at', { mode: 'date' }),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		giftRecipientIdx: index('christmas_gift_recipient_idx').on(table.recipientId, table.openedAt)
+	})
+);
+
+export const christmasWishlistItems = pgTable('christmas_wishlist_items', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	coupleId: uuid('couple_id')
+		.notNull()
+		.references(() => couples.id, { onDelete: 'cascade' }),
+	ownerId: uuid('owner_id')
+		.notNull()
+		.references(() => participants.id, { onDelete: 'cascade' }),
+	title: text('title').notNull(),
+	note: text('note'),
+	productUrl: text('product_url'),
+	imageUrl: text('image_url'),
+	priority: integer('priority').notNull().default(2),
+	visibility: text('visibility').notNull().default('shared'),
+	reservedById: uuid('reserved_by_id').references(() => participants.id, {
+		onDelete: 'set null'
+	}),
+	reservedAt: timestamp('reserved_at', { mode: 'date' }),
+	purchased: boolean('purchased').notNull().default(false),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const christmasChallengeLibrary = pgTable('christmas_challenge_library', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	category: text('category').notNull(),
+	title: text('title').notNull(),
+	description: text('description').notNull(),
+	active: boolean('active').notNull().default(true),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: timestamp('updated_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const christmasChallenges = pgTable('christmas_challenges', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	coupleId: uuid('couple_id')
+		.notNull()
+		.references(() => couples.id, { onDelete: 'cascade' }),
+	libraryId: uuid('library_id').references(() => christmasChallengeLibrary.id, {
+		onDelete: 'set null'
+	}),
+	dateKey: text('date_key').notNull(),
+	category: text('category').notNull(),
+	title: text('title').notNull(),
+	description: text('description').notNull(),
+	completedByA: boolean('completed_by_a').notNull().default(false),
+	completedByB: boolean('completed_by_b').notNull().default(false),
+	completedAt: timestamp('completed_at', { mode: 'date' }),
+	createdAt: timestamp('created_at', { mode: 'date' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const christmasLetters = pgTable(
+	'christmas_letters',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		senderId: uuid('sender_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		recipientId: uuid('recipient_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		title: text('title').notNull(),
+		body: text('body').notNull(),
+		scheduledAt: timestamp('scheduled_at', { mode: 'date' }).notNull(),
+		deliveredAt: timestamp('delivered_at', { mode: 'date' }),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		letterRecipientIdx: uniqueIndex('christmas_letter_recipient_idx').on(
+			table.recipientId,
+			table.scheduledAt
+		)
+	})
+);
+
+export const christmasTrees = pgTable(
+	'christmas_trees',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		year: integer('year').notNull(),
+		state: jsonb('state').notNull().default('{}'),
+		updatedBy: uuid('updated_by').references(() => participants.id),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: timestamp('updated_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		treeCoupleYearUq: uniqueIndex('christmas_tree_couple_year_uq').on(table.coupleId, table.year)
+	})
+);
+
+export const christmasAchievements = pgTable(
+	'christmas_achievements',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		key: text('key').notNull(),
+		title: text('title').notNull(),
+		description: text('description').notNull(),
+		icon: text('icon').notNull().default('gift'),
+		secret: boolean('secret').notNull().default(false),
+		plusReward: boolean('plus_reward').notNull().default(false),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		achievementKeyUq: uniqueIndex('christmas_achievement_key_uq').on(table.key)
+	})
+);
+
+export const christmasParticipantAchievements = pgTable(
+	'christmas_participant_achievements',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		coupleId: uuid('couple_id')
+			.notNull()
+			.references(() => couples.id, { onDelete: 'cascade' }),
+		participantId: uuid('participant_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		achievementId: uuid('achievement_id')
+			.notNull()
+			.references(() => christmasAchievements.id, { onDelete: 'cascade' }),
+		progress: integer('progress').notNull().default(0),
+		unlockedAt: timestamp('unlocked_at', { mode: 'date' }),
+		createdAt: timestamp('created_at', { mode: 'date' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => ({
+		participantAchievementUq: uniqueIndex('christmas_participant_achievement_uq').on(
+			table.participantId,
+			table.achievementId
+		)
+	})
+);

@@ -12,6 +12,12 @@
 	import ImageCropEditor from '$lib/components/upload/ImageCropEditor.svelte';
 	import { addToQueue, uploadQueue } from '$lib/client/upload';
 	import { consumeToast } from '$lib/utils/toast';
+	import { toastStore } from '$lib/stores/toast.svelte';
+	import {
+		christmas,
+		type ChristmasMode,
+		type ChristmasPreferences
+	} from '$lib/stores/christmas.svelte';
 	import {
 		ArrowLeft,
 		Settings,
@@ -34,25 +40,48 @@
 	let bannerFileInput: HTMLInputElement;
 	let bannerEditorFile = $state<File | null>(null);
 	let confirmBannerRemoval = $state(false);
+	let lastFormResult: typeof form | undefined;
 
 	onMount(() => {
 		consumeToast();
+		void fetch('/api/christmas/preferences')
+			.then((response) => {
+				if (!response.ok) throw new Error('Nem sikerült betölteni a karácsonyi beállításokat.');
+				return response.json();
+			})
+			.then((payload: { preferences?: Record<string, unknown> }) => {
+				if (payload.preferences) {
+					christmas.set(payload.preferences as Partial<ChristmasPreferences>);
+				}
+			})
+			.catch((error) =>
+				toastStore.error(
+					error instanceof Error
+						? error.message
+						: 'Nem sikerült betölteni a karácsonyi beállításokat.'
+				)
+			);
 	});
 
 	$effect(() => {
-		if (form?.success && form?.field === 'name') {
-			invalidateAll();
+		if (!form || form === lastFormResult) return;
+		lastFormResult = form;
+
+		if (form.error) {
+			toastStore.error(form.error);
+			return;
 		}
-		if (form?.success && form?.field === 'coupleName') {
-			invalidateAll();
-		}
-		if (form?.success && form?.field === 'avatar') {
-			invalidateAll();
-		}
-		if (form?.success && form?.field === 'banner') {
-			invalidateAll();
-			confirmBannerRemoval = false;
-		}
+		if (!form.success) return;
+
+		const successMessages: Record<string, string> = {
+			name: 'A neved frissült.',
+			coupleName: 'A közös név frissült.',
+			avatar: 'A profilkép frissült.',
+			banner: 'A borítókép frissült.'
+		};
+		toastStore.success(successMessages[form.field ?? ''] ?? 'A beállítások frissültek.');
+		void invalidateAll().catch(() => toastStore.error('Nem sikerült frissíteni a beállításokat.'));
+		if (form.field === 'banner') confirmBannerRemoval = false;
 	});
 
 	function handleAvatarUpload(file: File) {
@@ -139,6 +168,32 @@
 			}
 		});
 	}
+
+	async function saveChristmasPreferences() {
+		try {
+			const response = await fetch('/api/christmas/preferences', {
+				method: 'PUT',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(christmas.preferences)
+			});
+			if (!response.ok) throw new Error('Nem sikerült elmenteni a karácsonyi beállításokat.');
+		} catch (error) {
+			toastStore.error(
+				error instanceof Error
+					? error.message
+					: 'Nem sikerült elmenteni a karácsonyi beállításokat.'
+			);
+		}
+	}
+
+	function toggleChristmas(
+		key: keyof Omit<ChristmasPreferences, 'mode' | 'musicVolume' | 'sfxVolume' | 'introSeen'>,
+		event: Event
+	) {
+		const checked = (event.currentTarget as HTMLInputElement).checked;
+		christmas.set({ [key]: checked });
+		void saveChristmasPreferences();
+	}
 </script>
 
 <svelte:head>
@@ -162,23 +217,41 @@
 						<p class="plus-highlight">
 							{data.plus.plan === 'yearly' ? 'Éves' : 'Havi'} csomag
 							{#if data.plus.cancelAtPeriodEnd}
-								· lemondva, aktív {data.plus.currentPeriodEnd ? new Date(data.plus.currentPeriodEnd).toLocaleDateString('hu-HU') : ''} dátumig
+								· lemondva, aktív {data.plus.currentPeriodEnd
+									? new Date(data.plus.currentPeriodEnd).toLocaleDateString('hu-HU')
+									: ''} dátumig
 							{:else if data.plus.currentPeriodEnd}
-								· következő számlázás {new Date(data.plus.currentPeriodEnd).toLocaleDateString('hu-HU')}
+								· következő számlázás {new Date(data.plus.currentPeriodEnd).toLocaleDateString(
+									'hu-HU'
+								)}
 							{/if}
 						</p>
 						{#if data.plus.cancelAtPeriodEnd}
-							<p class="plus-inactive">Lemondva — az előnyök a fizetett időszak végéig elérhetők.</p>
+							<p class="plus-inactive">
+								Lemondva — az előnyök a fizetett időszak végéig elérhetők.
+							</p>
 						{/if}
 						<div class="plus-meta">
-							<span>Állapot: <strong>{data.plus.status === 'active' ? 'Aktív' : data.plus.status}</strong></span>
+							<span
+								>Állapot: <strong
+									>{data.plus.status === 'active' ? 'Aktív' : data.plus.status}</strong
+								></span
+							>
 							{#if data.plus.createdAt}
-								<span>Előfizetés kezdete: <strong>{new Date(data.plus.createdAt).toLocaleDateString('hu-HU')}</strong></span>
+								<span
+									>Előfizetés kezdete: <strong
+										>{new Date(data.plus.createdAt).toLocaleDateString('hu-HU')}</strong
+									></span
+								>
 							{/if}
-							<span>Számlázási tulajdonos: <strong>{data.plus.billingOwnerName ?? '—'}</strong></span>
+							<span
+								>Számlázási tulajdonos: <strong>{data.plus.billingOwnerName ?? '—'}</strong></span
+							>
 						</div>
 						{#if !data.plus.isBillingOwner}
-							<p class="avatar-hint">Az előfizetést a másik résztvevő kezeli; te élvezheted az előnyöket.</p>
+							<p class="avatar-hint">
+								Az előfizetést a másik résztvevő kezeli; te élvezheted az előnyöket.
+							</p>
 						{/if}
 					</div>
 				{:else}
@@ -187,6 +260,131 @@
 				<div class="billing-actions">
 					<AnimatedButton href="/dashboard/billing" variant="primary">
 						{data.plus?.hasPlus ? 'Előfizetés kezelése' : 'Togetherly Plus előfizetése'}
+					</AnimatedButton>
+				</div>
+			</AnimatedCard>
+
+			<AnimatedCard>
+				<div class="section-header">
+					<Sparkles class="h-5 w-5 text-christmas-gold" />
+					<h2 class="section-title">Karácsony mód</h2>
+				</div>
+				<div class="christmas-settings">
+					<label>
+						<span>Aktiválás</span>
+						<select
+							value={christmas.preferences.mode}
+							onchange={(event) => {
+								christmas.set({
+									mode: (event.currentTarget as HTMLSelectElement).value as ChristmasMode
+								});
+								saveChristmasPreferences();
+							}}
+						>
+							<option value="auto">Automatikus szezon</option>
+							<option value="enabled">Mindig bekapcsolva</option>
+							<option value="disabled">Kikapcsolva</option>
+						</select>
+					</label>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.snowfall}
+							onchange={(event) => toggleChristmas('snowfall', event)}
+						/> Hóesés</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.decorations}
+							onchange={(event) => toggleChristmas('decorations', event)}
+						/> Dekorációk</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.fairyLights}
+							onchange={(event) => toggleChristmas('fairyLights', event)}
+						/> Arany fényfüzér</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.soundEffects}
+							onchange={(event) => toggleChristmas('soundEffects', event)}
+						/> Hanghatások</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.backgroundMusic}
+							onchange={(event) => toggleChristmas('backgroundMusic', event)}
+						/> Háttérzene</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.magicParticles}
+							onchange={(event) => toggleChristmas('magicParticles', event)}
+						/> Mágikus részecskék</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.animations}
+							onchange={(event) => toggleChristmas('animations', event)}
+						/> Animációk</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.countdown}
+							onchange={(event) => toggleChristmas('countdown', event)}
+						/> Visszaszámláló</label
+					>
+					<label
+						><input
+							type="checkbox"
+							checked={christmas.preferences.christmasNotifications}
+							onchange={(event) => toggleChristmas('christmasNotifications', event)}
+						/> Karácsonyi értesítések</label
+					>
+					<label
+						>Csendes óra kezdete
+						<input
+							type="time"
+							value={christmas.preferences.quietHoursStart}
+							onchange={(event) => {
+								christmas.set({
+									quietHoursStart: (event.currentTarget as HTMLInputElement).value
+								});
+								void saveChristmasPreferences();
+							}}
+						/>
+					</label>
+					<label
+						>Csendes óra vége
+						<input
+							type="time"
+							value={christmas.preferences.quietHoursEnd}
+							onchange={(event) => {
+								christmas.set({
+									quietHoursEnd: (event.currentTarget as HTMLInputElement).value
+								});
+								void saveChristmasPreferences();
+							}}
+						/>
+					</label>
+				</div>
+				<div class="christmas-actions">
+					<AnimatedButton
+						variant="secondary"
+						onclick={() => {
+							christmas.set({ mode: 'enabled' });
+							saveChristmasPreferences();
+						}}
+					>
+						Élő előnézet
 					</AnimatedButton>
 				</div>
 			</AnimatedCard>
@@ -521,5 +719,52 @@
 		display: flex;
 		justify-content: center;
 		margin-top: 0.75rem;
+	}
+
+	.christmas-settings {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.65rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.christmas-settings label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text-secondary);
+		font-size: 0.85rem;
+	}
+
+	.christmas-settings label:first-child {
+		grid-column: 1 / -1;
+		justify-content: space-between;
+	}
+
+	.christmas-settings select {
+		min-width: 190px;
+		padding: 0.55rem 0.65rem;
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		background: var(--surface);
+		color: var(--text-primary);
+	}
+
+	.christmas-actions {
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	@media (max-width: 480px) {
+		.christmas-settings {
+			grid-template-columns: 1fr;
+		}
+		.christmas-settings label:first-child {
+			align-items: flex-start;
+			flex-direction: column;
+		}
+		.christmas-settings select {
+			width: 100%;
+		}
 	}
 </style>

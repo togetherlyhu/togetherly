@@ -2,6 +2,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
+	import Dialog from '$lib/components/ui/Dialog.svelte';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import { Cloud, Cpu, Database, HardDrive, Mail, RefreshCw, Server } from 'lucide-svelte';
 	import type { PageData } from './$types';
 
@@ -9,36 +11,25 @@
 	let runningCleanup = $state(false);
 	let refreshing = $state(false);
 	let abortingStuckUploads = $state(false);
-	let cleanupResult = $state<Record<string, number> | null>(null);
-	let stuckUploadResult = $state<{
-		aborted: number;
-		failed: number;
-		databaseErrors: number;
-	} | null>(null);
-	let stuckUploadError = $state<string | null>(null);
 	let confirmingFileSync = $state(false);
 	let syncingR2Files = $state(false);
-	let fileSyncResult = $state<{
-		checked: number;
-		removedFiles: number;
-		removedPhotos: number;
-		failedChecks: number;
-	} | null>(null);
-	let fileSyncError = $state<string | null>(null);
 	let runningTest = $state<'email' | 'r2' | 'postgres' | null>(null);
-	let serviceTestResults = $state<
-		Record<'email' | 'r2' | 'postgres', { success: boolean; message: string } | null>
-	>({
-		email: null,
-		r2: null,
-		postgres: null
-	});
+	let emailTestOpen = $state(false);
+	let testEmailRecipient = $state('');
 
 	async function runCleanup() {
 		runningCleanup = true;
 		try {
 			const res = await fetch('/api/admin/cleanup', { method: 'POST' });
-			if (res.ok) cleanupResult = await res.json();
+			const result = await res.json();
+			if (!res.ok) throw new Error(result.error ?? 'Nem sikerült elindítani a takarítást.');
+			toastStore.success(
+				`Takarítás kész: ${result.expiredSessions} munkamenet, ${result.expiredTrash} lomtárelem, ${result.staleProcessing} feldolgozás.`
+			);
+		} catch (error) {
+			toastStore.error(
+				error instanceof Error ? error.message : 'Nem sikerült elindítani a takarítást.'
+			);
 		} finally {
 			runningCleanup = false;
 			await invalidateAll();
@@ -56,15 +47,18 @@
 
 	async function abortStuckUploads() {
 		abortingStuckUploads = true;
-		stuckUploadError = null;
 		try {
 			const res = await fetch('/api/admin/cleanup/r2-uploads', { method: 'POST' });
 			const result = await res.json();
 			if (!res.ok) throw new Error(result.error ?? 'Nem sikerült megszakítani a feltöltéseket.');
-			stuckUploadResult = result;
+			const message = `R2-ben megszakítva: ${result.aborted}; hibák: ${result.failed + result.databaseErrors}.`;
+			if (result.failed + result.databaseErrors > 0)
+				toastStore.push(message, { variant: 'warning' });
+			else toastStore.success(message);
 		} catch (error) {
-			stuckUploadError =
-				error instanceof Error ? error.message : 'Nem sikerült megszakítani a feltöltéseket.';
+			toastStore.error(
+				error instanceof Error ? error.message : 'Nem sikerült megszakítani a feltöltéseket.'
+			);
 		} finally {
 			abortingStuckUploads = false;
 		}
@@ -72,7 +66,6 @@
 
 	async function syncFilesWithR2() {
 		syncingR2Files = true;
-		fileSyncError = null;
 		try {
 			const res = await fetch('/api/admin/cleanup/r2-files', {
 				method: 'POST',
@@ -81,42 +74,64 @@
 			});
 			const result = await res.json();
 			if (!res.ok) throw new Error(result.error ?? 'Nem sikerült szinkronizálni a fájlokat.');
-			fileSyncResult = result;
+			const message = `Ellenőrizve: ${result.checked}; hiányzó fájlok törölve: ${result.removedFiles}; hibák: ${result.failedChecks}.`;
+			if (result.failedChecks > 0) toastStore.push(message, { variant: 'warning' });
+			else toastStore.success(message);
 			confirmingFileSync = false;
 			await invalidateAll();
 		} catch (error) {
-			fileSyncError =
-				error instanceof Error ? error.message : 'Nem sikerült szinkronizálni a fájlokat.';
+			toastStore.error(
+				error instanceof Error ? error.message : 'Nem sikerült szinkronizálni a fájlokat.'
+			);
 		} finally {
 			syncingR2Files = false;
 		}
 	}
 
-	async function testService(service: 'email' | 'r2' | 'postgres') {
+	async function testService(service: 'email' | 'r2' | 'postgres', recipientEmail?: string) {
 		runningTest = service;
 		try {
 			const res = await fetch('/api/admin/system-health/test', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ service })
+				body: JSON.stringify({ service, ...(recipientEmail ? { recipientEmail } : {}) })
 			});
 			const result = await res.json();
 			if (!res.ok) throw new Error(result.error ?? 'A teszt sikertelen.');
-			serviceTestResults[service] = {
-				success: true,
-				message:
+			toastStore.success(
+				`${service === 'email' ? 'Email' : service === 'r2' ? 'R2' : 'PostgreSQL'}: ${
 					service === 'email'
-						? 'Teszt email elküldve a bejelentkezett admin címére.'
+						? `Teszt email elküldve ide: ${recipientEmail}.`
 						: 'Kapcsolat rendben.'
-			};
+				}`
+			);
+			if (service === 'email') {
+				emailTestOpen = false;
+				testEmailRecipient = '';
+			}
 		} catch (error) {
-			serviceTestResults[service] = {
-				success: false,
-				message: error instanceof Error ? error.message : 'A teszt sikertelen.'
-			};
+			toastStore.error(
+				`${service === 'email' ? 'Email' : service === 'r2' ? 'R2' : 'PostgreSQL'}: ${
+					error instanceof Error ? error.message : 'A teszt sikertelen.'
+				}`
+			);
 		} finally {
 			runningTest = null;
 		}
+	}
+
+	function submitEmailTest(event: SubmitEvent) {
+		event.preventDefault();
+		const recipientEmail = testEmailRecipient.trim();
+		if (!recipientEmail) {
+			toastStore.error('Add meg a címzett email-címét.');
+			return;
+		}
+		if (recipientEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+			toastStore.error('Adj meg egy érvényes email-címet.');
+			return;
+		}
+		void testService('email', recipientEmail);
 	}
 
 	const statusColor = (status: string) =>
@@ -416,17 +431,6 @@
 					</div>
 				{/if}
 			</div>
-			{#if fileSyncError}
-				<p class="mt-3 text-sm text-status-cancelled" role="alert">{fileSyncError}</p>
-			{/if}
-			{#if fileSyncResult}
-				<div class="mt-3 space-y-1 text-sm text-text-secondary" role="status">
-					<p>Ellenőrzött fájlok: {fileSyncResult.checked}</p>
-					<p>Törölt, R2-ből hiányzó fájlrekordok: {fileSyncResult.removedFiles}</p>
-					<p>Törölt kapcsolódó fotórekordok: {fileSyncResult.removedPhotos}</p>
-					<p>Sikertelen ellenőrzések vagy törlések: {fileSyncResult.failedChecks}</p>
-				</div>
-			{/if}
 		</AnimatedCard>
 	</section>
 
@@ -483,15 +487,14 @@
 		</h2>
 		<AnimatedCard class="min-w-0">
 			<p class="mb-4 text-sm text-text-secondary">
-				Az email teszt egy üzenetet küld a bejelentkezett admin címére.
+				Az email teszt előtt megadhatod, melyik címre küldjük a próbaüzenetet.
 			</p>
 			<div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
 				<AnimatedButton
 					variant="secondary"
 					size="sm"
-					onclick={() => testService('email')}
+					onclick={() => (emailTestOpen = true)}
 					disabled={runningTest !== null}
-					loading={runningTest === 'email'}
 					class="w-full sm:w-auto"
 				>
 					<Mail class="h-4 w-4" />
@@ -519,16 +522,6 @@
 					<Database class="h-4 w-4" />
 					<span>PostgreSQL teszt</span>
 				</AnimatedButton>
-			</div>
-			<div class="mt-4 space-y-2" aria-live="polite">
-				{#each ['email', 'r2', 'postgres'] as service (service)}
-					{@const result = serviceTestResults[service as 'email' | 'r2' | 'postgres']}
-					{#if result}
-						<p class="text-sm {result.success ? 'text-status-completed' : 'text-status-cancelled'}">
-							{service === 'email' ? 'Email' : service === 'r2' ? 'R2' : 'PostgreSQL'}: {result.message}
-						</p>
-					{/if}
-				{/each}
 			</div>
 		</AnimatedCard>
 	</section>
@@ -589,31 +582,71 @@
 				<span>Elakadt feltöltések megszakítása</span>
 			</AnimatedButton>
 		</div>
-		{#if stuckUploadError}
-			<p class="mt-3 text-sm text-status-cancelled" role="alert">{stuckUploadError}</p>
-		{/if}
-		{#if stuckUploadResult}
-			<div class="mt-3 space-y-1 text-sm text-text-secondary" role="status">
-				<p>R2-ben megszakítva: {stuckUploadResult.aborted}</p>
-				<p>Megszakítási hibák: {stuckUploadResult.failed}</p>
-				<p>Adatbázis-frissítési hibák: {stuckUploadResult.databaseErrors}</p>
-			</div>
-		{/if}
 	</AnimatedCard>
 
-	{#if cleanupResult}
-		<AnimatedCard>
-			<h2 class="mb-3 font-serif text-xl text-text-primary">Takarítás eredménye</h2>
-			<div class="space-y-1 text-sm text-text-secondary">
-				<p>Lejárt feltöltési munkamenetek: {cleanupResult.expiredSessions}</p>
-				<p>Lejárt lomtár elemek: {cleanupResult.expiredTrash}</p>
-				<p>Elakadt feldolgozások: {cleanupResult.staleProcessing}</p>
+	<Dialog
+		open={emailTestOpen}
+		title="Teszt email küldése"
+		description="Add meg, melyik címre küldjük a próbaüzenetet."
+		onClose={() => (emailTestOpen = false)}
+	>
+		<form class="space-y-5" onsubmit={submitEmailTest} novalidate>
+			<label for="test-email-recipient" class="block space-y-2">
+				<span class="text-sm font-medium text-text-primary">Címzett email-címe</span>
+				<input
+					id="test-email-recipient"
+					bind:value={testEmailRecipient}
+					type="email"
+					name="recipientEmail"
+					autocomplete="email"
+					maxlength="254"
+					required
+					placeholder="nev@example.com"
+					class="email-test-input"
+				/>
+			</label>
+			<p class="text-xs text-text-muted">Egy tesztüzenet kerül elküldésre a megadott címre.</p>
+			<div class="flex justify-end gap-2">
+				<AnimatedButton variant="ghost" onclick={() => (emailTestOpen = false)}>
+					Mégse
+				</AnimatedButton>
+				<AnimatedButton
+					type="submit"
+					loading={runningTest === 'email'}
+					disabled={runningTest !== null}
+				>
+					Tesztküldés
+				</AnimatedButton>
 			</div>
-		</AnimatedCard>
-	{/if}
+		</form>
+	</Dialog>
 </div>
 
 <style>
+	.email-test-input {
+		width: 100%;
+		min-height: 3rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--border-strong);
+		border-radius: 0.75rem;
+		background: var(--surface-1);
+		color: var(--text-primary);
+		transition:
+			border-color 150ms ease,
+			box-shadow 150ms ease;
+	}
+
+	.email-test-input::placeholder {
+		color: var(--text-muted);
+		opacity: 1;
+	}
+
+	.email-test-input:focus-visible {
+		border-color: var(--accent);
+		outline: 2px solid var(--accent-glow);
+		outline-offset: 2px;
+	}
+
 	.health-metrics > div {
 		min-width: 0;
 		align-items: flex-start;

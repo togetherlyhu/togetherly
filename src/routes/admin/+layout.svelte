@@ -14,6 +14,7 @@
 		FolderOpen,
 		Bell,
 		BellRing,
+		Gift,
 		ScrollText,
 		Activity,
 		BarChart3,
@@ -75,7 +76,8 @@
 					icon: adminNotificationStore.unreadCount > 0 ? BellRing : Bell,
 					badge: adminNotificationStore.unreadCount
 				},
-				{ href: '/admin/changelog', label: 'Változásnapló', icon: ScrollText }
+				{ href: '/admin/changelog', label: 'Változásnapló', icon: ScrollText },
+				{ href: '/admin/christmas', label: 'Karácsony mód', icon: Gift }
 			]
 		},
 		{
@@ -84,6 +86,7 @@
 				{ href: '/admin/admin-users', label: 'Admin felhasználók', icon: Shield },
 				{ href: '/admin/logs', label: 'Naplók', icon: FileText },
 				{ href: '/admin/system-health', label: 'Rendszerállapot', icon: Activity },
+				{ href: '/admin/toasts', label: 'Toast tesztelése', icon: Bell },
 				{ href: '/admin/settings', label: 'Beállítások', icon: Settings }
 			]
 		}

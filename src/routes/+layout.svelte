@@ -7,6 +7,8 @@
 	import { motionPreference } from '$lib/stores/motionPreference.svelte';
 	import { theme } from '$lib/stores/theme.svelte';
 	import { beforeNavigate, afterNavigate } from '$app/navigation';
+	import { christmas } from '$lib/stores/christmas.svelte';
+	import ChristmasEffects from '$lib/components/christmas/ChristmasEffects.svelte';
 
 	let { children } = $props();
 	let isNavigating = $state(false);
@@ -27,6 +29,7 @@
 	$effect(() => {
 		motionPreference.init();
 		theme.init();
+		christmas.init();
 	});
 
 	onMount(() => {
@@ -62,6 +65,8 @@
 {#if isNavigating}
 	<div class="nav-loading-bar" aria-hidden="true"></div>
 {/if}
+
+<ChristmasEffects />
 
 <main id="main-content">
 	{@render children()}

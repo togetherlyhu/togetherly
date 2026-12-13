@@ -4,6 +4,61 @@
 
 ---
 
+## v0.2.3.3 — Közös élmények, karácsonyi mód és platformfrissítés
+
+**Dátum:** 2026. december 13.
+
+Ez a kiadás megújítja a közös élmények és tervek áttekintését, teljesebb karácsonyi élményt ad az adventi naptárral, kihívásokkal és ajándékokkal, valamint továbbfejleszti az adminisztrációs és naplóexport-eszközöket.
+
+### ✨ Új funkciók
+
+#### Közös tér és tervezés
+
+- A dashboard áttekinthetőbb kezdőoldallá alakult: kiemeli a közelgő programot, a közös tartalmakat és a fő funkciókat, miközben a teljes szezonális élmény külön oldalra került.
+- A fő navigáció egységesen a Kezdőlap, Közös tervek, Galéria és Együtt céloldalakat kínálja asztali és mobil nézetben.
+- Új Közös tervek oldal csoportosítja a meglévő közös programokat közelgő, ötlet, teljesített és összes nézetekbe; a naptár, a tervező és a randi részletező oldalak továbbra is elérhetők.
+- A kezdőoldal rövid aktivitás- és galéria-előnézetet ad a meglévő programokból és feltöltésekből.
+- Az Együtt felület egy helyről nyitja meg a páros élményeket, és elérhetővé teszi a korábbi évek elmentett karácsonyfáinak és adventi haladásának csak olvasható archívumát.
+
+#### Karácsonyi mód és adventi naptár
+
+- A szezonális mód november 15. és január 6. között automatikusan elérhető; a felhasználó a saját beállításaiban felülbírálhatja az automatikus működést.
+- A karácsonyi élmény beállításai között kezelhetők a hóesés, dekorációk, fényfüzérek, hangok, animációk, értesítések és kapcsolódó megjelenési preferenciák.
+- Az adventi áttekintő két oldalra osztja a napokat (1–12. és 13–24.), és az aktuális decemberi időszaknak megfelelő oldalt választja ki.
+- A naptár a budapesti dátumváltáshoz igazítja az elérhető napokat; a lezárt napok megnyithatók anélkül, hogy tartalmuk felfedődne, és figyelmeztetést adnak a feloldásuk idejéről.
+- Az adventi ajándékok egységes, újranyitható animált modalban jelennek meg, csillogó effektusokkal és az ünnepi élményhez illeszkedő vizuális elemekkel.
+- A karácsonyfa, a fényfüzér és a szezonális dekorációk megjelenése frissült; a hóesés témához igazodik, és a dekoratív animációk tiszteletben tartják a csökkentett mozgás beállítást.
+- Az adminisztrációs felületen karácsonyi tartalmak és újrahasznosítható kihívásötletek kezelhetők.
+
+#### Kihívások, kívánságok és levelek
+
+- A közös kihívások külön navigációs belépési pontot kaptak, résztvevőnként követhető teljesítéssel és korábbi kihívásokkal.
+- A múltbeli, be nem fejezett kihívások állapota „Nem teljesült”, nem pedig félrevezető „Folyamatban”.
+- A közös kívánságok és levelek az Együtt felületről érhetők el a meglévő páros adatfolyamatok újrahasználatával.
+
+#### Ajándékküldés és -megnyitás
+
+- Az ajándékok külön bejövő és elküldött csoportban jelennek meg; a címzett az új, még fel nem bontott ajándékok számát jelző navigációs jelvényt kap.
+- A beérkezett ajándék tartalma a felbontásig rejtve marad, és az adventi naptárhoz hasonló modalból később is újranyitható.
+- Az ajándékok megnyitása egyedi, animált CSS-illusztrációkat használ csokoládéhoz, plüssmackóhoz, virágcsokorhoz, szerelmes üzenethez, utalványhoz és egyedi ajándékhoz; minden típus csillogó effekteket kapott.
+- Az értesítő email jelzi, kitől érkezett az ajándék, de első alkalommal nem fedi fel annak típusát vagy üzenetét.
+- Az ajándékozási email gombja és tartalmi hierarchiája olvashatóbb, jól látható CTA-val és tartalék hivatkozással.
+
+### 🛠️ Adminisztráció és megbízhatóság
+
+- Az admin naplókezelő XLSX formátumú, szűrhető exportot készít a naplóbejegyzésekből, szintenkénti színezéssel és auditnaplózással.
+- Az adminisztrációs eszközök karácsonyi tartalmak és kihíváskatalógus kezelésére bővültek.
+- A karácsonyi beállítások, kihíváskatalógus és kapcsolódó adatok adatbázis-migrációkkal kerülnek létrehozásra.
+- A változásnaplóba bekerült a 0.2.3.3 kiadási bejegyzése; az alkalmazás verziója 0.2.3.3-ra frissült.
+
+### 🔧 Fejlesztői és technikai változások
+
+- Bővült az automatizált vizuális tesztelés Playwright-alapú parancsokkal.
+- Az auditnapló XLSX exportjához ExcelJS került a függőségek közé.
+- A szezonális felületek témakezelése, kis képernyős megjelenése, hozzáférhetősége és szerveroldali inicializálása javult.
+
+---
+
 ## v0.2.3.2 — Adminisztrációs, média- és platformfejlesztések
 
 **Dátum:** 2026. december 8.

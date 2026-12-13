@@ -6,13 +6,9 @@
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
-	import type { ActionData } from './$types';
-
-	let { form }: { form: ActionData } = $props();
-
+	import { toastStore } from '$lib/stores/toast.svelte';
 	let step = $state(0);
 	let submitting = $state(false);
-	let error = $state('');
 	let ownerNameInput: HTMLInputElement | undefined = $state();
 
 	// Step 0: Your info
@@ -61,24 +57,22 @@
 				ownerName = domValue;
 			}
 			if (!ownerName.trim()) {
-				error = 'Kérjük, add meg a neved.';
+				toastStore.error('Kérjük, add meg a neved.');
 				return;
 			}
 		}
 		if (step === 1 && (!partnerName.trim() || !partnerEmail.trim())) {
-			error = 'Kérjük, töltsd ki a partnered adatait.';
+			toastStore.error('Kérjük, töltsd ki a partnered adatait.');
 			return;
 		}
 		if (step === 1 && !partnerEmail.includes('@')) {
-			error = 'Kérjük, adj meg egy érvényes email címet.';
+			toastStore.error('Kérjük, adj meg egy érvényes email címet.');
 			return;
 		}
-		error = '';
 		step++;
 	}
 
 	function prevStep() {
-		error = '';
 		step--;
 	}
 
@@ -124,26 +118,19 @@
 			<div class="progress-fill" style="width: {((step + 1) / 3) * 100}%"></div>
 		</div>
 
-		{#if error}
-			<div class="error">{error}</div>
-		{/if}
-
-		{#if form?.error}
-			<div class="error">{form.error}</div>
-		{/if}
-
 		<form
 			method="POST"
 			action="?/submit"
 			use:enhance={() => {
 				submitting = true;
-				error = '';
 				return async ({ result }) => {
 					submitting = false;
 					if (result.type === 'redirect') {
 						await goto(result.location);
 					} else if (result.type === 'failure') {
-						error = (result.data?.error as string) || 'Valami hiba történt.';
+						toastStore.error(
+							typeof result.data?.error === 'string' ? result.data.error : 'Valami hiba történt.'
+						);
 					}
 				};
 			}}
@@ -162,10 +149,7 @@
 							name="ownerName"
 							bind:this={ownerNameInput}
 							bind:value={ownerName}
-							oninput={() => {
-								ownerName = ownerNameInput?.value ?? ownerName;
-								error = '';
-							}}
+							oninput={() => (ownerName = ownerNameInput?.value ?? ownerName)}
 							onkeydown={(e) => {
 								if (e.key === 'Enter') {
 									e.preventDefault();
@@ -390,16 +374,6 @@
 		background: var(--accent);
 		border-radius: 2px;
 		transition: width 0.3s ease;
-	}
-
-	.error {
-		background: var(--bg-secondary);
-		color: var(--danger);
-		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
-		margin-bottom: 1rem;
-		font-size: 0.9rem;
-		text-align: center;
 	}
 
 	.form-group {

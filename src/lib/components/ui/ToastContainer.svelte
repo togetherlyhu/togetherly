@@ -5,7 +5,7 @@
 </script>
 
 <div
-	class="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex flex-col items-center gap-2 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:items-end"
+	class="pointer-events-none fixed inset-x-0 bottom-0 z-250 flex flex-col items-center gap-2 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:items-end"
 	aria-live="polite"
 >
 	{#each toastStore.items as toast (toast.id)}

@@ -2,9 +2,9 @@
 	import { page } from '$app/state';
 	import {
 		Home,
-		Calendar,
-		Wand,
+		CalendarDays,
 		Image as ImageIcon,
+		Heart,
 		MoreHorizontal,
 		Settings,
 		Shield,
@@ -29,28 +29,34 @@
 
 	const tabs = [
 		{ href: '/dashboard', icon: Home, label: 'Kezdőlap' },
-		{ href: '/dashboard/calendar', icon: Calendar, label: 'Naptár' },
+		{ href: '/dashboard/plans', icon: CalendarDays, label: 'Tervek', ariaLabel: 'Közös tervek' },
 		{ href: '/dashboard/gallery', icon: ImageIcon, label: 'Galéria' },
-		{ href: '/plan', icon: Wand, label: 'Tervezés' }
+		{ href: '/dashboard/together', icon: Heart, label: 'Együtt' }
 	];
 
 	function isActive(href: string): boolean {
 		const path = page.url.pathname;
 		if (href === '/dashboard') return path === '/dashboard';
+		if (href === '/dashboard/plans') {
+			return path.startsWith(href) || path === '/dashboard/calendar' || path === '/plan';
+		}
 		return path.startsWith(href);
 	}
 </script>
 
 <nav
-	class="fixed inset-x-0 bottom-0 z-sticky border-t border-border-subtle bg-surface-1/95 backdrop-blur-xl md:hidden"
+	class="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-sticky mx-auto max-w-lg rounded-2xl border border-border-subtle bg-surface-1/95 shadow-soft backdrop-blur-xl md:hidden"
 >
 	<div class="mx-auto flex h-16 max-w-lg items-center justify-around px-2">
 		{#each tabs as tab (tab.href)}
 			<a
 				href={tab.href}
+				aria-label={tab.ariaLabel ?? tab.label}
 				class={cn(
-					'flex flex-1 flex-col items-center gap-0.5 py-2 text-[0.65rem] font-medium transition-colors',
-					isActive(tab.href) ? 'text-status-planned' : 'text-text-secondary'
+					'flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-[0.65rem] font-medium transition-colors',
+					isActive(tab.href)
+						? 'bg-status-planned-muted text-status-planned'
+						: 'text-text-secondary hover:bg-surface-2 hover:text-text-primary'
 				)}
 			>
 				<tab.icon class="h-5 w-5" />
@@ -59,7 +65,7 @@
 		{/each}
 		<button
 			type="button"
-			class="flex flex-1 flex-col items-center gap-0.5 py-2 text-[0.65rem] font-medium text-text-secondary"
+			class="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2 text-[0.65rem] font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary"
 			onclick={() => (moreOpen = !moreOpen)}
 			aria-label="Több"
 		>

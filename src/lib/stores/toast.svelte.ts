@@ -2,7 +2,7 @@
  * A generic list of dismissible notifications ("toasts"). Kept intentionally
  * simple — no queueing library, just a small reactive array.
  */
-export type ToastVariant = 'success' | 'error' | 'info';
+export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
 
 export interface ToastMessage {
 	id: string;

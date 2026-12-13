@@ -2,9 +2,9 @@
 	import { page } from '$app/state';
 	import {
 		Home,
-		Calendar,
-		Wand,
+		CalendarDays,
 		Image as ImageIcon,
+		Heart,
 		Settings,
 		Shield,
 		Sun,
@@ -24,22 +24,25 @@
 
 	const navItems = [
 		{ href: '/dashboard', icon: Home, label: 'Kezdőlap' },
-		{ href: '/dashboard/calendar', icon: Calendar, label: 'Naptár' },
+		{ href: '/dashboard/plans', icon: CalendarDays, label: 'Közös tervek' },
 		{ href: '/dashboard/gallery', icon: ImageIcon, label: 'Galéria' },
-		{ href: '/plan', icon: Wand, label: 'Tervezés' }
+		{ href: '/dashboard/together', icon: Heart, label: 'Együtt' }
 	];
 
 	function isActive(href: string): boolean {
 		const path = page.url.pathname;
 		if (href === '/dashboard') return path === '/dashboard';
+		if (href === '/dashboard/plans') {
+			return path.startsWith(href) || path === '/dashboard/calendar' || path === '/plan';
+		}
 		return path.startsWith(href);
 	}
 </script>
 
-<header
-	class="sticky top-0 z-sticky hidden border-b border-border-subtle bg-surface-1/80 backdrop-blur-xl md:block"
->
-	<div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
+<header class="sticky top-0 z-sticky hidden px-4 pt-3 md:block sm:px-6 sm:pt-4">
+	<div
+		class="mx-auto flex min-h-16 max-w-6xl items-center gap-6 rounded-2xl border border-border-subtle bg-surface-1/90 px-4 shadow-soft backdrop-blur-xl sm:px-5"
+	>
 		<a href="/" class="flex items-center gap-2" aria-label="Togetherly főoldal">
 			<Logo size="sm" showText />
 			{#if hasPlus}

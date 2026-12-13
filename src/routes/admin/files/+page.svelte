@@ -9,6 +9,7 @@
 	import Drawer from '$lib/components/ui/Drawer.svelte';
 	import Dialog from '$lib/components/ui/Dialog.svelte';
 	import { sseClient } from '$lib/client/sse';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import { onMount, tick } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
@@ -35,42 +36,50 @@
 	let selectedFile = $state<(typeof data.files)[0] | null>(null);
 	let previewUrl = $state<string | null>(null);
 	let previewLoading = $state(false);
-	let previewError = $state<string | null>(null);
 	let openDownloadMenuId = $state<string | null>(null);
 	let menuPosition = $state<{ top: number; left: number } | null>(null);
-	let downloadError = $state<string | null>(null);
 	let pendingDeletion = $state<{
 		fileId: string;
 		fileName: string;
 		permanent: boolean;
 	} | null>(null);
 	let pendingBulkAction = $state<'failedUploadsToTrash' | 'clearTrash' | null>(null);
-	let bulkActionResult = $state<{
-		action: 'failedUploadsToTrash' | 'trashCleared';
-		affected: number;
-		failed: number;
-	} | null>(null);
-
 	let navigating = $state(false);
+	let lastFormResult: typeof form | undefined;
 
 	$effect(() => {
+		if (!form || form === lastFormResult) return;
+		lastFormResult = form;
+		if (form.error) {
+			toastStore.error(form.error);
+			return;
+		}
 		if (form?.success) {
-			invalidateAll().catch(() => {});
-			drawerOpen = false;
-			selectedFile = null;
-			pendingDeletion = null;
-			pendingBulkAction = null;
 			if (
 				(form.bulkAction === 'failedUploadsToTrash' || form.bulkAction === 'trashCleared') &&
 				typeof form.affected === 'number' &&
 				typeof form.failed === 'number'
 			) {
-				bulkActionResult = {
-					action: form.bulkAction,
-					affected: form.affected,
-					failed: form.failed
-				};
+				const message =
+					form.bulkAction === 'failedUploadsToTrash'
+						? `${form.affected} hibás feltöltés lomtárba helyezve`
+						: `${form.affected} fájl véglegesen törölve`;
+				if (form.failed > 0) {
+					toastStore.push(
+						`${message}; ${form.failed} művelet nem sikerült, ellenőrizd a naplókat.`,
+						{ variant: 'warning' }
+					);
+				} else {
+					toastStore.success(message);
+				}
+			} else {
+				toastStore.success('A fájlművelet sikerült.');
 			}
+			invalidateAll().catch(() => {});
+			drawerOpen = false;
+			selectedFile = null;
+			pendingDeletion = null;
+			pendingBulkAction = null;
 		}
 	});
 
@@ -165,13 +174,16 @@
 		return labels[key] ?? key;
 	}
 
-	function downloadOptions(file: DownloadableFile): Array<{ key: string; label: string; variant?: string }> {
+	function downloadOptions(
+		file: DownloadableFile
+	): Array<{ key: string; label: string; variant?: string }> {
 		const options: Array<{ key: string; label: string; variant?: string }> = [
 			{ key: 'original', label: 'Eredeti fájl' }
 		];
-		const processed = file.processedKeys && typeof file.processedKeys === 'object'
-			? (file.processedKeys as Record<string, unknown>)
-			: null;
+		const processed =
+			file.processedKeys && typeof file.processedKeys === 'object'
+				? (file.processedKeys as Record<string, unknown>)
+				: null;
 		if (processed) {
 			for (const [key, value] of Object.entries(processed)) {
 				if (typeof value === 'string' && value) {
@@ -187,7 +199,10 @@
 		return `download-menu-${fileId.replace(/^drawer:/, 'drawer-')}`;
 	}
 
-	async function fetchFileUrl(fileId: string, opts?: { download?: boolean; variant?: string }): Promise<string> {
+	async function fetchFileUrl(
+		fileId: string,
+		opts?: { download?: boolean; variant?: string }
+	): Promise<string> {
 		const params = new URLSearchParams();
 		if (opts?.download) params.set('download', '1');
 		if (opts?.variant) params.set('variant', opts.variant);
@@ -207,7 +222,6 @@
 	async function downloadVariant(file: DownloadableFile, variant?: string, event?: MouseEvent) {
 		event?.stopPropagation();
 		openDownloadMenuId = null;
-		downloadError = null;
 		try {
 			const url = await fetchFileUrl(file.id, { download: true, variant });
 			const a = document.createElement('a');
@@ -218,25 +232,24 @@
 			a.click();
 			a.remove();
 		} catch (error) {
-			downloadError = error instanceof Error ? error.message : 'Nem sikerült letölteni a fájlt.';
+			toastStore.error(error instanceof Error ? error.message : 'Nem sikerült letölteni a fájlt.');
 		}
 	}
 
 	function downloadAllVersions(file: DownloadableFile, event?: MouseEvent) {
 		event?.stopPropagation();
 		openDownloadMenuId = null;
-		downloadError = null;
 		const a = document.createElement('a');
 		a.href = `/api/admin/files/${encodeURIComponent(file.id)}/download-all`;
 		a.rel = 'noopener';
 		document.body.appendChild(a);
 		a.click();
 		a.remove();
+		toastStore.success('A fájl letöltése elindult.');
 	}
 
 	async function toggleDownloadMenu(fileId: string, event?: MouseEvent) {
 		event?.stopPropagation();
-		downloadError = null;
 		const trigger = event?.currentTarget;
 		if (openDownloadMenuId === fileId) {
 			openDownloadMenuId = null;
@@ -299,11 +312,9 @@
 		drawerOpen = false;
 		selectedFile = null;
 		previewUrl = null;
-		previewError = null;
 		previewLoading = false;
 		openDownloadMenuId = null;
 		menuPosition = null;
-		downloadError = null;
 	}
 
 	async function openFile(file: (typeof data.files)[0]) {
@@ -311,7 +322,6 @@
 		selectedFile = file;
 		drawerOpen = true;
 		previewUrl = null;
-		previewError = null;
 		previewLoading = false;
 		openDownloadMenuId = null;
 
@@ -321,7 +331,8 @@
 		try {
 			previewUrl = await fetchFileUrl(file.id);
 		} catch (error) {
-			previewError = error instanceof Error ? error.message : 'Nem sikerült megnyitni a fájlt.';
+			toastStore.error(error instanceof Error ? error.message : 'Nem sikerült megnyitni a fájlt.');
+			closeDrawer();
 		} finally {
 			previewLoading = false;
 		}
@@ -420,20 +431,6 @@
 		</div>
 	</header>
 
-	{#if bulkActionResult}
-		<p class="bulk-result" role="status">
-			{bulkActionResult.action === 'failedUploadsToTrash'
-				? `${bulkActionResult.affected} hibás feltöltés lomtárba helyezve`
-				: `${bulkActionResult.affected} fájl véglegesen törölve`}
-			{#if bulkActionResult.failed > 0}
-				; {bulkActionResult.failed} művelet nem sikerült, ellenőrizd a naplókat.
-			{/if}
-		</p>
-	{/if}
-	{#if downloadError}
-		<p class="download-error" role="alert">{downloadError}</p>
-	{/if}
-
 	<div class="stats-grid">
 		<AnimatedCard>
 			<div class="stat-card">
@@ -525,8 +522,6 @@
 				<option value="other">Egyéb</option>
 			</select>
 
-
-
 			<label class="checkbox-label">
 				<input
 					type="checkbox"
@@ -572,11 +567,14 @@
 									{#if file.uploadStatus === 'completed' && (file.mimeType.startsWith('image/') || file.mimeType.startsWith('video/'))}
 										<img
 											class="file-thumbnail"
-											src="/api/admin/files/{file.id}/thumbnail?v={encodeURIComponent(thumbnailCacheKey(file))}"
+											src="/api/admin/files/{file.id}/thumbnail?v={encodeURIComponent(
+												thumbnailCacheKey(file)
+											)}"
 											alt=""
 											loading="lazy"
 											decoding="async"
-											onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
+											onerror={(e) =>
+												((e.currentTarget as HTMLImageElement).style.display = 'none')}
 										/>
 									{/if}
 									<div class="file-name-details">
@@ -614,7 +612,9 @@
 												aria-label="Letöltés"
 												aria-haspopup="menu"
 												aria-expanded={openDownloadMenuId === file.id}
-												aria-controls={openDownloadMenuId === file.id ? downloadMenuDomId(file.id) : undefined}
+												aria-controls={openDownloadMenuId === file.id
+													? downloadMenuDomId(file.id)
+													: undefined}
 												onclick={(event) => toggleDownloadMenu(file.id, event)}
 											>
 												<Download class="h-3.5 w-3.5" />
@@ -634,12 +634,22 @@
 												>
 													<div class="download-menu-title">Verzió letöltése</div>
 													{#each downloadOptions(file) as opt (opt.key)}
-														<button type="button" class="download-menu-item" role="menuitem" onclick={(e) => downloadVariant(file, opt.variant, e)}>
+														<button
+															type="button"
+															class="download-menu-item"
+															role="menuitem"
+															onclick={(e) => downloadVariant(file, opt.variant, e)}
+														>
 															{opt.label}
 														</button>
 													{/each}
 													<div class="download-menu-divider"></div>
-													<button type="button" class="download-menu-item all" role="menuitem" onclick={(e) => downloadAllVersions(file, e)}>
+													<button
+														type="button"
+														class="download-menu-item all"
+														role="menuitem"
+														onclick={(e) => downloadAllVersions(file, e)}
+													>
 														Összes verzió (ZIP)
 													</button>
 												</div>
@@ -702,8 +712,6 @@
 		<div class="drawer-content">
 			{#if previewLoading}
 				<div class="file-preview-message" role="status">Fájl betöltése…</div>
-			{:else if previewError}
-				<div class="file-preview-message error" role="alert">{previewError}</div>
 			{:else if previewUrl && selectedFile.mimeType.startsWith('image/')}
 				<a href={previewUrl} target="_blank" rel="noopener noreferrer" class="file-preview-link">
 					<img class="file-preview" src={previewUrl} alt={selectedFile.originalName} />
@@ -788,7 +796,9 @@
 							size="sm"
 							aria-haspopup="menu"
 							aria-expanded={openDownloadMenuId === 'drawer:' + selectedFile.id}
-							aria-controls={openDownloadMenuId === 'drawer:' + selectedFile.id ? downloadMenuDomId('drawer:' + selectedFile.id) : undefined}
+							aria-controls={openDownloadMenuId === 'drawer:' + selectedFile.id
+								? downloadMenuDomId('drawer:' + selectedFile.id)
+								: undefined}
 							onclick={(e) => toggleDownloadMenu('drawer:' + selectedFile!.id, e)}
 						>
 							<Download class="h-4 w-4" />
@@ -809,12 +819,22 @@
 							>
 								<div class="download-menu-title">Verzió letöltése</div>
 								{#each downloadOptions(selectedFile) as opt (opt.key)}
-									<button type="button" class="download-menu-item" role="menuitem" onclick={(e) => downloadVariant(selectedFile!, opt.variant, e)}>
+									<button
+										type="button"
+										class="download-menu-item"
+										role="menuitem"
+										onclick={(e) => downloadVariant(selectedFile!, opt.variant, e)}
+									>
 										{opt.label}
 									</button>
 								{/each}
 								<div class="download-menu-divider"></div>
-								<button type="button" class="download-menu-item all" role="menuitem" onclick={(e) => downloadAllVersions(selectedFile!, e)}>
+								<button
+									type="button"
+									class="download-menu-item all"
+									role="menuitem"
+									onclick={(e) => downloadAllVersions(selectedFile!, e)}
+								>
 									Összes verzió (ZIP)
 								</button>
 							</div>
@@ -924,19 +944,6 @@
 		justify-content: flex-end;
 		flex-wrap: wrap;
 		gap: 0.5rem;
-	}
-
-	.bulk-result {
-		color: var(--text-secondary);
-		font-size: 0.875rem;
-	}
-
-	.download-error {
-		padding: 0.75rem 1rem;
-		border-radius: 10px;
-		background: var(--color-status-cancelled-muted);
-		color: var(--color-status-cancelled);
-		font-size: 0.875rem;
 	}
 
 	.page-title {
@@ -1325,10 +1332,6 @@
 		background: var(--bg-secondary);
 		color: var(--text-secondary);
 		font-size: 0.875rem;
-	}
-
-	.file-preview-message.error {
-		color: var(--color-status-cancelled);
 	}
 
 	.file-open-link {

@@ -4,10 +4,11 @@
 	import AnimatedCard from '$lib/components/ui/AnimatedCard.svelte';
 	import AnimatedButton from '$lib/components/ui/AnimatedButton.svelte';
 	import MarkdownRenderer from '$lib/components/changelog/MarkdownRenderer.svelte';
-	import type { PageData, ActionData } from './$types';
+	import { toastStore } from '$lib/stores/toast.svelte';
+	import type { PageData } from './$types';
 	import { Eye, Edit3 } from 'lucide-svelte';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 
 	let loading = $state(false);
 	// svelte-ignore state_referenced_locally
@@ -66,20 +67,23 @@
 
 	<h1 class="font-serif text-3xl text-text-primary">Bejegyzés szerkesztése</h1>
 
-	{#if form?.error}
-		<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-			{form.error}
-		</div>
-	{/if}
-
 	<AnimatedCard padding="lg">
 		<form
 			method="POST"
 			action="?/update"
 			use:enhance={() => {
 				loading = true;
-				return async ({ update }) => {
+				return async ({ result, update }) => {
 					loading = false;
+					if (result.type === 'failure') {
+						toastStore.error(
+							typeof result.data?.error === 'string'
+								? result.data.error
+								: 'Nem sikerült frissíteni a bejegyzést.'
+						);
+					} else if (result.type === 'success' || result.type === 'redirect') {
+						toastStore.success('A naplóbejegyzés frissült.');
+					}
 					await update();
 				};
 			}}

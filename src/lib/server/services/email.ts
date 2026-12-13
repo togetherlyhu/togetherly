@@ -91,6 +91,23 @@ function secondaryButton(href: string, label: string): string {
 	return `<a href="${href}" target="_blank" style="display:inline-block;background:${T.white};color:${T.blush500};text-decoration:none;font-size:15px;font-family:${SERIF};padding:14px 32px;border-radius:12px;border:2px solid ${T.blush500};font-weight:bold;">${label}</a>`;
 }
 
+function escapeHtml(value: string): string {
+	return value.replace(/[&<>"']/g, (character) => {
+		switch (character) {
+			case '&':
+				return '&amp;';
+			case '<':
+				return '&lt;';
+			case '>':
+				return '&gt;';
+			case '"':
+				return '&quot;';
+			default:
+				return '&#39;';
+		}
+	});
+}
+
 // ─── Transport ──────────────────────────────────────────────────────────────
 
 let transporter: nodemailer.Transporter | null = null;
@@ -110,13 +127,37 @@ function getTransporter(): nodemailer.Transporter {
 	return transporter;
 }
 
-export async function sendTestEmail(recipientEmail: string): Promise<void> {
-	await getTransporter().sendMail({
+export async function sendTestEmail(
+	recipientEmail: string
+): Promise<{ messageId: string; smtpResponse: string }> {
+	const text =
+		'Ez a Togetherly rendszerállapot oldaláról küldött teszt email. Az emailküldés sikeresen működik.';
+	const html = wrap(
+		'Emailküldés tesztje',
+		card(
+			`<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:${T.ink600};font-family:${SANS};">
+  Ez az üzenet a Togetherly rendszerállapot oldaláról érkezett.
+</p>
+<div style="background:#effaf1;border:1px solid #b9e2c0;border-radius:12px;padding:18px 20px;text-align:center;margin-bottom:22px;">
+  <p style="margin:0;color:#347b42;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;font-family:${SANS};">Emailküldés működik</p>
+  <p style="margin:8px 0 0;color:#244b2c;font-size:15px;line-height:1.5;font-family:${SANS};">A tesztüzenet sikeresen megérkezett. Az email szolgáltatás elérhető.</p>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.6;color:${T.ink400};font-family:${SANS};">
+  Ezt az automatikus tesztüzenetet az adminisztrációs felületről indítottad.
+</p>`,
+			{ padding: '36px 32px' }
+		)
+	);
+
+	const result = await getTransporter().sendMail({
 		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
 		to: recipientEmail,
-		subject: 'Togetherly — Teszt email',
-		text: 'Ez egy teszt email a Togetherly admin rendszerállapot oldaláról.'
+		subject: 'Togetherly — Emailküldés tesztje',
+		text,
+		html
 	});
+
+	return { messageId: result.messageId, smtpResponse: result.response };
 }
 
 // ─── Verification Code Email ────────────────────────────────────────────────
@@ -521,6 +562,84 @@ export async function sendDatePlannedNotification(
 	});
 }
 
+export async function sendChristmasGiftNotification(
+	recipient: { name: string; email: string },
+	senderName: string
+): Promise<void> {
+	const displayName =
+		senderName
+			.replace(/[\r\n]/g, ' ')
+			.trim()
+			.slice(0, 100) || 'A párod';
+	const safeRecipientName = escapeHtml(recipient.name);
+	const safeSenderName = escapeHtml(displayName);
+	const giftUrl = `${config.app.baseUrl}/dashboard/together`;
+	const html = `<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+</head>
+<body bgcolor="${T.blush50}" style="margin:0;padding:0;background-color:${T.blush50};font-family:${SANS};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.blush50}" style="background-color:${T.blush50};padding:32px 16px;">
+  <tr><td align="center">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid ${T.blush100};border-radius:16px;overflow:hidden;">
+      <tr><td align="center" bgcolor="#7f2d48" style="padding:30px 24px;background-color:#7f2d48;">
+        <p style="margin:0 0 10px;color:#ffffff !important;font-family:${SANS};font-size:12px;font-weight:bold;letter-spacing:2px;">TOGETHERLY</p>
+        <h1 style="margin:0;color:#ffffff !important;font-family:${SERIF};font-size:26px;font-weight:normal;line-height:1.3;">Egy meglepetés vár rád</h1>
+        <p style="margin:8px 0 0;color:#fcebf1 !important;font-family:${SANS};font-size:14px;line-height:1.5;">Valaki különleges gondolt rád</p>
+      </td></tr>
+      <tr><td bgcolor="#ffffff" style="padding:30px 28px;background-color:#ffffff;">
+        <p style="margin:0 0 20px;color:${T.ink600};font-family:${SANS};font-size:16px;line-height:1.6;">Szia, <strong style="color:${T.ink900};">${safeRecipientName}</strong>!</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.blush50}" style="margin:0 0 24px;border:1px solid ${T.blush100};border-radius:12px;background-color:${T.blush50};">
+          <tr><td align="center" style="padding:22px 18px;">
+            <p style="margin:0 0 8px;color:${T.rosegold500};font-family:${SANS};font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">MEGLEPETÉS NEKED</p>
+            <p style="margin:0;color:${T.ink900};font-family:${SERIF};font-size:22px;line-height:1.3;">Egy ajándék vár rád</p>
+            <p style="margin:12px 0 0;color:${T.ink600};font-family:${SANS};font-size:15px;line-height:1.6;"><strong style="color:${T.ink900};">${safeSenderName}</strong> küldte neked. A részleteket csak az ajándék kibontása után láthatod.</p>
+          </td></tr>
+        </table>
+        <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+          <tr><td align="center" bgcolor="#87314f" style="border:1px solid #87314f;border-radius:8px;background-color:#87314f;mso-padding-alt:14px 24px;">
+            <a href="${giftUrl}" target="_blank" style="display:inline-block;padding:14px 24px;border:1px solid #87314f;border-radius:8px;background-color:#87314f;color:#ffffff !important;font-family:${SANS};font-size:15px;font-weight:bold;line-height:20px;text-align:center;text-decoration:none;">Megnézem a meglepetést</a>
+          </td></tr>
+        </table>
+        <p style="margin:20px 0 6px;color:${T.ink600};font-family:${SANS};font-size:12px;line-height:1.5;text-align:center;">Ha a gomb nem jelenik meg, ezt a linket is megnyithatod:</p>
+        <p style="margin:0;color:${T.rosegold500};font-family:${SANS};font-size:12px;line-height:1.5;text-align:center;word-break:break-all;"><a href="${giftUrl}" target="_blank" style="color:${T.rosegold500} !important;text-decoration:underline;">${giftUrl}</a></p>
+      </td></tr>
+    </table>
+    <p style="margin:20px 0 0;color:${T.ink600};font-family:${SANS};font-size:12px;text-align:center;">Szeretettel ♥ — <a href="${config.app.baseUrl}" style="color:${T.rosegold500} !important;text-decoration:none;">Togetherly</a></p>
+  </td></tr>
+</table>
+</body>
+</html>`;
+	const text = [
+		'Togetherly — Egy meglepetés vár rád',
+		'',
+		`Szia, ${recipient.name}!`,
+		'',
+		`${displayName} küldött neked egy meglepetést.`,
+		'A részleteket csak az ajándék kibontása után láthatod.',
+		'',
+		`Nézd meg az ajándékaidat: ${giftUrl}`
+	].join('\n');
+
+	const info = await getTransporter().sendMail({
+		from: `"${config.smtp.fromName}" <${config.smtp.fromEmail}>`,
+		to: recipient.email,
+		subject: `${displayName} meglepetést küldött neked ♥`,
+		html,
+		text
+	});
+
+	logger.info({
+		category: 'Email',
+		event: 'Christmas gift notification sent',
+		metadata: { messageId: info.messageId, recipientEmail: recipient.email }
+	});
+}
+
 // ─── Date Change Notification ────────────────────────────────────────────────
 
 function buildDateChangeEmailHtml(
@@ -682,7 +801,11 @@ export async function sendSubscriptionActivatedEmail(
 		html,
 		text
 	});
-	logger.info({ category: 'Email', event: 'Subscription activated email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Subscription activated email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
 export async function sendSubscriptionRenewedEmail(
@@ -690,7 +813,11 @@ export async function sendSubscriptionRenewedEmail(
 	recipientName: string,
 	validUntil: Date | null
 ): Promise<void> {
-	const until = validUntil ? new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }).format(validUntil) : '';
+	const until = validUntil
+		? new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }).format(
+				validUntil
+			)
+		: '';
 	const body = card(`
     <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek megújult. ♥
@@ -709,10 +836,17 @@ export async function sendSubscriptionRenewedEmail(
 		html,
 		text
 	});
-	logger.info({ category: 'Email', event: 'Subscription renewed email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Subscription renewed email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
-export async function sendPaymentFailedEmail(recipientEmail: string, recipientName: string): Promise<void> {
+export async function sendPaymentFailedEmail(
+	recipientEmail: string,
+	recipientName: string
+): Promise<void> {
 	const body = card(`
     <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek utolsó fizetése nem sikerült. ♥
@@ -733,10 +867,17 @@ export async function sendPaymentFailedEmail(recipientEmail: string, recipientNa
 		html,
 		text
 	});
-	logger.info({ category: 'Email', event: 'Payment failed email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Payment failed email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
-export async function sendPaymentActionRequiredEmail(recipientEmail: string, recipientName: string): Promise<void> {
+export async function sendPaymentActionRequiredEmail(
+	recipientEmail: string,
+	recipientName: string
+): Promise<void> {
 	const body = card(`
     <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Szia ${recipientName || ''}! A bankod további hitelesítést kér a Togetherly Plus fizetéséhez. ♥
@@ -757,7 +898,11 @@ export async function sendPaymentActionRequiredEmail(recipientEmail: string, rec
 		html,
 		text
 	});
-	logger.info({ category: 'Email', event: 'Payment action required email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Payment action required email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
 export async function sendSubscriptionCanceledEmail(
@@ -765,7 +910,11 @@ export async function sendSubscriptionCanceledEmail(
 	recipientName: string,
 	periodEnd: Date | null
 ): Promise<void> {
-	const until = periodEnd ? new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }).format(periodEnd) : '';
+	const until = periodEnd
+		? new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }).format(
+				periodEnd
+			)
+		: '';
 	const body = card(`
     <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek lemondásra került. ♥
@@ -786,10 +935,17 @@ export async function sendSubscriptionCanceledEmail(
 		html,
 		text
 	});
-	logger.info({ category: 'Email', event: 'Subscription canceled email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Subscription canceled email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
-export async function sendSubscriptionExpiredEmail(recipientEmail: string, recipientName: string): Promise<void> {
+export async function sendSubscriptionExpiredEmail(
+	recipientEmail: string,
+	recipientName: string
+): Promise<void> {
 	const body = card(`
     <p style="margin:0 0 20px;font-size:16px;color:${T.ink600};font-family:${SANS};text-align:center;">
       Szia ${recipientName || ''}! A Togetherly Plus előfizetésetek lejárt. ♥
@@ -810,7 +966,11 @@ export async function sendSubscriptionExpiredEmail(recipientEmail: string, recip
 		html,
 		text
 	});
-	logger.info({ category: 'Email', event: 'Subscription expired email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Subscription expired email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }
 
 export async function sendPlanChangedEmail(
@@ -835,5 +995,9 @@ export async function sendPlanChangedEmail(
 		html,
 		text
 	});
-	logger.info({ category: 'Email', event: 'Plan changed email sent', metadata: { messageId: info.messageId, recipientEmail } });
+	logger.info({
+		category: 'Email',
+		event: 'Plan changed email sent',
+		metadata: { messageId: info.messageId, recipientEmail }
+	});
 }

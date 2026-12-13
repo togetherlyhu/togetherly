@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import { RotateCcw, RotateCw, ZoomIn } from 'lucide-svelte';
 
 	let {
@@ -13,7 +14,6 @@
 	let loadedImage = $state<HTMLImageElement | null>(null);
 	let loading = $state(true);
 	let applying = $state(false);
-	let error = $state<string | null>(null);
 	let rotation = $state(0);
 	let zoom = $state(1);
 	let panX = $state(0);
@@ -25,7 +25,6 @@
 		const imageUrl = URL.createObjectURL(file);
 		const image = new Image();
 		loading = true;
-		error = null;
 		loadedImage = null;
 
 		image.onload = () => {
@@ -34,7 +33,7 @@
 		};
 		image.onerror = () => {
 			loading = false;
-			error = 'A kép nem tölthető be. Próbálj egy másik fájlt.';
+			toastStore.error('A kép nem tölthető be. Próbálj egy másik fájlt.');
 		};
 		image.src = imageUrl;
 
@@ -74,7 +73,7 @@
 	) {
 		const context = target.getContext('2d');
 		if (!context) {
-			error = 'A képszerkesztő nem érhető el ebben a böngészőben.';
+			toastStore.error('A képszerkesztő nem érhető el ebben a böngészőben.');
 			return;
 		}
 
@@ -148,7 +147,6 @@
 	async function applyCrop() {
 		if (!loadedImage) return;
 		applying = true;
-		error = null;
 		try {
 			const output = document.createElement('canvas');
 			output.width = outputWidth;
@@ -165,7 +163,9 @@
 			const outputName = file.name.replace(/\.[^.]+$/, '') || 'banner';
 			onapply(new File([blob], `${outputName}.jpg`, { type: 'image/jpeg' }));
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Nem sikerült feldolgozni a képet.';
+			toastStore.error(
+				cause instanceof Error ? cause.message : 'Nem sikerült feldolgozni a képet.'
+			);
 		} finally {
 			applying = false;
 		}
@@ -215,10 +215,6 @@
 				<input type="range" min="1" max="3" step="0.01" bind:value={zoom} />
 			</label>
 		</div>
-	{/if}
-
-	{#if error}
-		<p class="editor-error" role="alert">{error}</p>
 	{/if}
 
 	<div class="actions">
@@ -330,10 +326,5 @@
 	.apply-button:disabled {
 		cursor: not-allowed;
 		opacity: 0.6;
-	}
-
-	.editor-error {
-		color: var(--color-status-cancelled);
-		font-size: 0.8rem;
 	}
 </style>

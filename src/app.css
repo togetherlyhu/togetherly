@@ -41,3 +41,32 @@
 		transform: translateY(0);
 	}
 }
+
+html.christmas-mode {
+	--christmas-red: #a83f54;
+	--christmas-gold: #d8ad64;
+	--christmas-pine: #31584a;
+	--christmas-snow: #fffaf7;
+}
+
+html.christmas-mode body {
+	background:
+		radial-gradient(circle at 12% 12%, rgba(255, 212, 142, 0.09), transparent 24rem),
+		radial-gradient(circle at 88% 82%, rgba(168, 63, 84, 0.05), transparent 22rem), var(--surface-0);
+}
+
+html.christmas-mode .card,
+html.christmas-mode [class*='card'] {
+	border-color: rgba(216, 173, 100, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.christmas-mode *,
+	html.christmas-mode *::before,
+	html.christmas-mode *::after {
+		scroll-behavior: auto !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

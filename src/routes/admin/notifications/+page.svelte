@@ -17,14 +17,13 @@
 	} from 'lucide-svelte';
 	import { onMount } from 'svelte';
 	import { adminNotificationStore } from '$lib/stores/adminNotifications.svelte';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	let deleteDialogOpen = $state(false);
 	let deleteTarget = $state<string | null>(null);
-	let deleteError = $state<string | null>(null);
 	let deleteAllDialogOpen = $state(false);
-	let deleteAllError = $state<string | null>(null);
 
 	function severityVariant(severity: string) {
 		switch (severity) {
@@ -62,18 +61,27 @@
 	}
 
 	async function markRead(id: string) {
-		await adminNotificationStore.markRead(id);
+		if (await adminNotificationStore.markRead(id)) {
+			toastStore.success('Értesítés olvasottként megjelölve.');
+		} else {
+			toastStore.error('Nem sikerült megjelölni az értesítést.');
+			return;
+		}
 		await invalidateAll();
 	}
 
 	async function markAllRead() {
-		await adminNotificationStore.markAllRead();
+		if (await adminNotificationStore.markAllRead()) {
+			toastStore.success('Minden értesítés olvasottként megjelölve.');
+		} else {
+			toastStore.error('Nem sikerült megjelölni az értesítéseket.');
+			return;
+		}
 		await invalidateAll();
 	}
 
 	async function confirmDelete(id: string) {
 		deleteTarget = id;
-		deleteError = null;
 		deleteDialogOpen = true;
 	}
 
@@ -83,15 +91,15 @@
 			if (deleted) {
 				deleteDialogOpen = false;
 				deleteTarget = null;
+				toastStore.success('Értesítés törölve.');
 				await invalidateAll();
 			} else {
-				deleteError = 'Nem sikerült törölni az értesítést. Próbáld újra.';
+				toastStore.error('Nem sikerült törölni az értesítést. Próbáld újra.');
 			}
 		}
 	}
 
 	function confirmDeleteAll() {
-		deleteAllError = null;
 		deleteAllDialogOpen = true;
 	}
 
@@ -99,9 +107,10 @@
 		const deleted = await adminNotificationStore.deleteAllNotifications();
 		if (deleted) {
 			deleteAllDialogOpen = false;
+			toastStore.success('Értesítések törölve.');
 			await invalidateAll();
 		} else {
-			deleteAllError = 'Nem sikerült törölni az értesítéseket. Próbáld újra.';
+			toastStore.error('Nem sikerült törölni az értesítéseket. Próbáld újra.');
 		}
 	}
 
@@ -129,7 +138,11 @@
 				</button>
 			{/if}
 			{#if data.notifications.length > 0}
-				<button class="action-btn read-all danger-text" onclick={confirmDeleteAll} aria-label="Összes törlése">
+				<button
+					class="action-btn read-all danger-text"
+					onclick={confirmDeleteAll}
+					aria-label="Összes törlése"
+				>
 					Összes törlése
 				</button>
 			{/if}
@@ -256,19 +269,14 @@
 	onClose={() => {
 		deleteDialogOpen = false;
 		deleteTarget = null;
-		deleteError = null;
 	}}
 >
-	{#if deleteError}
-		<p class="mb-3 text-sm text-status-cancelled" role="alert">{deleteError}</p>
-	{/if}
 	<div class="flex gap-3">
 		<AnimatedButton
 			variant="secondary"
 			onclick={() => {
 				deleteDialogOpen = false;
 				deleteTarget = null;
-				deleteError = null;
 			}}
 			fullWidth
 		>
@@ -284,24 +292,21 @@
 	description="Biztosan törlöd az összes értesítést? Ez a művelet nem vonható vissza, és az olvasatlan állapot is törlődik."
 	onClose={() => {
 		deleteAllDialogOpen = false;
-		deleteAllError = null;
 	}}
 >
-	{#if deleteAllError}
-		<p class="mb-3 text-sm text-status-cancelled" role="alert">{deleteAllError}</p>
-	{/if}
 	<div class="flex gap-3">
 		<AnimatedButton
 			variant="secondary"
 			onclick={() => {
 				deleteAllDialogOpen = false;
-				deleteAllError = null;
 			}}
 			fullWidth
 		>
 			Mégsem
 		</AnimatedButton>
-		<AnimatedButton variant="danger" fullWidth onclick={executeDeleteAll}>Összes törlése</AnimatedButton>
+		<AnimatedButton variant="danger" fullWidth onclick={executeDeleteAll}
+			>Összes törlése</AnimatedButton
+		>
 	</div>
 </Dialog>
 

@@ -6,11 +6,12 @@
 	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
 	import FileDropZone from '$lib/components/upload/FileDropZone.svelte';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import { addToQueue, uploadQueue, cancelUpload } from '$lib/client/upload';
 	import { ArrowLeft, Heart, Plus, X, Image as ImageIcon } from 'lucide-svelte';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 
 	let rating = $state(0);
 	let hoverRating = $state(0);
@@ -105,17 +106,22 @@
 		/>
 		<PageHeader title="Emlék hozzáadása" subtitle={data.dateTitle ?? 'Randi'} />
 
-		{#if form?.error}
-			<div class="error">{form.error}</div>
-		{/if}
-
 		<form
 			method="POST"
 			action="?/submit"
 			use:enhance={() => {
 				submitting = true;
-				return async ({ update }) => {
+				return async ({ result, update }) => {
 					submitting = false;
+					if (result.type === 'failure') {
+						toastStore.error(
+							typeof result.data?.error === 'string'
+								? result.data.error
+								: 'Nem sikerült elmenteni az emléket.'
+						);
+					} else if (result.type === 'success') {
+						toastStore.success('Az emlék elmentve.');
+					}
 					await update();
 				};
 			}}
@@ -254,16 +260,6 @@
 		z-index: 10;
 		max-width: 500px;
 		margin: 0 auto;
-	}
-
-	.error {
-		background: #fee;
-		color: var(--danger);
-		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
-		margin-bottom: 1rem;
-		font-size: 0.9rem;
-		text-align: center;
 	}
 
 	.form-group {

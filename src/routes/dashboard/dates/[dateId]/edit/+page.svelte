@@ -5,6 +5,7 @@
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Breadcrumb from '$lib/components/ui/Breadcrumb.svelte';
 	import FloatingHeart from '$lib/components/animations/FloatingHeart.svelte';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import {
 		ArrowLeft,
 		Calendar,
@@ -31,9 +32,9 @@
 	} from '$lib/data/questions';
 	import { describeSurpriseLevel } from '$lib/data/questions';
 	import { CURRENCY_OPTIONS } from '$lib/utils/currency';
-	import type { PageData, ActionData } from './$types';
+	import type { PageData } from './$types';
 
-	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let { data }: { data: PageData } = $props();
 	let loading = $state(false);
 	// svelte-ignore state_referenced_locally
 	let surpriseLevel = $state(data.date.surpriseLevel);
@@ -58,18 +59,23 @@
 		/>
 		<PageHeader title="Randi szerkesztése" subtitle={data.date.title ?? 'Randi'} />
 
-		{#if form?.error}
-			<div class="error">{form.error}</div>
-		{/if}
-
 		<AnimatedCard padding="lg">
 			<form
 				method="POST"
 				action="?/update"
 				use:enhance={() => {
 					loading = true;
-					return async ({ update }) => {
+					return async ({ result, update }) => {
 						loading = false;
+						if (result.type === 'failure') {
+							toastStore.error(
+								typeof result.data?.error === 'string'
+									? result.data.error
+									: 'Nem sikerült menteni a randit.'
+							);
+						} else if (result.type === 'success') {
+							toastStore.success('A randi módosításai elmentve.');
+						}
 						await update();
 					};
 				}}
@@ -341,16 +347,6 @@
 		z-index: 10;
 		max-width: 500px;
 		margin: 0 auto;
-	}
-
-	.error {
-		background: #fee;
-		color: var(--danger);
-		padding: 0.75rem 1rem;
-		border-radius: 0.5rem;
-		margin-bottom: 1rem;
-		font-size: 0.9rem;
-		text-align: center;
 	}
 
 	.field {

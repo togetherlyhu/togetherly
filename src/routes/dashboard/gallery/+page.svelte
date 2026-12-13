@@ -202,17 +202,19 @@
 		busyAction = 'download';
 		toastStore.push(`Letöltés indítása (${selected.size})`, { variant: 'info' });
 		let ok = 0;
+		let failed = 0;
 		for (const id of selected) {
 			try {
 				await downloadFile(id);
 				ok++;
 				await new Promise((r) => setTimeout(r, 150));
 			} catch {
-				// continue
+				failed++;
 			}
 		}
 		busyAction = null;
-		toastStore.success(`${ok} fájl letöltve`);
+		if (failed > 0) toastStore.error(`${failed} fájl letöltése sikertelen`);
+		if (ok > 0) toastStore.success(`${ok} fájl letöltve`);
 	}
 
 	async function bulkShare() {
@@ -321,18 +323,16 @@
 	}
 
 	async function downloadFile(fileId: string) {
-		try {
-			const res = await fetch(`/api/files/${fileId}/url?variant=original&download`);
-			if (!res.ok) return;
-			const d = await res.json();
-			if (!d.url) return;
-			const a = document.createElement('a');
-			a.href = d.url;
-			a.target = '_blank';
-			document.body.appendChild(a);
-			a.click();
-			a.remove();
-		} catch {}
+		const res = await fetch(`/api/files/${fileId}/url?variant=original&download`);
+		if (!res.ok) throw new Error('Nem sikerült letölteni a fájlt.');
+		const d = await res.json();
+		if (!d.url) throw new Error('A letöltési hivatkozás nem érhető el.');
+		const a = document.createElement('a');
+		a.href = d.url;
+		a.target = '_blank';
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
 	}
 
 	async function deleteFile(fileId: string) {
@@ -353,7 +353,11 @@
 
 	function handleDownloadCurrent() {
 		const item = lightboxItems[lightboxIndex];
-		if (item) downloadFile(item.id);
+		if (item) {
+			void downloadFile(item.id).catch((error) =>
+				toastStore.error(error instanceof Error ? error.message : 'Nem sikerült letölteni a fájlt.')
+			);
+		}
 	}
 
 	function handleKeydown(e: KeyboardEvent) {

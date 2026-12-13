@@ -8,6 +8,7 @@
 	import FilterDropdown from '$lib/components/ui/FilterDropdown.svelte';
 	import VersionBadge from '$lib/components/changelog/VersionBadge.svelte';
 	import CategoryBadge from '$lib/components/changelog/CategoryBadge.svelte';
+	import { toastStore } from '$lib/stores/toast.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { Plus, Pencil, Eye, ArrowDown } from 'lucide-svelte';
 	import type { PageData, ActionData } from './$types';
@@ -18,6 +19,7 @@
 	let searchValue = $state(data.filters.search ?? '');
 	// eslint-disable-next-line svelte/no-unnecessary-state-wrap
 	let selectedIds = $state(new SvelteSet<string>());
+	let lastFormResult: typeof form | undefined;
 	let showBulkActions = $derived(selectedIds.size > 0);
 
 	const categoryOptions = [
@@ -83,10 +85,18 @@
 	}
 
 	$effect(() => {
-		if (form?.success) {
-			selectedIds = new SvelteSet();
-			invalidateAll();
+		if (!form || form === lastFormResult) return;
+		lastFormResult = form;
+		if (form.error) {
+			toastStore.error(form.error);
+			return;
 		}
+		if (!form.success) return;
+		selectedIds = new SvelteSet();
+		toastStore.success('A kijelölt naplóbejegyzések frissültek.');
+		void invalidateAll().catch(() =>
+			toastStore.error('Nem sikerült frissíteni a naplóbejegyzéseket.')
+		);
 	});
 </script>
 
